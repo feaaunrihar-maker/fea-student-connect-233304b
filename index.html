@@ -481,6 +481,45 @@
       input, textarea, select, .top-lang-select { font-size: 16px !important; }
       .btn { min-height: 48px; }
     }
+
+    /* Calm Institutional Landing & Form Polish */
+    #step1.card,
+    #standaloneAdmissionView.card,
+    #standaloneCounsellingView.card {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    #step1 .bubble,
+    #standaloneAdmissionView .bubble,
+    #standaloneCounsellingView .bubble {
+      background: #f8fafc;
+      border-left-color: var(--primary);
+      color: #1e293b;
+    }
+    #step1 input,
+    #step1 select,
+    #standaloneAdmissionView input,
+    #standaloneAdmissionView select,
+    #standaloneCounsellingView input,
+    #standaloneCounsellingView select,
+    #standaloneCounsellingView textarea {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    #step1 input:focus,
+    #step1 select:focus,
+    #standaloneAdmissionView input:focus,
+    #standaloneAdmissionView select:focus,
+    #standaloneCounsellingView input:focus,
+    #standaloneCounsellingView select:focus,
+    #standaloneCounsellingView textarea:focus {
+      background: #ffffff;
+    }
+    .entry-card {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
   </style>
 </head>
 <body>
@@ -509,7 +548,7 @@
     <div id="step1" class="card">
       <div class="bubble">नमस्ते! 😊 <b>Student Entry</b> — अपना नाम और मोबाइल नंबर (या Student ID) डालकर तुरंत शुरू करें।</div>
       <label for="inpName">पूरा नाम (Full Name)</label>
-      <input id="inpName" placeholder="उदा. राहुल कुमार" autocomplete="name" />
+      <input id="inpName" placeholder="" autocomplete="name" />
       <label for="inpMobile">मोबाइल नंबर (Mobile Number)</label>
       <input id="inpMobile" type="tel" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर" autocomplete="tel" />
       <label for="isEnrolledSelect">क्या आपका एडमिशन पहले से हो चुका है?</label>
@@ -520,7 +559,7 @@
 
       <div id="existingStudentFields">
         <label for="inpStudentId">Student ID (वैकल्पिक — याद न हो तो खाली छोड़ें)</label>
-        <input id="inpStudentId" placeholder="उदा. 980884 (या खाली छोड़ें)" />
+        <input id="inpStudentId" placeholder="" />
       </div>
       <div id="loginNoticeBox" class="mic-fallback hidden" style="margin-bottom:12px;"></div>
       <button class="btn btn-primary" id="startJourneyBtn" style="width:100%; min-height:50px; font-size:16px; margin-top:4px;" onclick="startJourney()">आगे बढ़ें &rarr;</button>
@@ -566,7 +605,7 @@
         <div class="form-grid-2">
           <div>
             <label for="saName">पूरा नाम (Learner Name) *</label>
-            <input id="saName" placeholder="उदा. प्रिया शर्मा" />
+            <input id="saName" placeholder="" />
           </div>
           <div>
             <label for="saMobile">मोबाइल नंबर (10-digit Mobile) *</label>
@@ -600,7 +639,7 @@
           <option value="Moderate (Can speak simple lines, want fluency)">Moderate — छोटे वाक्य बोल लेता/लेती हूँ, प्रवाह चाहिए</option>
         </select>
         <label for="saGoal">आपका मुख्य लक्ष्य (Your Learning Goal)</label>
-        <input id="saGoal" placeholder="उदा. Spoken English confidence, Interview preparation, Computer skills" />
+        <input id="saGoal" placeholder="" />
         <div class="chips" style="margin-top:-6px;">
           <button type="button" class="chip" onclick="document.getElementById('saGoal').value='Spoken English & Confidence'">🗣️ Spoken English &amp; Confidence</button>
           <button type="button" class="chip" onclick="document.getElementById('saGoal').value='Job & Interview Readiness'">💼 Job &amp; Interview Readiness</button>
@@ -631,11 +670,11 @@
         <div class="form-grid-2">
           <div>
             <label for="scName">आपका नाम (Name)</label>
-            <input id="scName" placeholder="उदा. अमन यादव" />
+            <input id="scName" placeholder="" />
           </div>
           <div>
             <label for="scStudentId">Student ID (वैकल्पिक — खाली छोड़ सकते हैं)</label>
-            <input id="scStudentId" placeholder="उदा. 980884 (वैकल्पिक)" />
+            <input id="scStudentId" placeholder="" />
           </div>
         </div>
         <label for="scMobile">मोबाइल नंबर (वैकल्पिक)</label>
@@ -652,7 +691,7 @@
         </select>
 
         <label for="scBeforeMindset">2. Before Counselling (Problem / Shyness / Doubt / Gap)</label>
-        <textarea id="scBeforeMindset" rows="2" placeholder="उदा. मुझे अंग्रेज़ी बोलने में झिझक (shyness) होती है या बैच टाइमिंग को लेकर संदेह है..."></textarea>
+        <textarea id="scBeforeMindset" rows="2" placeholder=""></textarea>
 
         <label>3. Counselling Topics Covered (एक या अधिक विषय चुनें)</label>
         <div class="topic-tag-grid" id="scTopicsGrid">
@@ -665,7 +704,7 @@
         <input id="scCustomTopic" placeholder="अन्य विषय जोड़ें (Custom Topic — वैकल्पिक)" style="margin-top:0;" />
 
         <label for="scAfterMindset">4. After Counselling (अब छात्र कैसा सोचता/महसूस करता है?)</label>
-        <textarea id="scAfterMindset" rows="2" placeholder="उदा. अब मैं बिना गलती के डर के रोज़ 2 छोटे वाक्य बोलने के लिए तैयार महसूस कर रहा हूँ।"></textarea>
+        <textarea id="scAfterMindset" rows="2" placeholder=""></textarea>
         <div class="chips" style="margin-top:-6px;">
           <button type="button" class="chip" onclick="document.getElementById('scAfterMindset').value='अब गलती से डरे बिना रोज़ 2 आसान English वाक्य बोलने का आत्मविश्वास आया है।'">💪 Confident to Speak Daily</button>
           <button type="button" class="chip" onclick="document.getElementById('scAfterMindset').value='समय और नियमित उपस्थिति को लेकर पूरी स्पष्टता मिल गई है।'">🗓️ Clear on Attendance &amp; Timing</button>
@@ -700,7 +739,7 @@
         </select>
 
         <label for="scNextStep">8. आज का आपका 1 तुरंत अगला कदम (Immediate Next Step) *</label>
-        <textarea id="scNextStep" rows="2" placeholder="उदा. मैं छुट्टी होने पर पहले टीचर को मैसेज करूँगा और रोज़ 2 English वाक्य बोलूँगा।"></textarea>
+        <textarea id="scNextStep" rows="2" placeholder=""></textarea>
         <div class="chips" style="margin-top:-6px;">
           <button type="button" class="chip" onclick="document.getElementById('scNextStep').value='छुट्टी से पहले टीचर को सूचित करूँगा और अगले दिन catch-up करूँगा।'">📲 Inform Teacher Before Leave</button>
           <button type="button" class="chip" onclick="document.getElementById('scNextStep').value='बिना झिझक रोज़ क्लास में कम से कम 2 आसान English वाक्य बोलूँगा।'">🗣️ Speak 2 Lines Daily</button>
@@ -978,7 +1017,7 @@
               <button type="button" class="chip" onclick="startTutorDayFromPlus('Day 100')">Day 100</button>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
-              <input id="tutorPlusDayInput" type="text" placeholder="कोई Day नंबर या विषय लिखें (उदा. 51 या interview)..." style="margin:0; min-height:40px; padding:6px 10px; flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault(); startTutorCustomDayFromPlus();}" />
+              <input id="tutorPlusDayInput" type="text" placeholder="कोई Day नंबर या विषय लिखें..." style="margin:0; min-height:40px; padding:6px 10px; flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault(); startTutorCustomDayFromPlus();}" />
               <button type="button" class="btn btn-primary" onclick="startTutorCustomDayFromPlus()" style="min-height:40px; padding:6px 12px; font-size:12px;">Start &rarr;</button>
             </div>
           </div>
@@ -1059,7 +1098,7 @@
             <h3 style="margin:0 0 6px; color:var(--primary);">🤝 My Promise (Pledge Card)</h3>
             <p style="font-size:13px; color:#475569; margin:0 0 12px;">अपनी सीखने की यात्रा के लिए 1 छोटा, सच्चा वादा लिखें और छुट्टी की पूर्व-सूचना का पसंदीदा तरीका चुनें:</p>
             <label style="font-size:13px; font-weight:600;">मेरा वादा (Personal Commitment)</label>
-            <textarea id="habitPromiseInput" rows="2" placeholder="उदा. मैं रोज़ समय पर आऊँगा और किसी ज़रूरी काम पर पहले से सूचित करूँगा।"></textarea>
+            <textarea id="habitPromiseInput" rows="2" placeholder=""></textarea>
             <label style="font-size:13px; font-weight:600;">छुट्टी की सूचना देने का पसंदीदा तरीका (Preferred Absence Channel)</label>
             <select id="habitAbsenceChannel">
               <option value="WhatsApp / Center Message">WhatsApp / Center Message</option>
@@ -1186,7 +1225,7 @@
           <h4 style="color:var(--primary); margin-top:0;">🗣️ Facilitator 1-on-1 Conversation Log</h4>
           <div id="facilitatorPromptsBox" class="chips" style="margin-top:0;"></div>
           <div class="habit-grid-2">
-            <div><label style="font-size:12px;">Student ID</label><input id="facLogStudentId" placeholder="उदा. 980884" /></div>
+            <div><label style="font-size:12px;">Student ID</label><input id="facLogStudentId" placeholder="" /></div>
             <div><label style="font-size:12px;">Student Name</label><input id="facLogStudentName" placeholder="छात्र का नाम" /></div>
             <div><label style="font-size:12px;">Facilitator Name</label><input id="facLogFacilitator" placeholder="आपका नाम" /></div>
             <div>
@@ -1197,7 +1236,7 @@
           <label style="font-size:12px;">Observations (1-on-1 बातचीत के मुख्य बिंदु)</label>
           <textarea id="facLogObservations" rows="2" placeholder="छात्र की स्थिति, संकोच या समय की चुनौती लिखें..."></textarea>
           <label style="font-size:12px;">Support Needs (आवश्यक सहायता)</label>
-          <input id="facLogSupportNeeds" placeholder="उदा. शाम के काम की वजह से बैच बदलाव या Study Buddy" />
+          <input id="facLogSupportNeeds" placeholder="" />
           <div class="habit-grid-2">
             <div>
               <label style="font-size:12px;">Follow-Up Action</label>
@@ -1258,10 +1297,10 @@
 
         <div class="card">
           <h4 style="color:var(--primary);">🛠️ Update Student Config &amp; Teacher Special Comment</h4>
-          <label>Student ID</label><input id="admUpdateId" placeholder="उदा. 980884" />
+          <label>Student ID</label><input id="admUpdateId" placeholder="" />
           <label>Target Weekly Submissions</label><input id="admUpdateTarget" type="number" value="1" />
-          <label>Admin Special Comment (Secret Guidance)</label><input id="admUpdateComment" placeholder="उदा. शाम के काम की वजह से छुट्टी का तनाव" />
-          <label>Focus Quality Topic</label><input id="admUpdateTopic" placeholder="उदा. Informed vs Approved Leave" />
+          <label>Admin Special Comment (Secret Guidance)</label><input id="admUpdateComment" placeholder="" />
+          <label>Focus Quality Topic</label><input id="admUpdateTopic" placeholder="" />
           <label>Follow-Up Result Tracker</label>
           <select id="admFollowUpResult">
             <option value="Student Motivated">Student Motivated</option>
@@ -1279,7 +1318,7 @@
           <h3 style="color:var(--primary);">🤖 Ask Admin AI Assistant</h3>
           <p style="font-size:13px; color:#64748b; margin-top:0;">Analyser और Connect डेटा (उपस्थिति, स्कोर, रिस्क स्टेटस) के बारे में कोई भी प्रश्न पूछें।</p>
           <label>आपका प्रश्न (Admin Query)</label>
-          <textarea id="adminAiQuery" rows="3" placeholder="उदा. इस सप्ताह कौन से छात्र कम उपस्थिति या कम स्कोर के कारण At Risk हैं?"></textarea>
+          <textarea id="adminAiQuery" rows="3" placeholder="अपना प्रश्न यहाँ लिखें..."></textarea>
           <div class="chips" style="margin-top:-6px; margin-bottom:12px;">
             <button type="button" class="chip" onclick="askAdminExample('Counselling status kya hai?')">Counselling status kya hai?</button>
             <button type="button" class="chip" onclick="askAdminExample('Bina action wale At-Risk students')">Bina action wale At-Risk students</button>
