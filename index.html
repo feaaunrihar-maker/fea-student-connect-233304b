@@ -6,7 +6,7 @@
   <title>FEA Student Connect — Batch 233304B</title>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f3f6fb;
       --card: #ffffff;
       --primary: #1d4ed8;
       --primary-dark: #1e40af;
@@ -14,7 +14,8 @@
       --green-bg: #dcfce7;
       --warn: #b45309;
       --warn-bg: #fef3c7;
-      --soft-blue: #eff6ff;
+      --bot-bg: #eff6ff;
+      --user-bg: #1d4ed8;
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
@@ -22,10 +23,10 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.5; }
-    .container { max-width: 660px; margin: 0 auto; padding-bottom: 44px; }
+    .container { max-width: 660px; margin: 0 auto; padding-bottom: 48px; }
     .card {
       background: var(--card); border: 1px solid #e2e8f0; border-radius: var(--radius);
-      padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     .top-bar { border-top: 4px solid var(--primary); padding: 14px 16px; }
     .brand-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -39,7 +40,7 @@
     select:focus, input:focus, textarea:focus {
       outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
-    label { display: block; font-weight: 600; font-size: 0.94rem; margin-top: 12px; color: #1e293b; }
+    label { display: block; font-weight: 600; font-size: 0.92rem; margin-top: 12px; color: #1e293b; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 12px 16px; border: none; border-radius: 11px; font-size: 15px; font-weight: 700;
@@ -57,55 +58,78 @@
       border-radius: 10px; cursor: pointer; font-size: 1rem;
     }
     .notice-box {
-      background: var(--soft-blue); border-left: 4px solid var(--primary);
-      padding: 12px 14px; border-radius: 10px; font-size: 0.93rem; margin: 10px 0 14px;
+      background: var(--bot-bg); border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 10px; font-size: 0.92rem; margin: 10px 0 14px;
     }
-    .warm-prompt {
-      background: #f8fafc; border: 1.5px solid #dbeafe; border-radius: 14px;
-      padding: 15px; margin: 10px 0 14px;
-    }
-    .warm-question { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 0 0 6px; }
-    .warm-sub { font-size: 0.86rem; color: var(--muted); margin: 0 0 10px; }
-    .progress-row {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.82rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px;
-    }
-    .progress-track {
-      height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 14px;
-    }
-    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
-    .nav-bar { display: flex; gap: 10px; margin-top: 16px; }
-    .nav-bar .btn { flex: 1; }
     .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 480px) { .entry-grid { grid-template-columns: 1fr; } }
     .entry-card {
       border: 1.5px solid #dbeafe; background: #f8fafc; border-radius: 14px; padding: 15px;
       cursor: pointer; text-align: left; transition: 0.15s; width: 100%;
     }
-    .entry-card:hover { border-color: var(--primary); background: var(--soft-blue); }
+    .entry-card:hover { border-color: var(--primary); background: var(--bot-bg); }
     .entry-card h3 { margin: 0 0 5px; font-size: 1rem; color: var(--primary-dark); }
     .entry-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
     .hidden { display: none !important; }
-    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .chip {
-      border: 1.5px solid var(--border); background: #fff; border-radius: 22px;
-      padding: 8px 13px; font-size: 0.86rem; cursor: pointer; font-weight: 600; color: #334155;
+
+    /* Conversational Counseling Chat UI */
+    .chat-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; margin-bottom: 12px;
     }
-    .chip.active { border-color: var(--primary); background: #dbeafe; color: var(--primary-dark); }
-    .choice-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .choice-btn {
-      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
-      border: 1.5px solid var(--border); background: #fff; font-size: 0.93rem;
-      font-weight: 600; color: #1e293b; cursor: pointer;
+    .counselor-badge {
+      display: flex; align-items: center; gap: 9px;
     }
-    .choice-btn.selected { border-color: var(--primary); background: #eff6ff; color: var(--primary-dark); }
-    .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    @media (max-width: 440px) { .topic-grid { grid-template-columns: 1fr; } }
-    .topic-item {
-      display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--border);
-      border-radius: 11px; padding: 9px 11px; font-size: 0.88rem; cursor: pointer; background: #fff;
+    .avatar-dot {
+      width: 36px; height: 36px; border-radius: 50%; background: #dbeafe;
+      color: var(--primary-dark); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem;
     }
-    .topic-item input { width: auto; margin: 0; }
+    .chat-stream {
+      display: flex; flex-direction: column; gap: 10px;
+      max-height: 410px; overflow-y: auto; padding: 4px 2px 10px;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+    .msg-bot { align-self: flex-start; }
+    .msg-user { align-self: flex-end; }
+    .bubble {
+      padding: 11px 14px; border-radius: 16px; font-size: 0.94rem; line-height: 1.45;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .msg-bot .bubble {
+      background: var(--bot-bg); color: #0f172a; border-bottom-left-radius: 4px;
+      border: 1px solid #dbeafe;
+    }
+    .msg-user .bubble {
+      background: var(--user-bg); color: #fff; border-bottom-right-radius: 4px;
+    }
+    .msg-meta {
+      font-size: 0.72rem; color: var(--muted); margin: 3px 4px 0;
+    }
+    .msg-user .msg-meta { text-align: right; }
+    .typing-pill {
+      align-self: flex-start; background: #f1f5f9; color: var(--muted);
+      padding: 7px 12px; border-radius: 14px; font-size: 0.82rem; font-style: italic;
+    }
+    .quick-replies {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+    }
+    .qr-btn {
+      border: 1.5px solid #bfdbfe; background: #fff; color: var(--primary-dark);
+      border-radius: 20px; padding: 8px 13px; font-size: 0.87rem; font-weight: 600;
+      cursor: pointer; text-align: left; transition: 0.15s;
+    }
+    .qr-btn:hover { background: #eff6ff; border-color: var(--primary); }
+    .chat-composer {
+      display: flex; gap: 8px; align-items: center; margin-top: 12px;
+      padding-top: 10px; border-top: 1px solid #e2e8f0;
+    }
+    .chat-composer input { margin-top: 0; flex: 1; }
+    .safe-escalate {
+      background: #fefce8; border: 1.5px solid #fde047; border-radius: 12px;
+      padding: 11px 13px; font-size: 0.85rem; color: #713f12; margin-top: 10px;
+    }
+
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
     .badge-ok { background: var(--green-bg); color: var(--green); }
     .badge-warn { background: var(--warn-bg); color: var(--warn); }
@@ -156,7 +180,7 @@
       </div>
     </div>
 
-    <!-- VIEW 1: FRONT LANDING -->
+    <!-- VIEW 1: HOME -->
     <div id="viewHome">
       <div class="card">
         <div class="notice-box" id="homeWelcomeText">
@@ -181,13 +205,13 @@
       </div>
 
       <div class="entry-grid">
-        <button type="button" class="entry-card" onclick="startScreeningWizard()">
+        <button type="button" class="entry-card" onclick="openScreeningView()">
           <h3>📋 नया एडमिशन स्क्रीनिंग</h3>
-          <p>2 आसान स्टेप्स में जानें कि आपको शुरुआत कहाँ से करनी चाहिए।</p>
+          <p>जानें कि आपको सबसे पहले क्या सीखना चाहिए।</p>
         </button>
-        <button type="button" class="entry-card" onclick="startCounsellingWizard()">
-          <h3>🤝 शांत बातचीत (Counselling)</h3>
-          <p>एक-एक आसान सवाल के ज़रिए अपनी बात साझा करें और रास्ता पाएँ।</p>
+        <button type="button" class="entry-card" onclick="startConversationalCounselling()">
+          <h3>🤝 शांत बातचीत (Counseling)</h3>
+          <p>एक दोस्त और मार्गदर्शक की तरह अपनी बात साझा करें।</p>
         </button>
       </div>
     </div>
@@ -206,10 +230,9 @@
         </div>
 
         <div id="hubTabSpeak">
-          <div class="notice-box" id="speakingPromptBox">
+          <div class="notice-box">
             आज की आसान शुरुआत: अपने बारे में 2 छोटे वाक्य बोलें या लिखें कि आज आप क्या सीखना चाहते हैं।
           </div>
-
           <div class="mic-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline" id="btnStartMic" onclick="toggleSpeechMic()">🎙️ बोलना शुरू करें</button>
@@ -218,7 +241,6 @@
             <label style="margin-top:10px;">आपकी बात (बोलें या नीचे लिखें):</label>
             <textarea id="studentPracticeText" rows="3" placeholder="यहाँ बोलकर या लिखकर अपनी बात रखें..."></textarea>
           </div>
-
           <button type="button" class="btn btn-green" id="btnSavePractice" onclick="submitPracticeResponse()" style="width:100%; margin-top:14px;">✅ अभ्यास सेव करें</button>
           <div id="practiceFeedbackBox" class="roadmap-box hidden"></div>
         </div>
@@ -231,7 +253,7 @@
       </div>
     </div>
 
-    <!-- VIEW 3: STEP-BY-STEP ADMISSION SCREENING -->
+    <!-- VIEW 3: ADMISSION SCREENING -->
     <div id="viewScreening" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -239,199 +261,76 @@
           <span style="font-size:0.82rem; font-weight:700; color:var(--primary);">एडमिशन स्क्रीनिंग</span>
         </div>
 
-        <div class="progress-row" style="margin-top:12px;">
-          <span id="scrStepLabel">Step 1 of 2</span>
-          <span id="scrStepCaption">आपका परिचय</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="scrProgressFill" style="width:50%;"></div>
-        </div>
+        <label>आपका पूरा नाम *</label>
+        <input type="text" id="saName" placeholder="अपना पूरा नाम लिखें" />
 
-        <div id="scrStep1">
-          <div class="warm-prompt">
-            <p class="warm-question">आइए आपकी शुरुआत को आसान बनाते हैं</p>
-            <p class="warm-sub">पहले अपना नाम, मोबाइल नंबर और पढ़ाई बता दें।</p>
-          </div>
+        <label>मोबाइल नंबर (10 अंक) *</label>
+        <input type="tel" id="saMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
 
-          <label>आपका पूरा नाम *</label>
-          <input type="text" id="saName" placeholder="अपना पूरा नाम लिखें" />
+        <label>अभी आप किस कक्षा या स्तर पर हैं?</label>
+        <select id="saEducation">
+          <option value="10th / High School">10वीं / हाई स्कूल</option>
+          <option value="12th / Intermediate">12वीं / इंटरमीडिएट</option>
+          <option value="Graduation (BA/BSc/BCom)">ग्रेजुएशन (BA / BSc / BCom)</option>
+          <option value="Job Seeker / Other">नौकरी की तैयारी / अन्य</option>
+        </select>
 
-          <label>मोबाइल नंबर (10 अंक) *</label>
-          <input type="tel" id="saMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
+        <label>अंग्रेज़ी में बात करते समय अभी कैसा लगता है?</label>
+        <select id="saComfort">
+          <option value="Beginner (समझ आता है पर बोलने में डर लगता है)">समझ थोड़ा आता है, पर बोलते समय झिझक होती है</option>
+          <option value="Basic (छोटे वाक्य बोल लेता हूँ)">छोटे-छोटे वाक्य बोल लेता/लेती हूँ</option>
+          <option value="Intermediate (बातचीत कर लेता हूँ, सुधार चाहिए)">बात कर लेता/लेती हूँ, बस और निखार चाहिए</option>
+        </select>
 
-          <label>अभी आप किस कक्षा या स्तर पर हैं?</label>
-          <select id="saEducation">
-            <option value="10th / High School">10वीं / हाई स्कूल</option>
-            <option value="12th / Intermediate">12वीं / इंटरमीडिएट</option>
-            <option value="Graduation (BA/BSc/BCom)">ग्रेजुएशन (BA / BSc / BCom)</option>
-            <option value="Job Seeker / Other">नौकरी की तैयारी / अन्य</option>
-          </select>
+        <label>किस समय की क्लास आपके लिए आसान रहेगी?</label>
+        <select id="saSlot">
+          <option value="Morning Session">सुबह का समय</option>
+          <option value="Afternoon Session">दोपहर का समय</option>
+          <option value="Evening Session">शाम का समय</option>
+        </select>
 
-          <div class="nav-bar">
-            <button type="button" class="btn btn-primary" onclick="goScreeningStep(2)">अगला सवाल →</button>
-          </div>
-        </div>
+        <label>अभी आपका मुख्य उद्देश्य क्या है?</label>
+        <select id="saGoal">
+          <option value="Spoken English & Confidence">आत्मविश्वास के साथ अंग्रेज़ी बोलना</option>
+          <option value="Job Interview Preparation">इंटरव्यू और काम के लिए तैयारी</option>
+          <option value="Personality & Communication">बातचीत और व्यक्तित्व में सुधार</option>
+        </select>
 
-        <div id="scrStep2" class="hidden">
-          <div class="warm-prompt">
-            <p class="warm-question" id="scrPersonalizedTitle">अब आपकी बोलने की आदत और लक्ष्य समझते हैं</p>
-            <p class="warm-sub">कोई सही-गलत जवाब नहीं है—जो सच लगे वही चुनें।</p>
-          </div>
-
-          <label>अंग्रेज़ी में बात करते समय अभी कैसा लगता है?</label>
-          <select id="saComfort">
-            <option value="Beginner (समझ आता है पर बोलने में डर लगता है)">समझ थोड़ा आता है, पर बोलते समय झिझक होती है</option>
-            <option value="Basic (छोटे वाक्य बोल लेता हूँ)">छोटे-छोटे वाक्य बोल लेता/लेती हूँ</option>
-            <option value="Intermediate (बातचीत कर लेता हूँ, सुधार चाहिए)">बात कर लेता/लेती हूँ, बस और निखार चाहिए</option>
-          </select>
-
-          <label>किस समय की क्लास आपके लिए आसान रहेगी?</label>
-          <select id="saSlot">
-            <option value="Morning Session">सुबह का समय</option>
-            <option value="Afternoon Session">दोपहर का समय</option>
-            <option value="Evening Session">शाम का समय</option>
-          </select>
-
-          <label>अभी आपका मुख्य उद्देश्य क्या है?</label>
-          <select id="saGoal">
-            <option value="Spoken English & Confidence">आत्मविश्वास के साथ अंग्रेज़ी बोलना</option>
-            <option value="Job Interview Preparation">इंटरव्यू और काम के लिए तैयारी</option>
-            <option value="Personality & Communication">बातचीत और व्यक्तित्व में सुधार</option>
-          </select>
-
-          <div class="nav-bar">
-            <button type="button" class="btn btn-outline" onclick="goScreeningStep(1)">← पिछला</button>
-            <button type="button" class="btn btn-primary" id="saSubmitBtn" onclick="submitStandaloneAdmission()">मेरा रोडमैप दिखाएँ →</button>
-          </div>
-        </div>
-
+        <button type="button" class="btn btn-primary" id="saSubmitBtn" onclick="submitStandaloneAdmission()" style="width:100%; margin-top:14px;">मेरा रोडमैप दिखाएँ →</button>
         <div id="saResultBox" class="hidden"></div>
       </div>
     </div>
 
-    <!-- VIEW 4: PERSONALIZED STEP-BY-STEP COUNSELLING -->
+    <!-- VIEW 4: HUMAN-LIKE CONVERSATIONAL COUNSELING -->
     <div id="viewCounselling" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <button type="button" class="btn-outline" onclick="showView('viewHome')">← Home</button>
-          <span style="font-size:0.82rem; font-weight:700; color:var(--primary);">बातचीत व मार्गदर्शन</span>
-        </div>
-
-        <div class="progress-row" style="margin-top:12px;">
-          <span id="couStepLabel">Step 1 of 4</span>
-          <span id="couStepCaption">परिचय</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="couProgressFill" style="width:25%;"></div>
-        </div>
-
-        <div id="couStep1">
-          <div class="warm-prompt">
-            <p class="warm-question">नमस्ते! पहले अपना नाम बताइए</p>
-            <p class="warm-sub">ताकि हम आपसे उसी नाम से सहज बातचीत कर सकें।</p>
+        <div class="chat-header">
+          <div class="counselor-badge">
+            <div class="avatar-dot">🤝</div>
+            <div>
+              <strong style="font-size:0.98rem;">FEA मार्गदर्शक</strong>
+              <div style="font-size:0.76rem; color:var(--green);">● शांत और सुरक्षित बातचीत</div>
+            </div>
           </div>
-
-          <label>आपका नाम *</label>
-          <input type="text" id="scName" placeholder="अपना नाम लिखें" />
-
-          <label>मोबाइल नंबर या Student ID (वैकल्पिक)</label>
-          <input type="text" id="scIdentifier" placeholder="याद हो तो लिखें, वरना छोड़ दें" />
-
-          <div class="nav-bar">
-            <button type="button" class="btn btn-primary" onclick="goCounsellingStep(2)">आगे बढ़ें →</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-outline" onclick="startConversationalCounselling()" title="Restart">↻</button>
+            <button type="button" class="btn-outline" onclick="showView('viewHome')">← Home</button>
           </div>
         </div>
 
-        <div id="couStep2" class="hidden">
-          <div class="warm-prompt">
-            <p class="warm-question" id="couQ2Title">अभी सबसे ज़्यादा किस चीज़ में अटकन महसूस होती है?</p>
-            <p class="warm-sub" id="couQ2Sub">एक विकल्प चुनें—उसी के हिसाब से अगला सवाल आएगा।</p>
-          </div>
+        <div class="chat-stream" id="counselChatStream"></div>
+        <div id="counselTypingIndicator" class="typing-pill hidden">सोच रहे हैं...</div>
 
-          <div class="choice-stack" id="couBarrierChoices">
-            <button type="button" class="choice-btn selected" data-val="Shyness & Fear of Mistakes" onclick="selectBarrierChoice(this)">
-              🤐 बोलते समय झिझक या गलती होने का डर लगता है
-            </button>
-            <button type="button" class="choice-btn" data-val="Attendance / Timing Issue" onclick="selectBarrierChoice(this)">
-              ⏰ क्लास के समय या आने-जाने में दिक्कत आती है
-            </button>
-            <button type="button" class="choice-btn" data-val="No Practice Partner at Home" onclick="selectBarrierChoice(this)">
-              🏠 घर पर बोलने या अभ्यास का माहौल नहीं मिल पाता
-            </button>
-            <button type="button" class="choice-btn" data-val="No Barrier - Ready to Grow" onclick="selectBarrierChoice(this)">
-              🌱 कोई खास दिक्कत नहीं है, मैं आगे बढ़ने के लिए तैयार हूँ
-            </button>
-          </div>
-          <select id="scBarrier" class="hidden">
-            <option value="Shyness & Fear of Mistakes" selected>Shyness & Fear of Mistakes</option>
-            <option value="Attendance / Timing Issue">Attendance / Timing Issue</option>
-            <option value="No Practice Partner at Home">No Practice Partner at Home</option>
-            <option value="No Barrier - Ready to Grow">No Barrier - Ready to Grow</option>
-          </select>
-
-          <div class="nav-bar">
-            <button type="button" class="btn btn-outline" onclick="goCounsellingStep(1)">← पिछला</button>
-            <button type="button" class="btn btn-primary" onclick="goCounsellingStep(3)">अगला सवाल →</button>
-          </div>
+        <div id="counselSafeEscalate" class="safe-escalate hidden">
+          💛 अगर यह बात किसी गहरी पारिवारिक, स्वास्थ्य या निजी परेशानी से जुड़ी है, तो कृपया अपने क्लास टीचर या फैसिलिटेटर से सीधे मिलकर बात करें। वे आपकी पूरी मदद करेंगे।
         </div>
 
-        <div id="couStep3" class="hidden">
-          <div class="warm-prompt">
-            <p class="warm-question" id="couQ3Title">थोड़ा और खुलकर बताइए</p>
-            <p class="warm-sub" id="couQ3Sub">नीचे से चुनें या अपने शब्दों में लिखें।</p>
-          </div>
+        <div class="quick-replies" id="counselQuickReplies"></div>
 
-          <label id="couDetailLabel">आपकी बात</label>
-          <input type="text" id="scDetailNote" placeholder="अपने शब्दों में लिखें..." />
-          <div class="chip-wrap" id="couDetailChips"></div>
-
-          <label style="margin-top:14px;">आज किस विषय पर बात हुई? (वैकल्पिक)</label>
-          <div class="topic-grid" id="scTopicsGrid">
-            <label class="topic-item"><input type="checkbox" value="Shyness & Hesitation" /> झिझक और आत्मविश्वास</label>
-            <label class="topic-item"><input type="checkbox" value="Attendance & Consistency" /> नियमितता और समय</label>
-            <label class="topic-item"><input type="checkbox" value="Speaking Confidence" /> बोलने का अभ्यास</label>
-            <label class="topic-item"><input type="checkbox" value="Goal Clarity" /> आगे का लक्ष्य</label>
-          </div>
-          <input type="text" id="scCustomTopic" placeholder="कोई और विषय हो तो यहाँ लिखें (वैकल्पिक)" />
-
-          <div class="nav-bar">
-            <button type="button" class="btn btn-outline" onclick="goCounsellingStep(2)">← पिछला</button>
-            <button type="button" class="btn btn-primary" onclick="goCounsellingStep(4)">अगला सवाल →</button>
-          </div>
-        </div>
-
-        <div id="couStep4" class="hidden">
-          <div class="warm-prompt">
-            <p class="warm-question" id="couQ4Title">अब बात करने के बाद कैसा लग रहा है?</p>
-            <p class="warm-sub" id="couQ4Sub">आखिरी कदम: अब कैसा महसूस हो रहा है और रोज़ कितना समय दे पाएँगे?</p>
-          </div>
-
-          <label>अब मन में कैसा महसूस हो रहा है?</label>
-          <input type="text" id="scAfterMindset" placeholder="नीचे से चुनें या लिखें..." />
-          <div class="chip-wrap" id="afterChips">
-            <button type="button" class="chip" onclick="pickChip(this, 'scAfterMindset', 'पहले से ज़्यादा आत्मविश्वास है')">😊 पहले से ज़्यादा हिम्मत है</button>
-            <button type="button" class="chip" onclick="pickChip(this, 'scAfterMindset', 'अब रास्ता साफ़ दिख रहा है')">✨ रास्ता साफ़ लग रहा है</button>
-            <button type="button" class="chip" onclick="pickChip(this, 'scAfterMindset', 'धीरे-धीरे शुरुआत करने के लिए तैयार हूँ')">🌱 धीरे-धीरे शुरू करूँगा/करूँगी</button>
-          </div>
-
-          <label>रोज़ कितना समय आसानी से निकाल पाएँगे?</label>
-          <select id="scDailyTime">
-            <option value="10-15 mins daily">10–15 मिनट रोज़ (आसान शुरुआत)</option>
-            <option value="20-30 mins daily">20–30 मिनट रोज़</option>
-            <option value="45+ mins daily">45+ मिनट रोज़</option>
-          </select>
-
-          <label id="couStepLabelInput">आज का एक आसान कदम *</label>
-          <input type="text" id="scNextStep" placeholder="नीचे से चुनें या अपनी बात लिखें..." />
-          <div class="chip-wrap" id="stepChips"></div>
-
-          <select id="scConfidence" class="hidden"><option value="Medium Hesitation" selected>Medium Hesitation</option></select>
-          <select id="scReadiness" class="hidden"><option value="Counselling Completed - Ready" selected>Ready</option></select>
-
-          <div class="nav-bar">
-            <button type="button" class="btn btn-outline" onclick="goCounsellingStep(3)">← पिछला</button>
-            <button type="button" class="btn btn-green" id="scSubmitBtn" onclick="submitStandaloneCounselling()">💾 सेव करें →</button>
-          </div>
+        <div class="chat-composer" id="counselComposerRow">
+          <button type="button" class="btn-icon" id="btnCounselMic" onclick="toggleCounselMic()" title="बोलकर जवाब दें">🎙️</button>
+          <input type="text" id="counselTextInput" placeholder="अपनी बात यहाँ लिखें..." onkeydown="if(event.key==='Enter'){sendCounselUserReply();}" />
+          <button type="button" class="btn btn-primary" onclick="sendCounselUserReply()">भेजें</button>
         </div>
 
         <div id="scResultBox" class="hidden"></div>
@@ -489,83 +388,16 @@
       latestAlertText: ""
     };
 
-    const PERSONAL_PROFILES = {
-      "Shyness & Fear of Mistakes": {
-        q3Title: "{name}, बोलते समय सबसे ज़्यादा किस बात का डर लगता है?",
-        q3Sub: "गलती होना सीखने का सामान्य हिस्सा है। नीचे से चुनें या अपनी बात लिखें।",
-        detailLabel: "किस स्थिति में ज़्यादा झिझक होती है?",
-        placeholder: "जैसे: सामने बोलने में, या गलत शब्द निकलने के डर से...",
-        chips: [
-          { label: "🤐 सामने बोलने में डर", val: "सामने बोलने में झिझक होती है" },
-          { label: "🔤 गलत शब्द निकलने का डर", val: "गलत इंग्लिश बोलने का डर लगता है" },
-          { label: "👥 सबके बीच अटकन", val: "ग्रुप या क्लास में बोलते समय अटकता हूँ" }
-        ],
-        q4Title: "{name}, अब थोड़ा हल्का महसूस हो रहा है?",
-        q4Sub: "बड़ा बदलाव एक साथ नहीं, छोटे कदम से आता है।",
-        nextStepLabel: "आज की एक छोटी शुरुआत",
-        nextChips: [
-          { label: "🗣️ 2 छोटे वाक्य बोलकर अभ्यास", val: "आज 2 छोटे वाक्य बोलकर अभ्यास करना" },
-          { label: "👂 पहले ध्यान से सुनना", val: "आज ध्यान से सुनकर 1 लाइन बोलना" },
-          { label: "🤝 टीचर से झिझक साझा करना", val: "अपनी झिझक के बारे में खुलकर बात करना" }
-        ]
-      },
-      "Attendance / Timing Issue": {
-        q3Title: "{name}, क्लास या आने-जाने के समय में क्या अड़चन आती है?",
-        q3Sub: "हम ऐसा रास्ता देखते हैं जो आपके रोज़ के समय के साथ तालमेल बिठा सके।",
-        detailLabel: "समय या आने-जाने की मुख्य वजह",
-        placeholder: "जैसे: घर के काम, कॉलेज/सफ़र का समय, या क्लास टाइमिंग...",
-        chips: [
-          { label: "🚌 आने-जाने में समय लगता है", val: "आने-जाने में समय लग जाता है" },
-          { label: "🏡 घर के काम या ज़िम्मेदारी", val: "घर के काम या परिवार की ज़िम्मेदारी रहती है" },
-          { label: "⏰ क्लास टाइमिंग से तालमेल नहीं", val: "वर्तमान क्लास समय थोड़ा मुश्किल पड़ता है" }
-        ],
-        q4Title: "{name}, अब समय को लेकर चीज़ें कुछ साफ़ हुईं?",
-        q4Sub: "नियमितता का मतलब बिना रुके दौड़ना नहीं, अपनी लय बनाए रखना है।",
-        nextStepLabel: "आज समय संभालने का 1 आसान कदम",
-        nextChips: [
-          { label: "📲 देरी या छुट्टी से पहले सूचना", val: "देरी या छुट्टी होने पर पहले ही बता देना" },
-          { label: "🕒 अपना 15 मिनट पक्का करना", val: "रोज़ का अपना 15 मिनट का समय पक्का करना" },
-          { label: "💬 बैच टाइमिंग पर बात करना", val: "अपने समय के अनुसार सही स्लॉट तय करना" }
-        ]
-      },
-      "No Practice Partner at Home": {
-        q3Title: "{name}, घर पर अभ्यास के लिए कैसी स्थिति रहती है?",
-        q3Sub: "अगर घर में माहौल नहीं भी है, तब भी अकेले अभ्यास के आसान तरीके हैं।",
-        detailLabel: "घर के माहौल के बारे में बताएं",
-        placeholder: "जैसे: कोई इंग्लिश नहीं बोलता, शोर रहता है, या समय कम मिलता है...",
-        chips: [
-          { label: "🏠 घर में इंग्लिश बोलने वाला कोई नहीं", val: "घर में इंग्लिश में बात करने वाला कोई नहीं है" },
-          { label: "📢 घर में शोर या व्यस्तता", val: "घर पर शांत समय मिलना मुश्किल होता है" },
-          { label: "📱 प्रैक्टिस का तरीका साफ़ नहीं", val: "घर पर कैसे प्रैक्टिस करें, यह स्पष्ट नहीं है" }
-        ],
-        q4Title: "{name}, अब घर पर अभ्यास को लेकर क्या सोचते हैं?",
-        q4Sub: "बिना साथी के भी छोटे-छोटे अभ्यास से आदत बन जाती है।",
-        nextStepLabel: "घर के लिए आज का 1 सरल कदम",
-        nextChips: [
-          { label: "📝 दिनभर की 3 बातें लिखना", val: "आज की 3 छोटी बातें लिखकर दोहराना" },
-          { label: "🎙️ 1 मिनट बोलकर अभ्यास", val: "बोलकर 1 मिनट खुद का अभ्यास करना" },
-          { label: "👥 क्लास में साथी चुनना", val: "क्लास में एक प्रैक्टिस साथी चुनना" }
-        ]
-      },
-      "No Barrier - Ready to Grow": {
-        q3Title: "{name}, आगे बढ़ने के लिए अभी किस चीज़ को और मज़बूत करना चाहते हैं?",
-        q3Sub: "जब रुकावट कम हो, तब सही दिशा में आगे बढ़ना सबसे आसान होता है।",
-        detailLabel: "अपना अगला फोकस चुनें या लिखें",
-        placeholder: "जैसे: आत्मविश्वास से बोलना, इंटरव्यू की तैयारी, या रोज़ की रफ़्तार...",
-        chips: [
-          { label: "💬 बिना रुके लगातार बोलना", val: "लगातार और आत्मविश्वास के साथ बोलना" },
-          { label: "🎯 इंटरव्यू व करियर तैयारी", val: "इंटरव्यू और काम के लिए खुद को तैयार करना" },
-          { label: "⚡ रोज़ की रफ़्तार बढ़ाना", val: "रोज़ के अभ्यास की गति और स्पष्टता बढ़ाना" }
-        ],
-        q4Title: "{name}, अब आगे के कदम को लेकर कैसा लग रहा है?",
-        q4Sub: "एक स्पष्ट लक्ष्य के साथ छोटा-सा दैनिक कदम आपकी रफ़्तार बढ़ाएगा।",
-        nextStepLabel: "आज आगे बढ़ने का 1 कदम",
-        nextChips: [
-          { label: "🗣️ 2 मिनट लगातार बोलना", val: "आज किसी एक विषय पर 2 मिनट बोलना" },
-          { label: "📚 आज का नया टॉपिक पूरा करना", val: "आज का निर्धारित विषय ध्यान से पूरा करना" },
-          { label: "🤝 साथियों के साथ अभ्यास", val: "साथियों के साथ मिलकर अभ्यास करना" }
-        ]
-      }
+    const CounselChat = {
+      stage: "ask_name",
+      name: "",
+      firstName: "",
+      barrier: "",
+      barrierDetail: "",
+      feelingAfter: "",
+      dailyTime: "10-15 mins daily",
+      actionStep: "",
+      transcript: []
     };
 
     function escapeHtml(val) {
@@ -599,27 +431,6 @@
 
     function changeAppLang(langVal) {
       AppState.lang = langVal || "mix";
-      const welcome = document.getElementById("homeWelcomeText");
-      const loginBtn = document.getElementById("btnMainLogin");
-      const lblName = document.getElementById("lblFullName");
-      const lblMob = document.getElementById("lblMobile");
-
-      if (AppState.lang === "en") {
-        if (welcome) welcome.innerHTML = "Welcome! 😊 <b>Student Entry</b> — Enter your name and mobile number to start today's practice.";
-        if (loginBtn) loginBtn.textContent = "Continue →";
-        if (lblName) lblName.textContent = "Full Name *";
-        if (lblMob) lblMob.textContent = "Mobile Number *";
-      } else if (AppState.lang === "hi") {
-        if (welcome) welcome.innerHTML = "नमस्ते! 😊 <b>छात्र प्रवेश</b> — अपना नाम और मोबाइल नंबर भरकर आज का अभ्यास शुरू करें।";
-        if (loginBtn) loginBtn.textContent = "आगे बढ़ें →";
-        if (lblName) lblName.textContent = "आपका पूरा नाम *";
-        if (lblMob) lblMob.textContent = "मोबाइल नंबर *";
-      } else {
-        if (welcome) welcome.innerHTML = "नमस्ते! 😊 <b>Student Entry</b> — अपना नाम और मोबाइल नंबर डालकर आज का अभ्यास शुरू करें।";
-        if (loginBtn) loginBtn.textContent = "आगे बढ़ें →";
-        if (lblName) lblName.textContent = "आपका पूरा नाम *";
-        if (lblMob) lblMob.textContent = "मोबाइल नंबर (10 अंक) *";
-      }
     }
 
     function showView(viewId) {
@@ -631,10 +442,8 @@
     }
 
     function switchHubTab(tabName, btnEl) {
-      const speakTab = document.getElementById("hubTabSpeak");
-      const planTab = document.getElementById("hubTabPlan");
-      if (speakTab) speakTab.classList.toggle("hidden", tabName !== "speak");
-      if (planTab) planTab.classList.toggle("hidden", tabName !== "plan");
+      document.getElementById("hubTabSpeak").classList.toggle("hidden", tabName !== "speak");
+      document.getElementById("hubTabPlan").classList.toggle("hidden", tabName !== "plan");
       if (btnEl && btnEl.parentElement) {
         btnEl.parentElement.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btnEl.classList.add("active");
@@ -681,36 +490,21 @@
     }
 
     function handleMainEntry() {
-      const nameEl = document.getElementById("loginName");
-      const mobileEl = document.getElementById("loginMobile");
-      const admittedEl = document.getElementById("loginAdmitted");
-      const sidEl = document.getElementById("loginStudentId");
+      const name = (document.getElementById("loginName").value || "").trim();
+      const mobile = (document.getElementById("loginMobile").value || "").replace(/\D/g, "");
+      const admitted = document.getElementById("loginAdmitted").value;
+      const studentId = (document.getElementById("loginStudentId").value || "").trim();
       const btn = document.getElementById("btnMainLogin");
 
-      const name = (nameEl && nameEl.value.trim()) || "";
-      const mobile = ((mobileEl && mobileEl.value) || "").replace(/\D/g, "");
-      const admitted = (admittedEl && admittedEl.value) || "yes";
-      const studentId = (sidEl && sidEl.value.trim()) || "";
-
-      if (!name) {
-        alert("कृपया अपना पूरा नाम लिखें।");
-        if (nameEl) nameEl.focus();
-        return;
-      }
-      if (mobile.length < 10) {
-        alert("कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
-        if (mobileEl) mobileEl.focus();
-        return;
-      }
+      if (!name) { alert("कृपया अपना पूरा नाम लिखें।"); document.getElementById("loginName").focus(); return; }
+      if (mobile.length < 10) { alert("कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।"); document.getElementById("loginMobile").focus(); return; }
 
       AppState.student = { name, mobile, admitted, studentId };
-      const greeting = document.getElementById("hubStudentGreeting");
-      if (greeting) greeting.textContent = "नमस्ते, " + name + " (" + mobile + ")";
-
-      if (btn) { btn.disabled = true; btn.textContent = "खुल रहा है..."; }
+      document.getElementById("hubStudentGreeting").textContent = "नमस्ते, " + name + " (" + mobile + ")";
+      btn.disabled = true; btn.textContent = "खुल रहा है...";
       const actionName = admitted === "yes" ? "submitExistingStudent" : "submitNewAdmission";
       const done = () => {
-        if (btn) { btn.disabled = false; btn.textContent = "आगे बढ़ें →"; }
+        btn.disabled = false; btn.textContent = "आगे बढ़ें →";
         showView("viewStudentHub");
         speakText("नमस्ते " + name + ", आइए आज का अभ्यास शुरू करते हैं।");
       };
@@ -724,47 +518,28 @@
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
       if (!SpeechRec || !window.isSecureContext) {
-        if (statusEl) statusEl.textContent = "Mic उपलब्ध नहीं — नीचे टाइप करें।";
-        if (inputEl) inputEl.focus();
+        statusEl.textContent = "Mic उपलब्ध नहीं — नीचे टाइप करें।";
+        inputEl.focus();
         return;
       }
-      if (AppState.isListening && AppState.recognition) {
-        AppState.recognition.stop();
-        return;
-      }
+      if (AppState.isListening && AppState.recognition) { AppState.recognition.stop(); return; }
       try {
         const rec = new SpeechRec();
         rec.lang = AppState.lang === "en" ? "en-IN" : "hi-IN";
         rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        rec.onstart = () => {
-          AppState.isListening = true;
-          if (btnEl) btnEl.textContent = "⏹️ रोकें";
-          if (statusEl) statusEl.textContent = "सुन रहे हैं... बोलिए";
+        rec.onstart = () => { AppState.isListening = true; btnEl.textContent = "⏹️ रोकें"; statusEl.textContent = "सुन रहे हैं... बोलिए"; };
+        rec.onresult = (e) => {
+          const t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+          if (t) inputEl.value = inputEl.value ? inputEl.value + " " + t : t;
+          statusEl.textContent = "आवाज़ दर्ज हो गई ✓";
         };
-        rec.onresult = (event) => {
-          const transcript =
-            event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : "";
-          if (transcript && inputEl) {
-            inputEl.value = inputEl.value ? inputEl.value + " " + transcript : transcript;
-          }
-          if (statusEl) statusEl.textContent = "आवाज़ दर्ज हो गई ✓";
-        };
-        rec.onerror = () => {
-          AppState.isListening = false;
-          if (btnEl) btnEl.textContent = "🎙️ बोलना शुरू करें";
-          if (statusEl) statusEl.textContent = "Mic नहीं चला — नीचे टाइप करें।";
-          if (inputEl) inputEl.focus();
-        };
-        rec.onend = () => {
-          AppState.isListening = false;
-          if (btnEl) btnEl.textContent = "🎙️ बोलना शुरू करें";
-        };
+        rec.onerror = () => { AppState.isListening = false; btnEl.textContent = "🎙️ बोलना शुरू करें"; statusEl.textContent = "Mic नहीं चला — नीचे टाइप करें।"; inputEl.focus(); };
+        rec.onend = () => { AppState.isListening = false; btnEl.textContent = "🎙️ बोलना शुरू करें"; };
         AppState.recognition = rec;
         rec.start();
       } catch (_) {
-        if (statusEl) statusEl.textContent = "Mic नहीं चला — नीचे टाइप करें।";
-        if (inputEl) inputEl.focus();
+        statusEl.textContent = "Mic नहीं चला — नीचे टाइप करें।";
+        inputEl.focus();
       }
     }
 
@@ -772,82 +547,20 @@
       const textEl = document.getElementById("studentPracticeText");
       const boxEl = document.getElementById("practiceFeedbackBox");
       const btn = document.getElementById("btnSavePractice");
-      const responseText = (textEl && textEl.value.trim()) || "";
-      if (!responseText) {
-        alert("कृपया बोलें या अपना जवाब लिखें।");
-        return;
-      }
-      if (btn) { btn.disabled = true; btn.textContent = "सेव हो रहा है..."; }
+      const responseText = (textEl.value || "").trim();
+      if (!responseText) { alert("कृपया बोलें या अपना जवाब लिखें।"); return; }
+      btn.disabled = true; btn.textContent = "सेव हो रहा है...";
       const finish = () => {
-        if (btn) { btn.disabled = false; btn.textContent = "✅ अभ्यास सेव करें"; }
-        if (boxEl) {
-          boxEl.classList.remove("hidden");
-          boxEl.innerHTML = "<b>अच्छा प्रयास!</b> आपका जवाब सेव हो गया है। कल भी ऐसे ही छोटे वाक्यों से शुरुआत करें।";
-        }
+        btn.disabled = false; btn.textContent = "✅ अभ्यास सेव करें";
+        boxEl.classList.remove("hidden");
+        boxEl.innerHTML = "<b>अच्छा प्रयास!</b> आपका जवाब सेव हो गया है। कल भी ऐसे ही छोटे वाक्यों से शुरुआत करें।";
       };
-      callBackendEndpoint(
-        "saveStudentPractice",
-        { student: AppState.student || { name: "Learner" }, responseText, timestamp: new Date().toISOString() },
-        finish,
-        finish
-      );
+      callBackendEndpoint("saveStudentPractice", { student: AppState.student || { name: "Learner" }, responseText, timestamp: new Date().toISOString() }, finish, finish);
     }
 
-    function startScreeningWizard() {
+    /* ---------------- SCREENING ---------------- */
+    function openScreeningView() {
       showView("viewScreening");
-      goScreeningStep(1);
-    }
-
-    function goScreeningStep(stepNum) {
-      const s1 = document.getElementById("scrStep1");
-      const s2 = document.getElementById("scrStep2");
-      const lbl = document.getElementById("scrStepLabel");
-      const cap = document.getElementById("scrStepCaption");
-      const fill = document.getElementById("scrProgressFill");
-      const titleEl = document.getElementById("scrPersonalizedTitle");
-
-      if (stepNum === 2) {
-        const nameEl = document.getElementById("saName");
-        const mobEl = document.getElementById("saMobile");
-        const name = (nameEl && nameEl.value.trim()) || "";
-        const mobile = ((mobEl && mobEl.value) || "").replace(/\D/g, "");
-        if (!name) { alert("कृपया पहले अपना नाम लिखें।"); if (nameEl) nameEl.focus(); return; }
-        if (mobile.length < 10) { alert("कृपया 10 अंकों का मोबाइल नंबर लिखें।"); if (mobEl) mobEl.focus(); return; }
-        if (titleEl) titleEl.textContent = name.split(/\s+/)[0] + ", अब आपकी बोलने की आदत और लक्ष्य समझते हैं";
-      }
-
-      if (s1) s1.classList.toggle("hidden", stepNum !== 1);
-      if (s2) s2.classList.toggle("hidden", stepNum !== 2);
-      if (lbl) lbl.textContent = "Step " + stepNum + " of 2";
-      if (cap) cap.textContent = stepNum === 1 ? "आपका परिचय" : "बोलने की आदत व लक्ष्य";
-      if (fill) fill.style.width = stepNum === 1 ? "50%" : "100%";
-    }
-
-    function buildRoadmap(comfort, goal) {
-      const c = String(comfort || "").toLowerCase();
-      const g = String(goal || "").toLowerCase();
-      if (c.indexOf("beginner") !== -1 || c.indexOf("झिझक") !== -1) {
-        return {
-          badge: "शुरुआती आधार",
-          badgeClass: "badge-warn",
-          step1: "पहले छोटे वाक्य (2–3 शब्द) बोलने और सुनने की आदत बनाएं — बिना गलती के डर के।",
-          why1: "जब तक बोलने की झिझक कम नहीं होगी, तब तक आगे की तैयारी में अटकन आएगी।",
-          step2: "रोज़ 10–15 मिनट अपनी दिनचर्या और परिचय के छोटे वाक्य बोलकर अभ्यास करें।",
-          step3: g.indexOf("interview") !== -1
-            ? "आत्मविश्वास आने के बाद Self-Introduction और आसान प्रश्नों का अभ्यास करें।"
-            : "नियमित बातचीत और स्पष्ट उच्चारण के साथ आगे बढ़ें।"
-        };
-      }
-      return {
-        badge: "आगे बढ़ने के लिए तैयार",
-        badgeClass: "badge-ok",
-        step1: "पहले रोज़ाना 15 मिनट लगातार बोलने और सही वाक्य संरचना पर ध्यान दें।",
-        why1: "बेसिक समझ होने के बाद नियमित बोलने का अभ्यास ही असली आत्मविश्वास लाता है।",
-        step2: "हर दिन एक नया विषय चुनकर 1–2 मिनट लगातार बोलने का प्रयास करें।",
-        step3: g.indexOf("interview") !== -1
-          ? "आसान जवाबों और स्पष्टता के साथ इंटरव्यू की तैयारी बढ़ाएँ।"
-          : "आत्मविश्वास के साथ बातचीत में भाग लें।"
-      };
     }
 
     function submitStandaloneAdmission() {
@@ -860,178 +573,339 @@
       const btn = document.getElementById("saSubmitBtn");
       const resBox = document.getElementById("saResultBox");
 
-      if (!name || mobile.length < 10) { goScreeningStep(1); return; }
-      const roadmap = buildRoadmap(comfort, goal);
-      const refId = "ADM-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + String(Math.floor(1000 + Math.random() * 9000));
-      if (btn) { btn.disabled = true; btn.textContent = "रोडमैप तैयार हो रहा है..."; }
+      if (!name) { alert("कृपया अपना पूरा नाम लिखें।"); return; }
+      if (mobile.length < 10) { alert("कृपया 10 अंकों का मोबाइल नंबर लिखें।"); return; }
 
+      const isBeg = comfort.toLowerCase().indexOf("beginner") !== -1;
+      const badge = isBeg ? "शुरुआती आधार" : "आगे बढ़ने के लिए तैयार";
+      const step1 = isBeg
+        ? "पहले छोटे वाक्य (2–3 शब्द) बोलने और सुनने की आदत बनाएं — बिना गलती के डर के।"
+        : "पहले रोज़ाना 15 मिनट लगातार बोलने और सही वाक्य संरचना पर ध्यान दें।";
+      const step2 = "रोज़ 10–15 मिनट अपनी दिनचर्या और परिचय के छोटे वाक्य बोलकर अभ्यास करें।";
+      const step3 = goal.indexOf("Interview") !== -1
+        ? "आत्मविश्वास आने के बाद Self-Introduction और आसान प्रश्नों का अभ्यास करें।"
+        : "नियमित बातचीत और स्पष्ट उच्चारण के साथ आगे बढ़ें।";
+      const refId = "ADM-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + String(Math.floor(1000 + Math.random() * 9000));
+
+      btn.disabled = true; btn.textContent = "रोडमैप तैयार हो रहा है...";
       const showDone = (idVal) => {
-        if (btn) { btn.disabled = false; btn.textContent = "मेरा रोडमैप दिखाएँ →"; }
-        if (!resBox) return;
-        const first = name.split(/\s+/)[0];
+        btn.disabled = false; btn.textContent = "मेरा रोडमैप दिखाएँ →";
         resBox.classList.remove("hidden");
         resBox.innerHTML =
           '<div class="roadmap-box">' +
           '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-          "<strong>" + escapeHtml(first) + ", आपका शुरुआती रास्ता तैयार है</strong>" +
-          '<span class="badge ' + escapeHtml(roadmap.badgeClass) + '">' + escapeHtml(roadmap.badge) + "</span>" +
+          "<strong>" + escapeHtml(name.split(/\s+/)[0]) + ", आपका शुरुआती रास्ता तैयार है</strong>" +
+          '<span class="badge ' + (isBeg ? "badge-warn" : "badge-ok") + '">' + escapeHtml(badge) + "</span>" +
           "</div>" +
           '<div style="font-size:0.8rem; color:#475569; margin-top:4px;">कोड: <b>' + escapeHtml(idVal) + "</b></div>" +
-          '<h4 style="margin:10px 0 4px;">पहले यह सीखें (Pehle Ye Seekhein):</h4>' +
-          '<div class="step-item"><b>पहला कदम:</b> ' + escapeHtml(roadmap.step1) +
-          '<div style="font-size:0.8rem; color:#475569; margin-top:3px;"><i>क्यों ज़रूरी है:</i> ' + escapeHtml(roadmap.why1) + "</div></div>" +
-          '<div class="step-item"><b>दूसरा कदम:</b> ' + escapeHtml(roadmap.step2) + "</div>" +
-          '<div class="step-item"><b>तीसरा कदम:</b> ' + escapeHtml(roadmap.step3) + "</div>" +
+          '<div class="step-item"><b>पहला कदम:</b> ' + escapeHtml(step1) + "</div>" +
+          '<div class="step-item"><b>दूसरा कदम:</b> ' + escapeHtml(step2) + "</div>" +
+          '<div class="step-item"><b>तीसरा कदम:</b> ' + escapeHtml(step3) + "</div>" +
           "</div>";
-        speakText(first + ", सबसे पहले यह सीखें: " + roadmap.step1);
       };
 
       callBackendEndpoint(
         "saveAdmissionScreening",
-        { name, mobile, education, preferredSlot: slot, englishComfort: comfort, goal, readinessStatus: roadmap.badge, timestamp: new Date().toISOString() },
+        { name, mobile, education, preferredSlot: slot, englishComfort: comfort, goal, readinessStatus: badge, timestamp: new Date().toISOString() },
         (res) => showDone((res && res.referenceId) || refId),
         () => showDone(refId)
       );
     }
 
-    function startCounsellingWizard() {
+    /* ---------------- HUMAN-LIKE CONVERSATIONAL COUNSELING ---------------- */
+    function appendChatMsg(sender, text, speakIt) {
+      const stream = document.getElementById("counselChatStream");
+      if (!stream) return;
+      const row = document.createElement("div");
+      row.className = "msg-row " + (sender === "bot" ? "msg-bot" : "msg-user");
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      row.innerHTML =
+        '<div class="bubble">' + escapeHtml(text) + "</div>" +
+        '<div class="msg-meta">' + (sender === "bot" ? "मार्गदर्शक • " : "आप • ") + escapeHtml(timeStr) + "</div>";
+      stream.appendChild(row);
+      stream.scrollTop = stream.scrollHeight;
+      CounselChat.transcript.push({ sender, text });
+      if (sender === "bot" && speakIt) speakText(text);
+    }
+
+    function setQuickReplies(options) {
+      const wrap = document.getElementById("counselQuickReplies");
+      if (!wrap) return;
+      wrap.innerHTML = (options || [])
+        .map((opt) => {
+          const label = typeof opt === "string" ? opt : opt.label;
+          const val = typeof opt === "string" ? opt : opt.val;
+          return (
+            '<button type="button" class="qr-btn" onclick="handleQuickReply(\'' +
+            escapeHtml(val).replace(/'/g, "\\'") +
+            "')\">" +
+            escapeHtml(label) +
+            "</button>"
+          );
+        })
+        .join("");
+    }
+
+    function botReplyWithPause(text, nextOptions, afterFn) {
+      const typing = document.getElementById("counselTypingIndicator");
+      setQuickReplies([]);
+      if (typing) typing.classList.remove("hidden");
+      setTimeout(() => {
+        if (typing) typing.classList.add("hidden");
+        appendChatMsg("bot", text, true);
+        setQuickReplies(nextOptions || []);
+        if (typeof afterFn === "function") afterFn();
+      }, 420);
+    }
+
+    function checkSensitiveDistress(txt) {
+      const s = String(txt || "").toLowerCase();
+      const keywords = ["depression", "anxiety", "suicide", "marne", "mar ja", "ghar me jhagda", "bimar", "hospital", "ro rha", "bahut pareshan"];
+      return keywords.some((k) => s.indexOf(k) !== -1);
+    }
+
+    function startConversationalCounselling() {
       showView("viewCounselling");
-      goCounsellingStep(1);
-    }
+      CounselChat.stage = "ask_name";
+      CounselChat.name = "";
+      CounselChat.firstName = "";
+      CounselChat.barrier = "";
+      CounselChat.barrierDetail = "";
+      CounselChat.feelingAfter = "";
+      CounselChat.dailyTime = "10-15 mins daily";
+      CounselChat.actionStep = "";
+      CounselChat.transcript = [];
 
-    function selectBarrierChoice(btnEl) {
-      if (!btnEl) return;
-      const val = btnEl.getAttribute("data-val") || "";
-      const sel = document.getElementById("scBarrier");
-      if (sel) sel.value = val;
-      if (btnEl.parentElement) {
-        btnEl.parentElement.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("selected"));
-      }
-      btnEl.classList.add("selected");
-    }
+      document.getElementById("counselChatStream").innerHTML = "";
+      document.getElementById("counselSafeEscalate").classList.add("hidden");
+      document.getElementById("scResultBox").classList.add("hidden");
+      document.getElementById("counselComposerRow").classList.remove("hidden");
+      document.getElementById("counselTextInput").value = "";
 
-    function pickChip(chipEl, targetInputId, valueText) {
-      const input = document.getElementById(targetInputId);
-      if (input) { input.value = valueText; input.focus(); }
-      if (chipEl && chipEl.parentElement) {
-        chipEl.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-      }
-      if (chipEl) chipEl.classList.add("active");
-    }
-
-    function applyPersonalizedCounsellingPrompts(stepNum) {
-      const rawName = (document.getElementById("scName").value || "").trim();
-      const first = rawName ? rawName.split(/\s+/)[0] : "दोस्त";
-      const barrier = document.getElementById("scBarrier").value || "Shyness & Fear of Mistakes";
-      const prof = PERSONAL_PROFILES[barrier] || PERSONAL_PROFILES["Shyness & Fear of Mistakes"];
-
-      const q2Title = document.getElementById("couQ2Title");
-      if (q2Title) q2Title.textContent = first + ", अभी सबसे ज़्यादा किस चीज़ में अटकन महसूस होती है?";
-
-      if (stepNum === 3) {
-        document.getElementById("couQ3Title").textContent = prof.q3Title.replace("{name}", first);
-        document.getElementById("couQ3Sub").textContent = prof.q3Sub;
-        document.getElementById("couDetailLabel").textContent = prof.detailLabel;
-        document.getElementById("scDetailNote").placeholder = prof.placeholder;
-        document.getElementById("couDetailChips").innerHTML = prof.chips
-          .map((c) => '<button type="button" class="chip" onclick="pickChip(this, \'scDetailNote\', \'' + escapeHtml(c.val).replace(/'/g, "\\'") + "')\">" + escapeHtml(c.label) + "</button>")
-          .join("");
-      }
-
-      if (stepNum === 4) {
-        document.getElementById("couQ4Title").textContent = prof.q4Title.replace("{name}", first);
-        document.getElementById("couQ4Sub").textContent = prof.q4Sub;
-        document.getElementById("couStepLabelInput").textContent = prof.nextStepLabel + " *";
-        document.getElementById("stepChips").innerHTML = prof.nextChips
-          .map((c) => '<button type="button" class="chip" onclick="pickChip(this, \'scNextStep\', \'' + escapeHtml(c.val).replace(/'/g, "\\'") + "')\">" + escapeHtml(c.label) + "</button>")
-          .join("");
+      const knownName = (AppState.student && AppState.student.name) || (document.getElementById("loginName").value || "").trim();
+      if (knownName) {
+        CounselChat.name = knownName;
+        CounselChat.firstName = knownName.split(/\s+/)[0];
+        CounselChat.stage = "ask_barrier";
+        botReplyWithPause(
+          "नमस्ते " + CounselChat.firstName + "! 😊 यहाँ कोई परीक्षा या फॉर्म नहीं है—बस आराम से बताइए कि अभी क्लास या अंग्रेज़ी बोलने में सबसे ज़्यादा किस बात से अटकन महसूस होती है?",
+          [
+            { label: "🤐 बोलते समय झिझक या गलती का डर", val: "बोलते समय झिझक या गलती का डर लगता है" },
+            { label: "⏰ क्लास के समय या आने-जाने की दिक्कत", val: "क्लास के समय या आने-जाने में दिक्कत आती है" },
+            { label: "🏠 घर पर अभ्यास का माहौल नहीं", val: "घर पर बोलने या अभ्यास का माहौल नहीं है" },
+            { label: "🌱 कोई दिक्कत नहीं, आगे बढ़ना है", val: "कोई खास दिक्कत नहीं है, मैं आगे बढ़ना चाहता हूँ" }
+          ]
+        );
+      } else {
+        botReplyWithPause(
+          "नमस्ते! 😊 मैं आपका FEA मार्गदर्शक हूँ। आइए आराम से थोड़ी बात करते हैं—सबसे पहले बताइए, मैं आपको किस नाम से बुलाऊँ?",
+          []
+        );
       }
     }
 
-    function goCounsellingStep(stepNum) {
-      if (stepNum > 1) {
-        const name = (document.getElementById("scName").value || "").trim();
-        const ident = (document.getElementById("scIdentifier").value || "").trim();
-        if (!name && !ident) {
-          alert("कृपया पहले अपना नाम लिखें।");
-          document.getElementById("scName").focus();
-          return;
-        }
-      }
-      [1, 2, 3, 4].forEach((n) => {
-        const el = document.getElementById("couStep" + n);
-        if (el) el.classList.toggle("hidden", n !== stepNum);
-      });
-      applyPersonalizedCounsellingPrompts(stepNum);
-      const captions = { 1: "परिचय", 2: "अटकन की पहचान", 3: "आपकी बात व विषय", 4: "नया भरोसा व आज का कदम" };
-      document.getElementById("couStepLabel").textContent = "Step " + stepNum + " of 4";
-      document.getElementById("couStepCaption").textContent = captions[stepNum] || "";
-      document.getElementById("couProgressFill").style.width = stepNum * 25 + "%";
+    function handleQuickReply(val) {
+      const inp = document.getElementById("counselTextInput");
+      if (inp) inp.value = val;
+      sendCounselUserReply();
     }
 
-    function submitStandaloneCounselling() {
-      const name = (document.getElementById("scName").value || "").trim();
-      const ident = (document.getElementById("scIdentifier").value || "").trim();
-      const barrier = document.getElementById("scBarrier").value;
-      const detailNote = (document.getElementById("scDetailNote").value || "").trim();
-      const checkedTopics = Array.from(document.querySelectorAll("#scTopicsGrid input[type='checkbox']:checked")).map((cb) => cb.value);
-      const customTopic = (document.getElementById("scCustomTopic").value || "").trim();
-      if (customTopic) checkedTopics.push(customTopic);
+    function sendCounselUserReply() {
+      const inp = document.getElementById("counselTextInput");
+      const raw = (inp && inp.value.trim()) || "";
+      if (!raw) return;
+      inp.value = "";
+      appendChatMsg("user", raw, false);
 
-      const afterMindset = (document.getElementById("scAfterMindset").value || "").trim();
-      const dailyTime = document.getElementById("scDailyTime").value;
-      const actionStep = (document.getElementById("scNextStep").value || "").trim();
-      const btn = document.getElementById("scSubmitBtn");
-      const resBox = document.getElementById("scResultBox");
+      if (checkSensitiveDistress(raw)) {
+        document.getElementById("counselSafeEscalate").classList.remove("hidden");
+      }
 
-      if (!name && !ident) { goCounsellingStep(1); return; }
-      if (!actionStep) {
-        alert("कृपया आज का एक आसान कदम चुनें या लिखें।");
-        document.getElementById("scNextStep").focus();
+      if (CounselChat.stage === "ask_name") {
+        CounselChat.name = raw;
+        CounselChat.firstName = raw.split(/\s+/)[0];
+        CounselChat.stage = "ask_barrier";
+        botReplyWithPause(
+          "अच्छा लगा आपसे जुड़कर, " + CounselChat.firstName + "। सच बताइए—अभी क्लास या अंग्रेज़ी बोलने में सबसे ज़्यादा किस चीज़ से रुकावट महसूस होती है?",
+          [
+            { label: "🤐 बोलते समय झिझक या गलती का डर", val: "बोलते समय झिझक या गलती का डर लगता है" },
+            { label: "⏰ क्लास के समय या आने-जाने की दिक्कत", val: "क्लास के समय या आने-जाने में दिक्कत आती है" },
+            { label: "🏠 घर पर अभ्यास का माहौल नहीं", val: "घर पर बोलने या अभ्यास का माहौल नहीं है" },
+            { label: "🌱 कोई दिक्कत नहीं, आगे बढ़ना है", val: "कोई खास दिक्कत नहीं है, मैं आगे बढ़ना चाहता हूँ" }
+          ]
+        );
         return;
       }
 
-      const first = (name || ident).split(/\s+/)[0];
-      const topicsText = checkedTopics.length ? checkedTopics.join(", ") : "बातचीत व मार्गदर्शन";
-      const guidance = first + ", आज बस '" + actionStep + "' (" + dailyTime + ") से शुरुआत करें।";
-      if (btn) { btn.disabled = true; btn.textContent = "सेव हो रहा है..."; }
+      if (CounselChat.stage === "ask_barrier") {
+        CounselChat.barrier = raw;
+        CounselChat.stage = "ask_detail";
+        const low = raw.toLowerCase();
 
-      const doneView = (msg) => {
-        if (btn) { btn.disabled = false; btn.textContent = "💾 सेव करें →"; }
-        if (!resBox) return;
-        resBox.classList.remove("hidden");
-        resBox.innerHTML =
+        if (low.indexOf("समय") !== -1 || low.indexOf("आने") !== -1 || low.indexOf("timing") !== -1) {
+          botReplyWithPause(
+            "समझ सकता हूँ " + CounselChat.firstName + ", समय और सफ़र संभालना कई बार मुश्किल हो जाता है। मुख्य रूप से किस वजह से समय गड़बड़ होता है?",
+            [
+              { label: "🚌 आने-जाने में ज़्यादा समय लगता है", val: "आने-जाने में ज़्यादा समय लगता है" },
+              { label: "🏡 घर के काम या परिवार की ज़िम्मेदारी", val: "घर के काम या ज़िम्मेदारी रहती है" },
+              { label: "⏰ क्लास का स्लॉट मैच नहीं हो पाता", val: "क्लास का समय थोड़ा मुश्किल पड़ता है" }
+            ]
+          );
+        } else if (low.indexOf("घर") !== -1 || low.indexOf("माहौल") !== -1 || low.indexOf("home") !== -1) {
+          botReplyWithPause(
+            "यह बात बहुत से छात्रों के साथ होती है " + CounselChat.firstName + "। घर पर अभ्यास करते समय सबसे बड़ी कमी क्या लगती है?",
+            [
+              { label: "🏠 कोई इंग्लिश बोलने वाला नहीं है", val: "घर में इंग्लिश बोलने वाला कोई नहीं है" },
+              { label: "📢 घर में शांत समय कम मिलता है", val: "घर पर शांत समय कम मिल पाता है" },
+              { label: "📱 अकेले कैसे अभ्यास करें, यह साफ़ नहीं", val: "अकेले कैसे अभ्यास करें, यह समझ नहीं आता" }
+            ]
+          );
+        } else if (low.indexOf("कोई खास दिक्कत नहीं") !== -1 || low.indexOf("आगे बढ़ना") !== -1) {
+          botReplyWithPause(
+            "यह सुनकर बहुत अच्छा लगा " + CounselChat.firstName + "! जब मन तैयार हो तो सीखने की रफ़्तार दोगुनी हो जाती है। अभी आप सबसे ज़्यादा किस चीज़ को मज़बूत करना चाहते हैं?",
+            [
+              { label: "💬 बिना रुके लगातार बोलना", val: "बिना रुके लगातार और साफ़ बोलना" },
+              { label: "🎯 इंटरव्यू और काम की तैयारी", val: "इंटरव्यू और करियर के लिए तैयारी करना" },
+              { label: "⚡ रोज़ के अभ्यास की आदत", val: "रोज़ नियमित अभ्यास की आदत बनाना" }
+            ]
+          );
+        } else {
+          botReplyWithPause(
+            "बिलकुल सामान्य बात है " + CounselChat.firstName + "—शुरुआत में हर किसी को थोड़ा डर लगता है। आपको सबसे ज़्यादा किस पल में झिझक होती है?",
+            [
+              { label: "🤐 सबके सामने बोलने में", val: "सबके सामने बोलते समय झिझक होती है" },
+              { label: "🔤 गलत शब्द निकलने के डर से", val: "गलत इंग्लिश बोलने का डर लगता है" },
+              { label: "🧠 मन में बात आती है पर ज़ुबान पर नहीं", val: "मन में सोच लेता हूँ पर बोल नहीं पाता" }
+            ]
+          );
+        }
+        return;
+      }
+
+      if (CounselChat.stage === "ask_detail") {
+        CounselChat.barrierDetail = raw;
+        CounselChat.stage = "ask_feeling";
+        botReplyWithPause(
+          "आपकी बात बिल्कुल साफ़ समझ आ गई, " + CounselChat.firstName + "। एक बात याद रखिए—गलत बोलना रुकने से हमेशा बेहतर है। अभी थोड़ी बात करने के बाद मन में कैसा लग रहा है?",
+          [
+            { label: "😊 पहले से हल्का और हिम्मत वाला", val: "पहले से ज़्यादा हिम्मत और हल्का लग रहा है" },
+            { label: "✨ अब शुरुआत का रास्ता साफ़ है", val: "अब रास्ता साफ़ दिख रहा है" },
+            { label: "🌱 धीरे-धीरे कोशिश करने को तैयार", val: "धीरे-धीरे कोशिश करने के लिए तैयार हूँ" }
+          ]
+        );
+        return;
+      }
+
+      if (CounselChat.stage === "ask_feeling") {
+        CounselChat.feelingAfter = raw;
+        CounselChat.stage = "ask_next_step";
+        botReplyWithPause(
+          "बहुत बढ़िया " + CounselChat.firstName + "! अब हम कोई बड़ा बोझ नहीं लेंगे—बस आज के लिए 1 छोटा-सा आसान कदम तय करते हैं जो आप सच में कर सकें। क्या चुनेंगे?",
+          [
+            { label: "🗣️ आज 2 छोटे वाक्य बोलकर अभ्यास", val: "आज 2 छोटे वाक्य बोलकर अभ्यास करना" },
+            { label: "📲 छुट्टी या देरी से पहले सूचना देना", val: "देरी या छुट्टी से पहले सूचना देना" },
+            { label: "🤝 साथी या टीचर से 2 मिनट बात करना", val: "साथी या टीचर से 2 मिनट खुलकर बात करना" }
+          ]
+        );
+        return;
+      }
+
+      if (CounselChat.stage === "ask_next_step") {
+        CounselChat.actionStep = raw;
+        CounselChat.stage = "completed";
+        setQuickReplies([]);
+        saveConversationalCounseling();
+      }
+    }
+
+    function toggleCounselMic() {
+      const inp = document.getElementById("counselTextInput");
+      const btn = document.getElementById("btnCounselMic");
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec || !window.isSecureContext) {
+        inp.focus();
+        return;
+      }
+      try {
+        const rec = new SpeechRec();
+        rec.lang = AppState.lang === "en" ? "en-IN" : "hi-IN";
+        rec.interimResults = false;
+        btn.textContent = "⏹️";
+        rec.onresult = (e) => {
+          const t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+          if (t) {
+            inp.value = t;
+            sendCounselUserReply();
+          }
+        };
+        rec.onend = () => { btn.textContent = "🎙️"; };
+        rec.onerror = () => { btn.textContent = "🎙️"; inp.focus(); };
+        rec.start();
+      } catch (_) {
+        btn.textContent = "🎙️";
+        inp.focus();
+      }
+    }
+
+    function saveConversationalCounseling() {
+      const guidance =
+        CounselChat.firstName +
+        ", आज बस '" +
+        CounselChat.actionStep +
+        "' पर ध्यान दीजिए। छोटे और सच्चे कदम ही आत्मविश्वास बनाते हैं।";
+
+      appendChatMsg("bot", "धन्यवाद " + CounselChat.firstName + "! मैं आपकी यह बात सुरक्षित सेव कर रहा हूँ...", false);
+
+      const payload = {
+        name: CounselChat.name || "Learner",
+        studentId: (AppState.student && AppState.student.studentId) || "",
+        mobile: (AppState.student && AppState.student.mobile) || "",
+        barrier: CounselChat.barrier,
+        beforeMindset: CounselChat.barrierDetail
+          ? CounselChat.barrier + " (" + CounselChat.barrierDetail + ")"
+          : CounselChat.barrier,
+        afterMindset: CounselChat.feelingAfter || "आगे बढ़ने का भरोसा",
+        counsellingTopics: "Conversational Check-In",
+        dailyTime: CounselChat.dailyTime,
+        actionStep: CounselChat.actionStep,
+        guidanceSummary: guidance,
+        source: "conversational_counseling",
+        timestamp: new Date().toISOString()
+      };
+
+      const finishCard = (finalGuidance) => {
+        document.getElementById("counselComposerRow").classList.add("hidden");
+        const box = document.getElementById("scResultBox");
+        box.classList.remove("hidden");
+        box.innerHTML =
           '<div class="roadmap-box">' +
           '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-          "<strong>" + escapeHtml(first) + ", आपकी बात दर्ज हो गई है</strong>" +
-          '<span class="badge badge-ok">आगे का रास्ता</span>' +
+          "<strong>✅ " + escapeHtml(CounselChat.firstName) + ", आपकी बातचीत सेव हो गई</strong>" +
+          '<span class="badge badge-ok">आगे का कदम तय</span>' +
           "</div>" +
-          '<div style="font-size:0.86rem; margin-top:8px;"><b>पहली स्थिति → अब का भाव:</b> ' +
-          escapeHtml(detailNote || barrier) + " → " + escapeHtml(afterMindset || "आगे बढ़ने का भरोसा") + "</div>" +
-          '<div class="step-item"><b>आज के लिए आसान मार्गदर्शन:</b> ' + escapeHtml(msg) + "</div>" +
-          '<button type="button" class="btn btn-outline" style="margin-top:10px;" onclick="showView(\'viewHome\')">← Home पर लौटें</button>' +
+          '<div style="font-size:0.86rem; margin-top:8px;"><b>पहले → अब:</b> ' +
+          escapeHtml(CounselChat.barrierDetail || CounselChat.barrier) +
+          " → " +
+          escapeHtml(CounselChat.feelingAfter) +
+          "</div>" +
+          '<div class="step-item"><b>आज का मार्गदर्शन:</b> ' + escapeHtml(finalGuidance) + "</div>" +
+          '<div style="display:flex; gap:8px; margin-top:10px;">' +
+          '<button type="button" class="btn btn-outline" style="flex:1;" onclick="startConversationalCounselling()">फिर से बात करें</button>' +
+          '<button type="button" class="btn btn-primary" style="flex:1;" onclick="showView(\'viewHome\')">Home जाएँ</button>' +
+          "</div>" +
           "</div>";
-        speakText(msg);
+        speakText(finalGuidance);
       };
 
       callBackendEndpoint(
         "saveDedicatedCounselling",
-        {
-          name: name || ident,
-          studentId: ident,
-          beforeMindset: detailNote ? barrier + " (" + detailNote + ")" : barrier,
-          afterMindset: afterMindset || "धीरे-धीरे शुरुआत करने के लिए तैयार",
-          counsellingTopics: topicsText,
-          dailyTime,
-          actionStep,
-          guidanceSummary: guidance,
-          timestamp: new Date().toISOString()
-        },
-        (res) => doneView((res && res.guidanceSummary) || guidance),
-        () => doneView(guidance)
+        payload,
+        (res) => finishCard((res && res.guidanceSummary) || guidance),
+        () => finishCard(guidance)
       );
     }
 
+    /* ---------------- ADMIN PORTAL ---------------- */
     function openAdminGate() {
       showView("viewAdmin");
       loadRecentScreeningAndCounselling();
@@ -1106,7 +980,7 @@
       const box = document.getElementById("systemCheckResults");
       if (btn) btn.disabled = true;
       const localChecks = [
-        { label: "Single-File UI & Step Wizards", state: "OK", detail: "फ्रंट स्क्रीन, स्क्रीनिंग और काउंसलिंग विज़ार्ड सक्रिय हैं।" },
+        { label: "Conversational Counseling & UI", state: "OK", detail: "Chat-style counseling, screening, aur practice flows सक्रिय हैं।" },
         { label: "Microphone / Speech API", state: (window.SpeechRecognition || window.webkitSpeechRecognition) ? "OK" : "WARN", detail: (window.SpeechRecognition || window.webkitSpeechRecognition) ? "SpeechRecognition उपलब्ध है (टाइप फ़ॉलबैक भी चालू है)।" : "टाइप फ़ॉलबैक सक्रिय है।" }
       ];
       const render = (res) => {
