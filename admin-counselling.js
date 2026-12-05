@@ -4,6 +4,258 @@
   const showView = window.showView;
   const speakText = window.speakText || (() => {});
 
+  const PERSONAL_PROFILES = {
+    "Shyness & Fear of Mistakes": {
+      q3Title: "{name}, बोलते समय सबसे ज़्यादा किस बात का डर लगता है?",
+      q3Sub: "गलती होना सीखने का सामान्य हिस्सा है। नीचे से चुनें या अपनी बात लिखें।",
+      detailLabel: "किस स्थिति में ज़्यादा झिझक होती है?",
+      placeholder: "जैसे: सामने बोलने में, या गलत शब्द निकलने के डर से...",
+      chips: [
+        { label: "🤐 सामने बोलने में डर", val: "सामने बोलने में झिझक होती है" },
+        { label: "🔤 गलत शब्द निकलने का डर", val: "गलत इंग्लिश बोलने का डर लगता है" },
+        { label: "👥 सबके बीच अटकन", val: "ग्रुप या क्लास में बोलते समय अटकता हूँ" }
+      ],
+      q4Title: "{name}, अब थोड़ा हल्का महसूस हो रहा है?",
+      q4Sub: "बड़ा बदलाव एक साथ नहीं, छोटे कदम से आता है।",
+      nextStepLabel: "आज की एक छोटी शुरुआत",
+      nextChips: [
+        { label: "🗣️ आईने या साथी के आगे 2 लाइन बोलना", val: "आज 2 छोटे वाक्य बोलकर अभ्यास करना" },
+        { label: "👂 पहले ध्यान से सुनना और समझना", val: "आज ध्यान से सुनकर 1 लाइन बोलना" },
+        { label: "🤝 टीचर से अपनी झिझक साझा करना", val: "अपनी झिझक के बारे में खुलकर बात करना" }
+      ]
+    },
+    "Attendance / Timing Issue": {
+      q3Title: "{name}, क्लास या आने-जाने के समय में क्या अड़चन आती है?",
+      q3Sub: "हम ऐसा रास्ता देखते हैं जो आपके रोज़ के समय के साथ तालमेल बिठा सके।",
+      detailLabel: "समय या आने-जाने की मुख्य वजह",
+      placeholder: "जैसे: घर के काम, कॉलेज/सफ़र का समय, या सुबह/शाम का स्लॉट...",
+      chips: [
+        { label: "🚌 आने-जाने में समय लगता है", val: "आने-जाने में समय लग जाता है" },
+        { label: "🏡 घर के काम या ज़िम्मेदारी", val: "घर के काम या परिवार की ज़िम्मेदारी रहती है" },
+        { label: "⏰ क्लास टाइमिंग से तालमेल नहीं", val: "वर्तमान क्लास समय थोड़ा मुश्किल पड़ता है" }
+      ],
+      q4Title: "{name}, अब समय को लेकर चीज़ें कुछ साफ़ हुईं?",
+      q4Sub: "नियमितता का मतलब बिना रुके दौड़ना नहीं, अपनी लय बनाए रखना है।",
+      nextStepLabel: "आज समय संभालने का 1 आसान कदम",
+      nextChips: [
+        { label: "📲 देरी या छुट्टी से पहले सूचना देना", val: "देरी या छुट्टी होने पर पहले ही बता देना" },
+        { label: "🕒 अपना सबसे पक्का 15 मिनट तय करना", val: "रोज़ का अपना 15 मिनट का समय पक्का करना" },
+        { label: "💬 बैच टाइमिंग पर मार्गदर्शन लेना", val: "अपने समय के अनुसार सही स्लॉट तय करना" }
+      ]
+    },
+    "No Practice Partner at Home": {
+      q3Title: "{name}, घर पर अभ्यास के लिए कैसी स्थिति रहती है?",
+      q3Sub: "अगर घर में माहौल नहीं भी है, तब भी अकेले अभ्यास के आसान तरीके हैं।",
+      detailLabel: "घर के माहौल के बारे में बताएं",
+      placeholder: "जैसे: कोई इंग्लिश नहीं बोलता, शोर रहता है, या फ़ोन का समय सीमित है...",
+      chips: [
+        { label: "🏠 घर में इंग्लिश बोलने वाला कोई नहीं", val: "घर में इंग्लिश में बात करने वाला कोई नहीं है" },
+        { label: "📢 घर में शोर या व्यस्तता रहती है", val: "घर पर शांत समय मिलना मुश्किल होता है" },
+        { label: "📱 अभ्यास का तरीका साफ़ नहीं है", val: "घर पर कैसे प्रैक्टिस करें, यह स्पष्ट नहीं है" }
+      ],
+      q4Title: "{name}, अब घर पर अभ्यास को लेकर क्या सोचते हैं?",
+      q4Sub: "बिना साथी के भी छोटे-छोटे अभ्यास से आदत बन जाती है।",
+      nextStepLabel: "घर के लिए आज का 1 सरल कदम",
+      nextChips: [
+        { label: "📝 दिनभर की 3 बातें मन या कॉपी में लिखना", val: "आज की 3 छोटी बातें लिखकर दोहराना" },
+        { label: "🎙️ फ़ोन या आवाज़ से 1 मिनट बोलना", val: "खुद को रिकॉर्ड करके या बोलकर 1 मिनट अभ्यास करना" },
+        { label: "👥 क्लास में किसी साथी से जुड़ना", val: "क्लास में एक प्रैक्टिस साथी चुनना" }
+      ]
+    },
+    "No Barrier - Ready to Grow": {
+      q3Title: "{name}, आगे बढ़ने के लिए अभी किस चीज़ को और मज़बूत करना चाहते हैं?",
+      q3Sub: "जब रुकावट कम हो, तब सही दिशा में आगे बढ़ना सबसे आसान होता है।",
+      detailLabel: "अपना अगला फोकस चुनें या लिखें",
+      placeholder: "जैसे: आत्मविश्वास से बोलना, इंटरव्यू की तैयारी, या रोज़ की रफ़्तार...",
+      chips: [
+        { label: "💬 बिना रुके लगातार बोलना", val: "लगातार और आत्मविश्वास के साथ बोलना" },
+        { label: "🎯 इंटरव्यू और करियर की तैयारी", val: "इंटरव्यू और काम के लिए खुद को तैयार करना" },
+        { label: "⚡ रोज़ की आदत और गति बढ़ाना", val: "रोज़ के अभ्यास की गति और स्पष्टता बढ़ाना" }
+      ],
+      q4Title: "{name}, अब आगे के कदम को लेकर कैसा लग रहा है?",
+      q4Sub: "एक स्पष्ट लक्ष्य के साथ छोटा-सा दैनिक कदम आपकी रफ़्तार बढ़ाएगा।",
+      nextStepLabel: "आज आगे बढ़ने का 1 कदम",
+      nextChips: [
+        { label: "🗣️ आज 2 मिनट लगातार बोलने का अभ्यास", val: "आज किसी एक विषय पर 2 मिनट बोलना" },
+        { label: "📚 आज का एक नया टॉपिक पूरा करना", val: "आज का निर्धारित विषय ध्यान से पूरा करना" },
+        { label: "🤝 दूसरों की भी मदद और चर्चा करना", val: "साथियों के साथ मिलकर अभ्यास करना" }
+      ]
+    }
+  };
+
+  function getStudentFirstName() {
+    const el = document.getElementById("scName");
+    const raw = (el && el.value.trim()) || "";
+    if (!raw) return "दोस्त";
+    return raw.split(/\s+/)[0];
+  }
+
+  function getSelectedBarrier() {
+    const sel = document.getElementById("scBarrier");
+    return (sel && sel.value) || "Shyness & Fear of Mistakes";
+  }
+
+  function startScreeningWizard() {
+    if (typeof showView === "function") showView("viewScreening");
+    goScreeningStep(1);
+  }
+  window.startScreeningWizard = startScreeningWizard;
+
+  function goScreeningStep(stepNum) {
+    const s1 = document.getElementById("scrStep1");
+    const s2 = document.getElementById("scrStep2");
+    const lbl = document.getElementById("scrStepLabel");
+    const cap = document.getElementById("scrStepCaption");
+    const fill = document.getElementById("scrProgressFill");
+    const titleEl = document.getElementById("scrPersonalizedTitle");
+
+    if (stepNum === 2) {
+      const nameEl = document.getElementById("saName");
+      const mobEl = document.getElementById("saMobile");
+      const name = (nameEl && nameEl.value.trim()) || "";
+      const mobile = ((mobEl && mobEl.value) || "").replace(/\D/g, "");
+      if (!name) {
+        alert("कृपया पहले अपना नाम लिखें।");
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      if (mobile.length < 10) {
+        alert("कृपया 10 अंकों का मोबाइल नंबर लिखें।");
+        if (mobEl) mobEl.focus();
+        return;
+      }
+      const first = name.split(/\s+/)[0];
+      if (titleEl) {
+        titleEl.textContent = first + ", अब आपकी बोलने की आदत और लक्ष्य समझते हैं";
+      }
+    }
+
+    if (s1) s1.classList.toggle("hidden", stepNum !== 1);
+    if (s2) s2.classList.toggle("hidden", stepNum !== 2);
+    if (lbl) lbl.textContent = "Step " + stepNum + " of 2";
+    if (cap) cap.textContent = stepNum === 1 ? "आपका परिचय" : "बोलने की आदत व लक्ष्य";
+    if (fill) fill.style.width = stepNum === 1 ? "50%" : "100%";
+  }
+  window.goScreeningStep = goScreeningStep;
+
+  function startCounsellingWizard() {
+    if (typeof showView === "function") showView("viewCounselling");
+    goCounsellingStep(1);
+  }
+  window.startCounsellingWizard = startCounsellingWizard;
+
+  function selectBarrierChoice(btnEl) {
+    if (!btnEl) return;
+    const val = btnEl.getAttribute("data-val") || "";
+    const sel = document.getElementById("scBarrier");
+    if (sel) sel.value = val;
+
+    const stack = document.getElementById("couBarrierChoices");
+    if (stack) {
+      stack.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("selected"));
+    }
+    btnEl.classList.add("selected");
+  }
+  window.selectBarrierChoice = selectBarrierChoice;
+
+  function applyPersonalizedCounsellingPrompts(stepNum) {
+    const first = getStudentFirstName();
+    const barrier = getSelectedBarrier();
+    const prof = PERSONAL_PROFILES[barrier] || PERSONAL_PROFILES["Shyness & Fear of Mistakes"];
+
+    const q2Title = document.getElementById("couQ2Title");
+    if (q2Title) {
+      q2Title.textContent = first + ", अभी सबसे ज़्यादा किस चीज़ में अटकन महसूस होती है?";
+    }
+
+    if (stepNum === 3) {
+      const q3Title = document.getElementById("couQ3Title");
+      const q3Sub = document.getElementById("couQ3Sub");
+      const detailLbl = document.getElementById("couDetailLabel");
+      const detailInp = document.getElementById("scDetailNote");
+      const chipWrap = document.getElementById("couDetailChips");
+
+      if (q3Title) q3Title.textContent = prof.q3Title.replace("{name}", first);
+      if (q3Sub) q3Sub.textContent = prof.q3Sub;
+      if (detailLbl) detailLbl.textContent = prof.detailLabel;
+      if (detailInp) detailInp.placeholder = prof.placeholder;
+
+      if (chipWrap) {
+        chipWrap.innerHTML = prof.chips
+          .map(
+            (c) =>
+              '<button type="button" class="chip" onclick="pickChip(this, \'scDetailNote\', \'' +
+              esc(c.val).replace(/'/g, "\\'") +
+              "')\">" +
+              esc(c.label) +
+              "</button>"
+          )
+          .join("");
+      }
+    }
+
+    if (stepNum === 4) {
+      const q4Title = document.getElementById("couQ4Title");
+      const q4Sub = document.getElementById("couQ4Sub");
+      const stepLbl = document.getElementById("couStepLabelInput");
+      const stepChipsWrap = document.getElementById("stepChips");
+
+      if (q4Title) q4Title.textContent = prof.q4Title.replace("{name}", first);
+      if (q4Sub) q4Sub.textContent = prof.q4Sub;
+      if (stepLbl) stepLbl.textContent = prof.nextStepLabel + " *";
+
+      if (stepChipsWrap) {
+        stepChipsWrap.innerHTML = prof.nextChips
+          .map(
+            (c) =>
+              '<button type="button" class="chip" onclick="pickChip(this, \'scNextStep\', \'' +
+              esc(c.val).replace(/'/g, "\\'") +
+              "')\">" +
+              esc(c.label) +
+              "</button>"
+          )
+          .join("");
+      }
+    }
+  }
+
+  function goCounsellingStep(stepNum) {
+    if (stepNum > 1) {
+      const nameEl = document.getElementById("scName");
+      const idEl = document.getElementById("scIdentifier");
+      const name = (nameEl && nameEl.value.trim()) || "";
+      const ident = (idEl && idEl.value.trim()) || "";
+      if (!name && !ident) {
+        alert("कृपया पहले अपना नाम लिखें।");
+        if (nameEl) nameEl.focus();
+        return;
+      }
+    }
+
+    [1, 2, 3, 4].forEach((n) => {
+      const el = document.getElementById("couStep" + n);
+      if (el) el.classList.toggle("hidden", n !== stepNum);
+    });
+
+    applyPersonalizedCounsellingPrompts(stepNum);
+
+    const lbl = document.getElementById("couStepLabel");
+    const cap = document.getElementById("couStepCaption");
+    const fill = document.getElementById("couProgressFill");
+
+    const captions = {
+      1: "परिचय",
+      2: "अटकन की पहचान",
+      3: "आपकी बात व विषय",
+      4: "नया भरोसा व आज का कदम"
+    };
+
+    if (lbl) lbl.textContent = "Step " + stepNum + " of 4";
+    if (cap) cap.textContent = captions[stepNum] || "";
+    if (fill) fill.style.width = stepNum * 25 + "%";
+  }
+  window.goCounsellingStep = goCounsellingStep;
+
   function pickChip(chipEl, targetInputId, valueText) {
     const input = document.getElementById(targetInputId);
     if (input) {
@@ -24,26 +276,28 @@
 
     if (c.indexOf("beginner") !== -1 || c.indexOf("झिझक") !== -1) {
       return {
-        badge: "Foundation First",
+        badge: "शुरुआती आधार (Foundation)",
         badgeClass: "badge-warn",
         step1: "पहले छोटे वाक्य (2–3 शब्द) बोलने और सुनने की आदत बनाएं — बिना व्याकरण या गलती के डर के।",
         why1: "जब तक बोलने की झिझक कम नहीं होगी और रोज़ की आदत नहीं बनेगी, तब तक लंबे वाक्य या इंटरव्यू की तैयारी में अटकन आएगी।",
         step2: "रोज़ 10–15 मिनट अपनी दिनचर्या और परिचय के छोटे वाक्य बोलकर अभ्यास करें।",
-        step3: g.indexOf("interview") !== -1
-          ? "आत्मविश्वास आने के बाद Self-Introduction और आसान Interview प्रश्नों का अभ्यास करें।"
-          : "नियमित बातचीत और स्पष्ट उच्चारण (Clarity) के साथ आगे बढ़ें।"
+        step3:
+          g.indexOf("interview") !== -1
+            ? "आत्मविश्वास आने के बाद Self-Introduction और आसान Interview प्रश्नों का अभ्यास करें।"
+            : "नियमित बातचीत और स्पष्ट उच्चारण (Clarity) के साथ आगे बढ़ें।"
       };
     }
 
     return {
-      badge: "Ready for Admission",
+      badge: "आगे बढ़ने के लिए तैयार",
       badgeClass: "badge-ok",
-      step1: "पहले रोज़ाना 15 मिनट लगातार बोलने (Speaking Fluency) और सही वाक्य संरचना पर ध्यान दें।",
+      step1: "पहले रोज़ाना 15 मिनट लगातार बोलने और सही वाक्य संरचना पर ध्यान दें।",
       why1: "बेसिक समझ होने के बाद नियमित बोलने का अभ्यास ही असली आत्मविश्वास और गति लाता है।",
       step2: "हर दिन एक नया विषय या स्थिति चुनकर 1–2 मिनट लगातार बोलने का प्रयास करें।",
-      step3: g.indexOf("interview") !== -1
-        ? "Mock Answers और स्पष्टता के साथ Interview Readiness पूरी करें।"
-        : "आत्मविश्वास के साथ रोज़मर्रा और समूह बातचीत में भाग लें।"
+      step3:
+        g.indexOf("interview") !== -1
+          ? "आसान जवाबों और स्पष्टता के साथ इंटरव्यू की तैयारी को आगे बढ़ाएँ।"
+          : "आत्मविश्वास के साथ रोज़मर्रा और समूह बातचीत में भाग लें।"
     };
   }
 
@@ -64,14 +318,8 @@
     const englishComfort = (comfortEl && comfortEl.value) || "";
     const goal = (goalEl && goalEl.value) || "";
 
-    if (!name) {
-      alert("कृपया अपना पूरा नाम लिखें।");
-      if (nameEl) nameEl.focus();
-      return;
-    }
-    if (mobile.length < 10) {
-      alert("कृपया सही 10 अंकों का मोबाइल नंबर लिखें।");
-      if (mobileEl) mobileEl.focus();
+    if (!name || mobile.length < 10) {
+      goScreeningStep(1);
       return;
     }
 
@@ -84,7 +332,7 @@
 
     if (btn) {
       btn.disabled = true;
-      btn.textContent = "सेव हो रहा है...";
+      btn.textContent = "रोडमैप तैयार हो रहा है...";
     }
 
     const payload = {
@@ -96,31 +344,32 @@
       goal,
       readinessStatus: roadmap.badge,
       learningPathSummary: roadmap.step1 + " | " + roadmap.step2 + " | " + roadmap.step3,
-      source: "front_dedicated",
+      source: "front_dedicated_wizard",
       timestamp: new Date().toISOString()
     };
 
     const renderResult = (refId) => {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = "स्क्रीनिंग सबमिट करें →";
+        btn.textContent = "मेरा रोडमैप दिखाएँ →";
       }
       if (!resBox) return;
+      const first = name.split(/\s+/)[0];
       resBox.classList.remove("hidden");
       resBox.innerHTML =
         '<div class="roadmap-box">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-        '<strong>✅ स्क्रीनिंग दर्ज हो गई</strong>' +
+        "<strong>" + esc(first) + ", आपका शुरुआती रास्ता तैयार है</strong>" +
         '<span class="badge ' + esc(roadmap.badgeClass) + '">' + esc(roadmap.badge) + "</span>" +
         "</div>" +
-        '<div style="font-size:0.82rem; color:#334155; margin-top:4px;">Reference ID: <b>' + esc(refId) + "</b></div>" +
-        '<h4 style="margin:10px 0 4px;">Pehle Ye Seekhein (आपका सीखने का क्रम):</h4>' +
-        '<div class="step-item"><b>Step 1 (सबसे पहले यह सीखें):</b> ' + esc(roadmap.step1) +
+        '<div style="font-size:0.8rem; color:#475569; margin-top:4px;">कोड: <b>' + esc(refId) + "</b></div>" +
+        '<h4 style="margin:10px 0 4px;">पहले यह सीखें (Pehle Ye Seekhein):</h4>' +
+        '<div class="step-item"><b>पहला कदम (सबसे पहले):</b> ' + esc(roadmap.step1) +
         '<div style="font-size:0.8rem; color:#475569; margin-top:3px;"><i>क्यों ज़रूरी है:</i> ' + esc(roadmap.why1) + "</div></div>" +
-        '<div class="step-item"><b>Step 2 (अगला चरण):</b> ' + esc(roadmap.step2) + "</div>" +
-        '<div class="step-item"><b>Step 3 (लक्ष्य):</b> ' + esc(roadmap.step3) + "</div>" +
+        '<div class="step-item"><b>दूसरा कदम:</b> ' + esc(roadmap.step2) + "</div>" +
+        '<div class="step-item"><b>तीसरा कदम:</b> ' + esc(roadmap.step3) + "</div>" +
         "</div>";
-      speakText("स्क्रीनिंग पूरी हुई। सबसे पहले यह सीखें: " + roadmap.step1);
+      speakText(first + ", सबसे पहले यह सीखें: " + roadmap.step1);
     };
 
     if (typeof callApi === "function") {
@@ -140,6 +389,7 @@
     const nameEl = document.getElementById("scName");
     const idEl = document.getElementById("scIdentifier");
     const barrierEl = document.getElementById("scBarrier");
+    const detailEl = document.getElementById("scDetailNote");
     const customTopicEl = document.getElementById("scCustomTopic");
     const afterEl = document.getElementById("scAfterMindset");
     const confEl = document.getElementById("scConfidence");
@@ -152,6 +402,8 @@
     const name = (nameEl && nameEl.value.trim()) || "";
     const identifier = (idEl && idEl.value.trim()) || "";
     const beforeMindset = (barrierEl && barrierEl.value) || "";
+    const detailNote = (detailEl && detailEl.value.trim()) || "";
+
     const checkedTopics = Array.from(
       document.querySelectorAll("#scTopicsGrid input[type='checkbox']:checked")
     ).map((cb) => cb.value);
@@ -159,29 +411,30 @@
     if (customTopic) checkedTopics.push(customTopic);
 
     const afterMindset = (afterEl && afterEl.value.trim()) || "";
-    const confidenceRating = (confEl && confEl.value) || "";
-    const readinessOutcome = (readyEl && readyEl.value) || "";
-    const dailyTime = (timeEl && timeEl.value) || "";
+    const confidenceRating = (confEl && confEl.value) || "Medium Hesitation";
+    const readinessOutcome = (readyEl && readyEl.value) || "Counselling Completed - Ready";
+    const dailyTime = (timeEl && timeEl.value) || "10-15 mins daily";
     const actionStep = (stepEl && stepEl.value.trim()) || "";
 
     if (!name && !identifier) {
-      alert("कृपया अपना नाम या Student ID / मोबाइल नंबर लिखें।");
-      if (nameEl) nameEl.focus();
+      goCounsellingStep(1);
       return;
     }
     if (!actionStep) {
-      alert("कृपया आज का 1 तुरंत अगला कदम चुनें या लिखें।");
+      alert("कृपया आज का एक आसान कदम चुनें या लिखें।");
       if (stepEl) stepEl.focus();
       return;
     }
 
-    const topicsText = checkedTopics.length ? checkedTopics.join(", ") : "General Mindset";
+    const first = (name || identifier).split(/\s+/)[0];
+    const topicsText = checkedTopics.length ? checkedTopics.join(", ") : "बातचीत व मार्गदर्शन";
     const guidance =
-      "सबसे पहले '" +
+      first +
+      ", आज बस '" +
       actionStep +
       "' (" +
       dailyTime +
-      ") से शुरुआत करें; इसके बाद धीरे-धीरे रोज़ बोलने का अभ्यास बढ़ाएँ।";
+      ") से शुरुआत करें। छोटे-छोटे कदम आगे ले जाते हैं।";
 
     if (btn) {
       btn.disabled = true;
@@ -191,313 +444,4 @@
     const payload = {
       name: name || identifier,
       studentId: identifier,
-      mobile: /^\d{10}$/.test(identifier) ? identifier : "",
-      barrier: beforeMindset,
-      beforeMindset,
-      afterMindset: afterMindset || "Positive & Ready to Try",
-      counsellingTopics: topicsText,
-      confidenceRating,
-      readinessOutcome,
-      dailyTime,
-      actionStep,
-      guidanceSummary: guidance,
-      source: "front_dedicated",
-      timestamp: new Date().toISOString()
-    };
-
-    const doneView = (summaryMsg) => {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "💾 Counselling चेक-इन सेव करें →";
-      }
-      if (!resBox) return;
-      resBox.classList.remove("hidden");
-      resBox.innerHTML =
-        '<div class="roadmap-box">' +
-        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-        "<strong>✅ Counselling सेव हो गई</strong>" +
-        '<span class="badge badge-ok">' + esc(readinessOutcome) + "</span>" +
-        "</div>" +
-        '<div style="font-size:0.86rem; margin-top:8px;"><b>Before → After:</b> ' +
-        esc(beforeMindset) + " → " + esc(afterMindset || "Positive & Ready to Try") + "</div>" +
-        '<div style="font-size:0.86rem; margin-top:4px;"><b>Topics:</b> ' + esc(topicsText) + "</div>" +
-        '<div class="step-item"><b>Pehle Ye Seekhein:</b> ' + esc(summaryMsg) + "</div>" +
-        '<button class="btn btn-outline" style="margin-top:10px;" onclick="showView(\'viewHome\')">← Home पर जाएँ</button>' +
-        "</div>";
-      speakText(summaryMsg);
-    };
-
-    if (typeof callApi === "function") {
-      callApi(
-        "saveDedicatedCounselling",
-        payload,
-        (res) => doneView((res && res.guidanceSummary) || guidance),
-        () => doneView(guidance)
-      );
-    } else {
-      doneView(guidance);
-    }
-  }
-  window.submitStandaloneCounselling = submitStandaloneCounselling;
-
-  function openAdminGate() {
-    if (typeof showView === "function") showView("viewAdmin");
-    loadRecentScreeningAndCounselling();
-  }
-  window.openAdminGate = openAdminGate;
-
-  function switchAdminTab(tabName, btnEl) {
-    const recTab = document.getElementById("adminTabRecords");
-    const healthTab = document.getElementById("adminTabHealth");
-    if (recTab) recTab.classList.toggle("hidden", tabName !== "records");
-    if (healthTab) healthTab.classList.toggle("hidden", tabName !== "health");
-
-    const parent = btnEl && btnEl.parentElement;
-    if (parent) {
-      parent.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-    }
-    if (btnEl) btnEl.classList.add("active");
-
-    if (tabName === "health") {
-      runAdminSystemCheck();
-    } else {
-      loadRecentScreeningAndCounselling();
-    }
-  }
-  window.switchAdminTab = switchAdminTab;
-
-  function loadRecentScreeningAndCounselling() {
-    const btn = document.getElementById("btnRefreshScreeningCounselling");
-    const scrBox = document.getElementById("adminScreeningTableBox");
-    const couBox = document.getElementById("adminCounsellingTableBox");
-    const countersEl = document.getElementById("adminAlertCounters");
-    const topicsEl = document.getElementById("adminAlertTopics");
-
-    if (btn) btn.disabled = true;
-    if (scrBox) scrBox.innerHTML = "<div style='padding:10px;'>Loading...</div>";
-    if (couBox) couBox.innerHTML = "<div style='padding:10px;'>Loading...</div>";
-
-    const renderData = (data) => {
-      if (btn) btn.disabled = false;
-      const d = data || {};
-      const screening = Array.isArray(d.screening) ? d.screening : [];
-      const counselling = Array.isArray(d.counselling) ? d.counselling : [];
-      const alert = d.alertSummary || {};
-
-      const totalScr = alert.totalScreening != null ? alert.totalScreening : screening.length;
-      const readyScr = alert.readyForAdmissionCount != null ? alert.readyForAdmissionCount : 0;
-      const totalCou = alert.totalCounselling != null ? alert.totalCounselling : counselling.length;
-      const readyCou = alert.counsellingMadeReadyCount != null ? alert.counsellingMadeReadyCount : 0;
-
-      const topTopicsList = Array.isArray(alert.topTopics) ? alert.topTopics : [];
-      const topicsSummary = topTopicsList.length
-        ? "Top Topics: " +
-          topTopicsList
-            .map((t) => (typeof t === "string" ? t : (t.topic || t.name || "") + " (" + (t.count || 1) + ")"))
-            .join(", ")
-        : "Top Topics: अभी डेटा उपलब्ध नहीं";
-
-      const alertText =
-        alert.alertText ||
-        "FEA Batch 233304B Alert: Screening=" +
-          totalScr +
-          " (Ready=" +
-          readyScr +
-          "), Counselling=" +
-          totalCou +
-          " (Ready=" +
-          readyCou +
-          "). " +
-          topicsSummary;
-
-      if (window.AppState) window.AppState.latestAlertText = alertText;
-
-      if (countersEl) {
-        countersEl.innerHTML =
-          '<span class="stat-pill">📋 Screening: ' + esc(totalScr) + "</span>" +
-          '<span class="stat-pill">✅ Ready: ' + esc(readyScr) + "</span>" +
-          '<span class="stat-pill">🤝 Counselling: ' + esc(totalCou) + "</span>" +
-          '<span class="stat-pill">🌱 Made Ready: ' + esc(readyCou) + "</span>";
-      }
-      if (topicsEl) topicsEl.textContent = topicsSummary;
-
-      if (scrBox) {
-        if (!screening.length) {
-          scrBox.innerHTML = "<div style='padding:10px;'>No screening records found.</div>";
-        } else {
-          const rows = screening
-            .map((r) => {
-              const step1 =
-                r.step1 ||
-                String(r.learningPathSummary || r.englishComfort || "").split("|")[0].trim();
-              return (
-                "<tr>" +
-                "<td>" + esc(r.timestamp || "") + "</td>" +
-                "<td>" + esc(r.name || "") + "</td>" +
-                "<td>" + esc(r.mobile || "") + "</td>" +
-                "<td>" + esc(r.readinessStatus || "—") + "</td>" +
-                "<td>" + esc(step1) + "</td>" +
-                "<td>" + esc(r.goal || "") + "</td>" +
-                "<td>" + esc(r.referenceId || "") + "</td>" +
-                "</tr>"
-              );
-            })
-            .join("");
-          scrBox.innerHTML =
-            "<table><thead><tr><th>Time</th><th>Name</th><th>Mobile</th><th>Readiness</th><th>Step 1 (Learn First)</th><th>Goal</th><th>Ref ID</th></tr></thead><tbody>" +
-            rows +
-            "</tbody></table>";
-        }
-      }
-
-      if (couBox) {
-        if (!counselling.length) {
-          couBox.innerHTML = "<div style='padding:10px;'>No counselling records found.</div>";
-        } else {
-          const rows = counselling
-            .map((c) => {
-              const beforeTxt = c.beforeMindset || c.barrier || "—";
-              const afterTxt = c.afterMindset || "—";
-              return (
-                "<tr>" +
-                "<td>" + esc(c.timestamp || "") + "</td>" +
-                "<td>" + esc(c.name || c.studentId || c.mobile || "") + "</td>" +
-                "<td>" + esc(beforeTxt + " → " + afterTxt) + "</td>" +
-                "<td>" + esc(c.counsellingTopics || "") + "</td>" +
-                "<td>" + esc(c.readinessOutcome || "") + "</td>" +
-                "<td>" + esc(c.dailyTime || "") + "</td>" +
-                "<td>" + esc(c.actionStep || "") + "</td>" +
-                "</tr>"
-              );
-            })
-            .join("");
-          couBox.innerHTML =
-            "<table><thead><tr><th>Time</th><th>Name/ID</th><th>Before → After</th><th>Topics</th><th>Outcome</th><th>Daily Time</th><th>Next Step</th></tr></thead><tbody>" +
-            rows +
-            "</tbody></table>";
-        }
-      }
-    };
-
-    if (typeof callApi === "function") {
-      callApi(
-        "getRecentScreeningAndCounselling",
-        { limit: 20 },
-        renderData,
-        () => renderData({ screening: [], counselling: [] })
-      );
-    } else {
-      renderData({ screening: [], counselling: [] });
-    }
-  }
-  window.loadRecentScreeningAndCounselling = loadRecentScreeningAndCounselling;
-
-  function copyAlertSummary() {
-    const text = (window.AppState && window.AppState.latestAlertText) || "";
-    const btn = document.getElementById("btnCopyAlertSummary");
-    if (!text) return;
-
-    const markCopied = () => {
-      if (!btn) return;
-      const old = btn.textContent;
-      btn.textContent = "✅ Copied!";
-      setTimeout(() => {
-        btn.textContent = old || "📋 Copy Summary";
-      }, 2000);
-    };
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
-    } else {
-      fallbackCopy(text, markCopied);
-    }
-  }
-  window.copyAlertSummary = copyAlertSummary;
-
-  function fallbackCopy(text, cb) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      if (cb) cb();
-    } catch (_) {}
-  }
-
-  function runAdminSystemCheck() {
-    const btn = document.getElementById("btnRunSystemCheck");
-    const box = document.getElementById("systemCheckResults");
-    if (btn) btn.disabled = true;
-    if (box) box.innerHTML = "Checking system components...";
-
-    const localChecks = [
-      {
-        label: "Frontend GitHub Pages & Responsive UI",
-        state: "OK",
-        detail: "index.html, app-core.js और admin-counselling.js लोड हो चुके हैं।"
-      },
-      {
-        label: "Microphone / Speech API",
-        state:
-          window.SpeechRecognition || window.webkitSpeechRecognition ? "OK" : "WARN",
-        detail:
-          window.SpeechRecognition || window.webkitSpeechRecognition
-            ? "इस ब्राउज़र में SpeechRecognition उपलब्ध है (टाइप फ़ॉलबैक भी चालू है)।"
-            : "इस ब्राउज़र में SpeechRecognition उपलब्ध नहीं — टाइप फ़ॉलबैक सक्रिय है।"
-      }
-    ];
-
-    const renderChecks = (backendRes) => {
-      if (btn) btn.disabled = false;
-      const remoteChecks =
-        backendRes && Array.isArray(backendRes.checks) ? backendRes.checks : [];
-      const all = localChecks.concat(remoteChecks);
-
-      if (!box) return;
-      box.innerHTML = all
-        .map((item) => {
-          const isOk = String(item.state || "").toUpperCase() === "OK";
-          return (
-            '<div class="step-item" style="border-left-color:' +
-            (isOk ? "#15803d" : "#b45309") +
-            ';">' +
-            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-            "<b>" + esc(item.label || "Check") + "</b>" +
-            '<span class="badge ' + (isOk ? "badge-ok" : "badge-warn") + '">' +
-            esc(item.state || "WARN") +
-            "</span>" +
-            "</div>" +
-            '<div style="font-size:0.82rem; color:#475569; margin-top:4px;">' +
-            esc(item.detail || "") +
-            "</div>" +
-            "</div>"
-          );
-        })
-        .join("");
-    };
-
-    if (typeof callApi === "function") {
-      callApi(
-        "runFullSystemCheck",
-        {},
-        renderChecks,
-        () =>
-          renderChecks({
-            checks: [
-              {
-                label: "Apps Script Backend Connection",
-                state: "WARN",
-                detail:
-                  "बैकएंड से तुरंत उत्तर नहीं मिला — कृपया /exec deployment में 'Who has access: Anyone' और doPost राउटिंग जांचें।"
-              }
-            ]
-          })
-      );
-    } else {
-      renderChecks(null);
-    }
-  }
-  window.runAdminSystemCheck = runAdminSystemCheck;
-})();
+      mobile: /^\d{1
