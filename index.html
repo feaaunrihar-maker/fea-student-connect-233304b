@@ -63,7 +63,6 @@
     }
     .hidden { display: none !important; }
 
-    /* Lightweight SVG Avatar */
     .companion-stage {
       display: flex; align-items: center; gap: 12px;
       background: #f8fafc; border: 1.5px solid #dbeafe; border-radius: 14px;
@@ -155,6 +154,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
     th { background: #f1f5f9; font-weight: 700; }
+    .mic-box { background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 12px; padding: 12px; margin-top: 10px; }
     .alert-banner { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .stat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     .stat-pill { background: #fff; border: 1px solid #fde68a; border-radius: 8px; padding: 5px 9px; font-size: 0.8rem; font-weight: 700; }
@@ -215,7 +215,6 @@
           </div>
         </div>
 
-        <!-- LIGHTWEIGHT SVG SPEAKING AVATAR -->
         <div class="companion-stage state-idle" id="companionAvatarStage">
           <svg class="svg-avatar" viewBox="0 0 64 64" aria-hidden="true">
             <circle cx="32" cy="32" r="30" fill="#dbeafe" />
@@ -229,12 +228,11 @@
             </g>
           </svg>
           <div>
-            <strong id="avatarCompanionTitle" style="font-size:0.96rem;">आराध्या / FEA साथी</strong>
+            <strong id="avatarCompanionTitle" style="font-size:0.96rem;">FEA साथी</strong>
             <div id="avatarStatusLabel" style="font-size:0.78rem; color:var(--muted);">शांत और सुनने के लिए तैयार</div>
           </div>
         </div>
 
-        <!-- FOUR LEARNING MODES (WITHOUT "COUNSELLING" LABELS) -->
         <div class="mode-strip" id="companionModeStrip">
           <button type="button" class="mode-chip active" data-mode="talk" onclick="switchCompanionMode('talk', this)">💬 Let's Talk</button>
           <button type="button" class="mode-chip" data-mode="english" onclick="switchCompanionMode('english', this)">🗣️ Improve My English</button>
@@ -242,7 +240,6 @@
           <button type="button" class="mode-chip" data-mode="future" onclick="switchCompanionMode('future', this)">🎯 My Future</button>
         </div>
 
-        <!-- IDENTITY CONFIRMATION CARD IF MATCHED -->
         <div id="identityConfirmCard" class="confirm-box hidden">
           <div id="identityConfirmText" style="font-size:0.9rem; font-weight:600;"></div>
           <div style="display:flex; gap:8px; margin-top:8px;">
@@ -251,10 +248,8 @@
           </div>
         </div>
 
-        <!-- CONVERSATION STREAM -->
         <div class="chat-stream" id="companionChatStream"></div>
 
-        <!-- HINDI -> ENGLISH LEARNING BRIDGE BOX -->
         <div id="englishBridgeCard" class="bridge-card hidden">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <strong style="color:var(--green);">✨ आपकी बात, आपकी English</strong>
@@ -270,17 +265,14 @@
           </div>
         </div>
 
-        <!-- QUICK REPLY CHIPS -->
         <div class="quick-replies" id="companionQuickReplies"></div>
 
-        <!-- COMFORT INPUT BAR: MIC + TEXT + SEND -->
         <div class="chat-composer" id="companionComposer">
           <button type="button" class="btn-icon" id="btnCompanionMic" onclick="toggleCompanionMic()" title="बोलकर जवाब दें">🎙️</button>
           <input type="text" id="companionInput" placeholder="हिंदी या English में लिखें..." onkeydown="if(event.key==='Enter'){handleCompanionUserInput();}" />
           <button type="button" class="btn btn-primary" onclick="handleCompanionUserInput()">भेजें</button>
         </div>
 
-        <!-- END-OF-SESSION SUMMARY & SAVE -->
         <div id="companionSummaryCard" class="roadmap-box hidden"></div>
       </div>
     </div>
@@ -290,7 +282,10 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2 style="margin:0; font-size:1.1rem;">🔑 Facilitator &amp; Retention View</h2>
-          <button type="button" class="btn-outline" onclick="showView('viewHome')">← Home</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-outline" onclick="lockAdminSession()">🔒 Lock</button>
+            <button type="button" class="btn-outline" onclick="showView('viewHome')">← Home</button>
+          </div>
         </div>
 
         <div class="alert-banner" id="adminAlertBanner" style="margin-top:12px;">
@@ -327,9 +322,13 @@
     const APPS_SCRIPT_API_URL =
       "https://script.google.com/macros/s/AKfycbwHhgV_iA4S-XP6uoiRqJcWlIyCB9j0ao76h4ecK8d_rE8ionRsrCYdbf4TImPSXceA/exec";
 
+    // Admin / Facilitator access PIN (change as needed)
+    const ADMIN_ACCESS_PIN = "233304";
+
     const AppState = {
       lang: "mix",
       ttsEnabled: true,
+      adminUnlocked: false,
       latestAlertText: ""
     };
 
@@ -355,8 +354,7 @@
         nextAction: "",
         sessionSuggestion: "",
         latestEnglishSentence: ""
-      },
-      screenStep: 0
+      }
     };
 
     function escapeHtml(val) {
@@ -379,15 +377,9 @@
 
     function getTimeAwareOpening() {
       const hr = getISTHour();
-      if (hr >= 5 && hr < 12) {
-        return "सुप्रभात! 😊 आज सुबह की शुरुआत कैसी चल रही है?";
-      }
-      if (hr >= 12 && hr < 17) {
-        return "नमस्ते! 😊 अभी तक आपका दिन कैसा चल रहा है?";
-      }
-      if (hr >= 17 && hr < 21) {
-        return "नमस्ते! 😊 आज का दिन कैसा रहा?";
-      }
+      if (hr >= 5 && hr < 12) return "सुप्रभात! 😊 आज सुबह की शुरुआत कैसी चल रही है?";
+      if (hr >= 12 && hr < 17) return "नमस्ते! 😊 अभी तक आपका दिन कैसा चल रहा है?";
+      if (hr >= 17 && hr < 21) return "नमस्ते! 😊 आज का दिन कैसा रहा?";
       return "नमस्ते! 😊 अभी जाग रहे हैं? थोड़ी सहज बातचीत करें?";
     }
 
@@ -517,13 +509,15 @@
       handleCompanionUserInput();
     }
 
-    /* ---------------- HINDI -> ENGLISH LEARNING BRIDGE ---------------- */
     function buildHindiToEnglishBridge(hindiText, level) {
       const t = String(hindiText || "").toLowerCase();
       let english = "I am learning English step by step.";
       let vocab = "Step by step = धीरे-धीरे";
 
-      if (t.indexOf("पापा") !== -1 || t.indexOf("पिता") !== -1) {
+      if (t.indexOf("शुरू") !== -1 || t.indexOf("चलिए") !== -1 || t.indexOf("ठीक है") !== -1) {
+        english = "Okay, let's get started!";
+        vocab = "Get started = शुरुआत करना • Okay = ठीक है";
+      } else if (t.indexOf("पापा") !== -1 || t.indexOf("पिता") !== -1) {
         english = "I help my father every morning.";
         vocab = "Every morning = हर सुबह • Help = मदद करना";
       } else if (t.indexOf("माँ") !== -1 || t.indexOf("मम्मी") !== -1 || t.indexOf("घर") !== -1) {
@@ -546,10 +540,11 @@
       Session.profile.latestEnglishSentence = english;
       const card = document.getElementById("englishBridgeCard");
       document.getElementById("bridgeLevelTag").textContent = level || Session.profile.cefrLevel || "A0–A1";
-      document.getElementById("bridgeHindiText").textContent = "आपकी बात: \"" + hindiText + "\"";
+      document.getElementById("bridgeHindiText").textContent = 'आपकी बात: "' + hindiText + '"';
       document.getElementById("bridgeEnglishText").textContent = english;
       document.getElementById("bridgeVocabText").textContent = "शब्द: " + vocab;
       card.classList.remove("hidden");
+      return { english, vocab };
     }
 
     function listenBridgeSentence() {
@@ -567,13 +562,11 @@
       setAvatarState("idle", "कोई बात नहीं, आगे बढ़ते हैं");
     }
 
-    /* ---------------- ENTRY & IDENTITY MATCH ---------------- */
     function startUnifiedCompanion() {
       const raw = (document.getElementById("entryIdentityInput").value || "").trim();
       const mode = document.getElementById("entryRecordMode").value;
 
       Session.mode = "talk";
-      Session.screenStep = 0;
       Session.profile = {
         name: "",
         firstName: "",
@@ -658,9 +651,7 @@
             beginGentleScreening(raw);
           }
         },
-        () => {
-          beginGentleScreening(raw);
-        }
+        () => beginGentleScreening(raw)
       );
     }
 
@@ -696,16 +687,11 @@
     }
 
     function beginGentleScreening(seedName) {
-      Session.screenStep = 1;
       Session.stage = "screen_village";
       if (seedName && !/^\d+$/.test(seedName)) {
         Session.profile.name = seedName;
         Session.profile.firstName = seedName.split(/\s+/)[0];
-        appendMsg(
-          "bot",
-          "अच्छा लगा आपसे जुड़कर, " + Session.profile.firstName + "! आप किस गाँव या क्षेत्र से आते हैं?",
-          true
-        );
+        appendMsg("bot", "अच्छा लगा आपसे जुड़कर, " + Session.profile.firstName + "! आप किस गाँव या क्षेत्र से आते हैं?", true);
         setChips(["औंड़िहार", "खानपुर", "ग़ाज़ीपुर के पास", "अन्य गाँव"]);
       } else {
         Session.stage = "screen_name";
@@ -713,7 +699,6 @@
       }
     }
 
-    /* ---------------- MODE SWITCHER ---------------- */
     function switchCompanionMode(modeName, btnEl) {
       Session.mode = modeName;
       document.querySelectorAll("#companionModeStrip .mode-chip").forEach((b) => b.classList.remove("active"));
@@ -755,7 +740,6 @@
       }
     }
 
-    /* ---------------- CONVERSATION HANDLER ---------------- */
     function handleCompanionUserInput() {
       const inp = document.getElementById("companionInput");
       const raw = (inp && inp.value.trim()) || "";
@@ -1005,10 +989,24 @@
       callBackendEndpoint(actionName, payload, renderSummary, renderSummary);
     }
 
-    /* ---------------- ADMIN / FACILITATOR PORTAL ---------------- */
+    /* ---------------- ADMIN / FACILITATOR PORTAL WITH PASSWORD LOCK ---------------- */
     function openAdminGate() {
+      if (!AppState.adminUnlocked) {
+        const entered = window.prompt("Admin / Facilitator Password / PIN दर्ज करें:");
+        if (entered === null) return;
+        if (String(entered).trim() !== ADMIN_ACCESS_PIN) {
+          alert("गलत पासवर्ड/PIN। कृपया सही Admin PIN दर्ज करें।");
+          return;
+        }
+        AppState.adminUnlocked = true;
+      }
       showView("viewAdmin");
       loadRecentScreeningAndCounselling();
+    }
+
+    function lockAdminSession() {
+      AppState.adminUnlocked = false;
+      showView("viewHome");
     }
 
     function switchAdminTab(tabName, btnEl) {
@@ -1080,7 +1078,7 @@
       const box = document.getElementById("systemCheckResults");
       if (btn) btn.disabled = true;
       const localChecks = [
-        { label: "Unified Companion & SVG Avatar", state: "OK", detail: "IST greeting, identity match, Hindi-English bridge, aur 4 learning modes सक्रिय हैं।" },
+        { label: "Admin PIN Lock & Companion UI", state: "OK", detail: "Admin PIN सुरक्षा चालू है और Companion फ़्लो सक्रिय है।" },
         { label: "Voice & Text Comfort Input", state: (window.SpeechRecognition || window.webkitSpeechRecognition) ? "OK" : "WARN", detail: (window.SpeechRecognition || window.webkitSpeechRecognition) ? "Speech recognition व text/quick-reply दोनों उपलब्ध हैं।" : "Text व quick-reply फ़ॉलबैक सक्रिय है।" }
       ];
       const render = (res) => {
