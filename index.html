@@ -14,80 +14,126 @@
       --green-bg: #dcfce7;
       --warn: #b45309;
       --warn-bg: #fef3c7;
-      --danger: #b91c1c;
+      --soft-blue: #eff6ff;
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
-      --radius: 14px;
+      --radius: 16px;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.45; }
-    .container { max-width: 680px; margin: 0 auto; padding-bottom: 40px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.5; }
+    .container { max-width: 660px; margin: 0 auto; padding-bottom: 44px; }
     .card {
       background: var(--card); border: 1px solid #e2e8f0; border-radius: var(--radius);
-      padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-    .top-bar { border-top: 4px solid var(--primary); }
-    .brand-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
-    .brand-title { font-size: 1.2rem; font-weight: 800; color: var(--primary); margin: 0; }
-    .brand-sub { font-size: 0.82rem; color: var(--muted); margin: 2px 0 0; }
-    .controls-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .top-bar { border-top: 4px solid var(--primary); padding: 14px 16px; }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand-title { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin: 0; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); margin: 2px 0 0; }
+    .controls-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
     select, input, textarea {
-      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 16px; background: #fff; color: var(--text); margin-top: 4px;
+      width: 100%; padding: 12px 13px; border: 1.5px solid var(--border); border-radius: 11px;
+      font-size: 16px; background: #fff; color: var(--text); margin-top: 6px;
     }
-    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.12); }
-    label { display: block; font-weight: 600; font-size: 0.9rem; margin-top: 12px; color: #1e293b; }
+    select:focus, input:focus, textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    label { display: block; font-weight: 600; font-size: 0.94rem; margin-top: 12px; color: #1e293b; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 12px 16px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+      padding: 12px 16px; border: none; border-radius: 11px; font-size: 15px; font-weight: 700;
       cursor: pointer; transition: 0.15s; text-decoration: none;
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 14px; }
+    .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
-    .btn-green { background: var(--green); color: #fff; width: 100%; margin-top: 14px; }
-    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); padding: 8px 12px; font-size: 0.88rem; }
-    .btn-icon { padding: 8px 11px; border: 1.5px solid var(--border); background: #fff; border-radius: 10px; cursor: pointer; font-size: 1rem; }
-    .notice-box {
-      background: #eff6ff; border-left: 4px solid var(--primary); padding: 10px 12px;
-      border-radius: 8px; font-size: 0.9rem; margin: 10px 0;
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline {
+      background: #fff; color: var(--text); border: 1.5px solid var(--border);
+      padding: 9px 13px; font-size: 0.9rem;
     }
+    .btn-icon {
+      padding: 8px 11px; border: 1.5px solid var(--border); background: #fff;
+      border-radius: 10px; cursor: pointer; font-size: 1rem;
+    }
+    .notice-box {
+      background: var(--soft-blue); border-left: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 10px; font-size: 0.93rem; margin: 10px 0 14px;
+    }
+    .warm-prompt {
+      background: #f8fafc; border: 1.5px solid #dbeafe; border-radius: 14px;
+      padding: 15px; margin: 10px 0 14px;
+    }
+    .warm-question {
+      font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 0 0 6px;
+    }
+    .warm-sub { font-size: 0.86rem; color: var(--muted); margin: 0 0 10px; }
+    .progress-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.82rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px;
+    }
+    .progress-track {
+      height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%; background: var(--primary); transition: width 0.25s ease;
+    }
+    .nav-bar { display: flex; gap: 10px; margin-top: 16px; }
+    .nav-bar .btn { flex: 1; }
     .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 480px) { .entry-grid { grid-template-columns: 1fr; } }
     .entry-card {
-      border: 1.5px solid #dbeafe; background: #f8fafc; border-radius: 12px; padding: 14px;
+      border: 1.5px solid #dbeafe; background: #f8fafc; border-radius: 14px; padding: 15px;
       cursor: pointer; text-align: left; transition: 0.15s;
     }
-    .entry-card:hover { border-color: var(--primary); background: #eff6ff; }
-    .entry-card h3 { margin: 0 0 4px; font-size: 1rem; color: var(--primary-dark); }
-    .entry-card p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+    .entry-card:hover { border-color: var(--primary); background: var(--soft-blue); }
+    .entry-card h3 { margin: 0 0 5px; font-size: 1rem; color: var(--primary-dark); }
+    .entry-card p { margin: 0; font-size: 0.84rem; color: var(--muted); }
     .hidden { display: none !important; }
-    .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .chip {
-      border: 1.5px solid var(--border); background: #f8fafc; border-radius: 20px;
-      padding: 7px 12px; font-size: 0.84rem; cursor: pointer; font-weight: 600; color: #334155;
+      border: 1.5px solid var(--border); background: #fff; border-radius: 22px;
+      padding: 8px 13px; font-size: 0.86rem; cursor: pointer; font-weight: 600; color: #334155;
     }
     .chip.active { border-color: var(--primary); background: #dbeafe; color: var(--primary-dark); }
-    .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+    .choice-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .choice-btn {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: #fff; font-size: 0.93rem;
+      font-weight: 600; color: #1e293b; cursor: pointer; transition: 0.15s;
+    }
+    .choice-btn.selected {
+      border-color: var(--primary); background: #eff6ff; color: var(--primary-dark);
+    }
+    .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     @media (max-width: 440px) { .topic-grid { grid-template-columns: 1fr; } }
     .topic-item {
       display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--border);
-      border-radius: 10px; padding: 8px 10px; font-size: 0.86rem; cursor: pointer; background: #fff;
+      border-radius: 11px; padding: 9px 11px; font-size: 0.88rem; cursor: pointer; background: #fff;
     }
     .topic-item input { width: auto; margin: 0; }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
     .badge-ok { background: var(--green-bg); color: var(--green); }
     .badge-warn { background: var(--warn-bg); color: var(--warn); }
-    .roadmap-box { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 14px; margin-top: 12px; }
-    .step-item { background: #fff; border-radius: 8px; padding: 9px 11px; margin-top: 8px; border-left: 3px solid var(--green); font-size: 0.88rem; }
+    .roadmap-box {
+      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 14px;
+      padding: 15px; margin-top: 14px;
+    }
+    .step-item {
+      background: #fff; border-radius: 10px; padding: 10px 12px;
+      margin-top: 9px; border-left: 3px solid var(--green); font-size: 0.9rem;
+    }
     .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
     .tab-btn {
       padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border); background: #fff;
       font-weight: 700; font-size: 0.84rem; white-space: nowrap; cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .compact-scroll-box { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 8px; }
+    .compact-scroll-box {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 8px;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
     th { background: #f1f5f9; font-weight: 700; }
@@ -104,14 +150,14 @@
       <div class="brand-row">
         <div>
           <h1 class="brand-title">FEA Student Connect</h1>
-          <p class="brand-sub">Batch 233304B • Aunrihar, Ghazipur • Learn, Reflect &amp; Grow</p>
+          <p class="brand-sub">Batch 233304B • औंड़िहार, ग़ाज़ीपुर</p>
         </div>
         <button class="btn-icon" onclick="openAdminGate()" title="Admin Portal">⚙️</button>
       </div>
       <div class="controls-row">
-        <select id="langSelect" onchange="changeAppLang(this.value)" style="max-width: 190px; margin-top: 0;">
+        <select id="langSelect" onchange="changeAppLang(this.value)" style="max-width: 195px; margin-top: 0;">
           <option value="mix">🌐 Mix (Hindi+Eng)</option>
-          <option value="hi">🇮🇳 शुद्ध हिंदी (Hindi)</option>
+          <option value="hi">🇮🇳 शुद्ध हिंदी</option>
           <option value="en">🇬🇧 English Only</option>
         </select>
         <button class="btn-icon" id="voiceToggleBtn" onclick="toggleTTS()" title="Voice Read">🔊</button>
@@ -122,40 +168,39 @@
     <div id="viewHome">
       <div class="card">
         <div class="notice-box" id="homeWelcomeText">
-          नमस्ते! 😊 <b>Student Entry</b> — अपना नाम और मोबाइल नंबर (या Student ID) डालकर तुरंत शुरू करें।
+          नमस्ते! 😊 <b>Student Entry</b> — अपना नाम और मोबाइल नंबर डालकर आज का अभ्यास शुरू करें।
         </div>
-        <label id="lblFullName">पूरा नाम (Full Name) *</label>
-        <input type="text" id="loginName" placeholder="उदा. राहुल कुमार" />
+        <label id="lblFullName">आपका पूरा नाम *</label>
+        <input type="text" id="loginName" placeholder="जैसे: राहुल कुमार" />
 
-        <label id="lblMobile">मोबाइल नंबर (Mobile Number) *</label>
+        <label id="lblMobile">मोबाइल नंबर (10 अंक) *</label>
         <input type="tel" id="loginMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
 
-        <label id="lblAdmitted">क्या आपका एडमिशन पहले से हो चुका है?</label>
+        <label id="lblAdmitted">क्या आप पहले से क्लास से जुड़े हैं?</label>
         <select id="loginAdmitted">
-          <option value="yes">हाँ, मैं पहले से जुड़ा हुआ छात्र हूँ (Yes)</option>
-          <option value="no">नहीं, मैं नया छात्र हूँ (New Learner)</option>
+          <option value="yes">हाँ, मैं पहले से जुड़ा हूँ</option>
+          <option value="no">नहीं, मैं नया छात्र हूँ</option>
         </select>
 
-        <label id="lblStudentId">Student ID (वैकल्पिक — याद न हो तो खाली छोड़ें)</label>
-        <input type="text" id="loginStudentId" placeholder="उदा. 980884" />
+        <label id="lblStudentId">Student ID (याद हो तो लिखें, वरना खाली छोड़ दें)</label>
+        <input type="text" id="loginStudentId" placeholder="वैकल्पिक" />
 
-        <button class="btn btn-primary" id="btnMainLogin" onclick="handleMainEntry()">आगे बढ़ें →</button>
+        <button class="btn btn-primary" id="btnMainLogin" onclick="handleMainEntry()" style="width:100%; margin-top:14px;">आगे बढ़ें →</button>
       </div>
 
-      <!-- TWO DEDICATED FRONT CARDS -->
       <div class="entry-grid">
-        <button class="entry-card" onclick="showView('viewScreening')">
+        <button class="entry-card" onclick="startScreeningWizard()">
           <h3>📋 नया एडमिशन स्क्रीनिंग</h3>
-          <p>जानें कि आपको सबसे पहले क्या सीखना चाहिए ("Pehle Ye Seekhein" रोडमैप)।</p>
+          <p>2 आसान स्टेप्स में जानें कि आपको शुरुआत कहाँ से करनी चाहिए।</p>
         </button>
-        <button class="entry-card" onclick="showView('viewCounselling')">
-          <h3>🤝 Counselling &amp; Mindset</h3>
-          <p>अपनी झिझक, समस्या या लक्ष्य साझा करें और तुरंत मार्गदर्शन पाएँ।</p>
+        <button class="entry-card" onclick="startCounsellingWizard()">
+          <h3>🤝 शांत बातचीत (Counselling)</h3>
+          <p>एक-एक आसान सवाल के ज़रिए अपनी बात साझा करें और रास्ता पाएँ।</p>
         </button>
       </div>
     </div>
 
-    <!-- VIEW 2: STUDENT HUB (PRACTICE + MIC + REFLECTION) -->
+    <!-- VIEW 2: STUDENT HUB -->
     <div id="viewStudentHub" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -164,153 +209,254 @@
         </div>
 
         <div class="tabs" style="margin-top:12px;">
-          <button class="tab-btn active" onclick="switchHubTab('speak', this)">🎙️ Speak &amp; Practice</button>
-          <button class="tab-btn" onclick="switchHubTab('plan', this)">🎯 Today's Plan</button>
+          <button class="tab-btn active" onclick="switchHubTab('speak', this)">🎙️ बोलकर अभ्यास</button>
+          <button class="tab-btn" onclick="switchHubTab('plan', this)">🎯 आज की आसान बात</button>
         </div>
 
         <div id="hubTabSpeak">
           <div class="notice-box" id="speakingPromptBox">
-            आज का अभ्यास: <b>"Introduce yourself and tell one goal you want to achieve this month."</b>
+            आज की आसान शुरुआत: अपने बारे में 2 छोटे वाक्य बोलें या लिखें कि आज आप क्या सीखना चाहते हैं।
           </div>
 
           <div class="mic-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-outline" id="btnStartMic" onclick="toggleSpeechMic()">🎙️ बोलना शुरू करें (Start Mic)</button>
-              <span id="micStatusText" style="font-size:0.82rem; color:var(--muted);">Mic Ready</span>
+              <button class="btn btn-outline" id="btnStartMic" onclick="toggleSpeechMic()">🎙️ बोलना शुरू करें</button>
+              <span id="micStatusText" style="font-size:0.82rem; color:var(--muted);">Mic तैयार है</span>
             </div>
-            <label style="margin-top:10px;">आपका जवाब (बोलें या नीचे टाइप करें):</label>
-            <textarea id="studentPracticeText" rows="3" placeholder="माइक से बोलें या यहाँ लिखें..."></textarea>
+            <label style="margin-top:10px;">आपकी बात (बोलें या नीचे लिखें):</label>
+            <textarea id="studentPracticeText" rows="3" placeholder="यहाँ बोलकर या लिखकर अपनी बात रखें..."></textarea>
           </div>
 
-          <button class="btn btn-green" id="btnSavePractice" onclick="submitPracticeResponse()">✅ अभ्यास सेव करें</button>
+          <button class="btn btn-green" id="btnSavePractice" onclick="submitPracticeResponse()" style="width:100%; margin-top:14px;">✅ अभ्यास सेव करें</button>
           <div id="practiceFeedbackBox" class="roadmap-box hidden"></div>
         </div>
 
         <div id="hubTabPlan" class="hidden">
           <div class="notice-box">
-            रोज़ 10 मिनट बोलने का अभ्यास करें, बिना डरे छोटे वाक्यों से शुरुआत करें, और अपनी उपस्थिति नियमित रखें।
+            हर दिन 10 मिनट छोटे-छोटे वाक्यों में बोलने की कोशिश करें। गलती होने की चिंता न करें—बोलना ही सबसे बड़ा कदम है।
           </div>
         </div>
       </div>
     </div>
 
-    <!-- VIEW 3: DEDICATED ADMISSION SCREENING -->
+    <!-- VIEW 3: STEP-BY-STEP ADMISSION SCREENING -->
     <div id="viewScreening" class="hidden">
       <div class="card">
-        <button class="btn-outline" onclick="showView('viewHome')">← Back to Home</button>
-        <h2 style="margin:10px 0 4px; font-size:1.15rem; color:var(--primary);">📋 Admission Screening</h2>
-        <p style="margin:0; font-size:0.85rem; color:var(--muted);">सही बैच और शुरुआती सीखने का क्रम जानने के लिए नीचे भरें।</p>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="btn-outline" onclick="showView('viewHome')">← Home</button>
+          <span style="font-size:0.82rem; font-weight:700; color:var(--primary);">एडमिशन स्क्रीनिंग</span>
+        </div>
 
-        <label>पूरा नाम (Full Name) *</label>
-        <input type="text" id="saName" placeholder="अपना पूरा नाम लिखें" />
+        <div class="progress-row" style="margin-top:12px;">
+          <span id="scrStepLabel">Step 1 of 2</span>
+          <span id="scrStepCaption">आपका परिचय</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="scrProgressFill" style="width:50%;"></div>
+        </div>
 
-        <label>मोबाइल नंबर (10 अंक) *</label>
-        <input type="tel" id="saMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
+        <!-- SCREENING STEP 1 -->
+        <div id="scrStep1">
+          <div class="warm-prompt">
+            <p class="warm-question">आइए आपकी शुरुआत को आसान बनाते हैं</p>
+            <p class="warm-sub">पहले अपना नाम, मोबाइल नंबर और पढ़ाई बता दें।</p>
+          </div>
 
-        <label>वर्तमान पढ़ाई / योग्यता (Education)</label>
-        <select id="saEducation">
-          <option value="10th / High School">10th / High School</option>
-          <option value="12th / Intermediate">12th / Intermediate</option>
-          <option value="Graduation (BA/BSc/BCom)">Graduation (BA/BSc/BCom)</option>
-          <option value="Job Seeker / Other">Job Seeker / Other</option>
-        </select>
+          <label>आपका पूरा नाम *</label>
+          <input type="text" id="saName" placeholder="अपना पूरा नाम लिखें" />
 
-        <label>पसंदीदा समय (Preferred Slot)</label>
-        <select id="saSlot">
-          <option value="Morning Session">Morning Session</option>
-          <option value="Afternoon Session">Afternoon Session</option>
-          <option value="Evening Session">Evening Session</option>
-        </select>
+          <label>मोबाइल नंबर (10 अंक) *</label>
+          <input type="tel" id="saMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
 
-        <label>अभी English बोलने में कैसा महसूस होता है?</label>
-        <select id="saComfort">
-          <option value="Beginner (समझ आता है पर बोलने में डर लगता है)">Beginner — बोलने में झिझक है</option>
-          <option value="Basic (छोटे वाक्य बोल लेता हूँ)">Basic — छोटे वाक्य बोल लेता हूँ</option>
-          <option value="Intermediate (बातचीत कर लेता हूँ, सुधार चाहिए)">Intermediate — सुधार चाहिए</option>
-        </select>
+          <label>अभी आप किस कक्षा या स्तर पर हैं?</label>
+          <select id="saEducation">
+            <option value="10th / High School">10वीं / हाई स्कूल</option>
+            <option value="12th / Intermediate">12वीं / इंटरमीडिएट</option>
+            <option value="Graduation (BA/BSc/BCom)">ग्रेजुएशन (BA / BSc / BCom)</option>
+            <option value="Job Seeker / Other">नौकरी की तैयारी / अन्य</option>
+          </select>
 
-        <label>मुख्य लक्ष्य (Main Goal)</label>
-        <select id="saGoal">
-          <option value="Spoken English & Confidence">Spoken English &amp; Confidence</option>
-          <option value="Job Interview Preparation">Job Interview Preparation</option>
-          <option value="Personality & Communication">Personality &amp; Communication</option>
-        </select>
+          <div class="nav-bar">
+            <button type="button" class="btn btn-primary" onclick="goScreeningStep(2)">अगला सवाल →</button>
+          </div>
+        </div>
 
-        <button class="btn btn-primary" id="saSubmitBtn" onclick="submitStandaloneAdmission()">स्क्रीनिंग सबमिट करें →</button>
+        <!-- SCREENING STEP 2 -->
+        <div id="scrStep2" class="hidden">
+          <div class="warm-prompt">
+            <p class="warm-question" id="scrPersonalizedTitle">अब आपकी बोलने की आदत और लक्ष्य समझते हैं</p>
+            <p class="warm-sub">कोई सही-गलत जवाब नहीं है—जो सच लगे वही चुनें।</p>
+          </div>
+
+          <label>अंग्रेज़ी में बात करते समय अभी कैसा लगता है?</label>
+          <select id="saComfort">
+            <option value="Beginner (समझ आता है पर बोलने में डर लगता है)">समझ थोड़ा आता है, पर बोलते समय झिझक होती है</option>
+            <option value="Basic (छोटे वाक्य बोल लेता हूँ)">छोटे-छोटे वाक्य बोल लेता/लेती हूँ</option>
+            <option value="Intermediate (बातचीत कर लेता हूँ, सुधार चाहिए)">बात कर लेता/लेती हूँ, बस और निखार चाहिए</option>
+          </select>
+
+          <label>किस समय की क्लास आपके लिए आसान रहेगी?</label>
+          <select id="saSlot">
+            <option value="Morning Session">सुबह का समय</option>
+            <option value="Afternoon Session">दोपहर का समय</option>
+            <option value="Evening Session">शाम का समय</option>
+          </select>
+
+          <label>अभी आपका मुख्य उद्देश्य क्या है?</label>
+          <select id="saGoal">
+            <option value="Spoken English & Confidence">आत्मविश्वास के साथ अंग्रेज़ी बोलना</option>
+            <option value="Job Interview Preparation">इंटरव्यू और काम के लिए तैयारी</option>
+            <option value="Personality & Communication">बातचीत और व्यक्तित्व में सुधार</option>
+          </select>
+
+          <div class="nav-bar">
+            <button type="button" class="btn btn-outline" onclick="goScreeningStep(1)">← पिछला</button>
+            <button type="button" class="btn btn-primary" id="saSubmitBtn" onclick="submitStandaloneAdmission()">मेरा रोडमैप दिखाएँ →</button>
+          </div>
+        </div>
+
         <div id="saResultBox" class="hidden"></div>
       </div>
     </div>
 
-    <!-- VIEW 4: DEDICATED COUNSELLING & MINDSET CHECK-IN -->
+    <!-- VIEW 4: PERSONALIZED STEP-BY-STEP COUNSELLING -->
     <div id="viewCounselling" class="hidden">
       <div class="card">
-        <button class="btn-outline" onclick="showView('viewHome')">← Back to Home</button>
-        <h2 style="margin:10px 0 4px; font-size:1.15rem; color:var(--primary);">🤝 Counselling &amp; Mindset Check-In</h2>
-        <div class="notice-box">
-          यह एक सुरक्षित और शांत सेल्फ-काउंसलिंग स्पेस है। अपनी समस्या और विचार साझा करें ताकि आपको तुरंत <b>"Pehle Ye Seekhein"</b> मार्गदर्शन मिल सके।
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="btn-outline" onclick="showView('viewHome')">← Home</button>
+          <span style="font-size:0.82rem; font-weight:700; color:var(--primary);">बातचीत व मार्गदर्शन</span>
         </div>
 
-        <label>आपका नाम (Name) *</label>
-        <input type="text" id="scName" placeholder="अपना नाम लिखें" />
-
-        <label>Student ID या मोबाइल नंबर (वैकल्पिक)</label>
-        <input type="text" id="scIdentifier" placeholder="Student ID या 10 अंकों का मोबाइल नंबर" />
-
-        <label>1. मुख्य समस्या / बाधा (Before Counselling)</label>
-        <select id="scBarrier">
-          <option value="Shyness & Fear of Mistakes">बोलने में शर्म / गलती का डर</option>
-          <option value="Attendance / Timing Issue">नियमित आने या समय की समस्या</option>
-          <option value="No Practice Partner at Home">घर पर अभ्यास का माहौल नहीं</option>
-          <option value="No Barrier - Ready to Grow">कोई बाधा नहीं — मैं नियमित हूँ</option>
-        </select>
-
-        <label>2. Counselling Topics Covered (विषय चुनें)</label>
-        <div class="topic-grid" id="scTopicsGrid">
-          <label class="topic-item"><input type="checkbox" value="Shyness & Hesitation" /> Shyness &amp; Hesitation</label>
-          <label class="topic-item"><input type="checkbox" value="Attendance & Consistency" /> Attendance &amp; Consistency</label>
-          <label class="topic-item"><input type="checkbox" value="Speaking Confidence" /> Speaking Confidence</label>
-          <label class="topic-item"><input type="checkbox" value="Goal Clarity" /> Goal Clarity</label>
+        <div class="progress-row" style="margin-top:12px;">
+          <span id="couStepLabel">Step 1 of 4</span>
+          <span id="couStepCaption">परिचय</span>
         </div>
-        <input type="text" id="scCustomTopic" placeholder="अन्य विषय (वैकल्पिक)" />
-
-        <label>3. After Counselling (अब आप कैसा सोचते हैं?)</label>
-        <input type="text" id="scAfterMindset" placeholder="नीचे से चुनें या लिखें..." />
-        <div class="chip-wrap" id="afterChips">
-          <button type="button" class="chip" onclick="pickChip(this, 'scAfterMindset', 'Confident to Speak Daily')">💪 Confident to Speak Daily</button>
-          <button type="button" class="chip" onclick="pickChip(this, 'scAfterMindset', 'Clear on Attendance & Timing')">📅 Clear on Attendance</button>
-          <button type="button" class="chip" onclick="pickChip(this, 'scAfterMindset', 'Ready to Start Step-by-Step')">🌱 Start Step-by-Step</button>
+        <div class="progress-track">
+          <div class="progress-fill" id="couProgressFill" style="width:25%;"></div>
         </div>
 
-        <label>4. बोलने की झिझक (Shyness Level)</label>
-        <select id="scConfidence">
-          <option value="Low Hesitation">कम — बोलने में सहज हूँ</option>
-          <option value="Medium Hesitation">मध्यम — धीरे-धीरे सुधार हो रहा है</option>
-          <option value="High Hesitation">ज़्यादा — अभी शुरुआत कर रहा हूँ</option>
-        </select>
+        <!-- COUNSELLING STEP 1: NAME & OPTIONAL ID -->
+        <div id="couStep1">
+          <div class="warm-prompt">
+            <p class="warm-question">नमस्ते! पहले अपना नाम बताइए</p>
+            <p class="warm-sub">ताकि हम आपसे उसी नाम से सहज बातचीत कर सकें।</p>
+          </div>
 
-        <label>5. Readiness Status</label>
-        <select id="scReadiness">
-          <option value="Counselling Completed - Ready">Ready for Admission (तैयार हूँ)</option>
-          <option value="Ready Now">Ready Now (सीधे शुरू कर सकता हूँ)</option>
-          <option value="Needs One More Counselling">Needs Follow-up (एक और बात चाहिए)</option>
-        </select>
+          <label>आपका नाम *</label>
+          <input type="text" id="scName" placeholder="अपना नाम लिखें" />
 
-        <label>6. रोज़ अभ्यास का समय (Daily Time)</label>
-        <select id="scDailyTime">
-          <option value="10-15 mins daily">10–15 मिनट रोज़</option>
-          <option value="20-30 mins daily">20–30 मिनट रोज़</option>
-          <option value="45+ mins daily">45+ मिनट रोज़</option>
-        </select>
+          <label>मोबाइल नंबर या Student ID (वैकल्पिक)</label>
+          <input type="text" id="scIdentifier" placeholder="याद हो तो लिखें, वरना छोड़ दें" />
 
-        <label>7. आज का 1 तुरंत अगला कदम (Immediate Next Step) *</label>
-        <input type="text" id="scNextStep" placeholder="नीचे से चुनें या लिखें..." />
-        <div class="chip-wrap" id="stepChips">
-          <button type="button" class="chip" onclick="pickChip(this, 'scNextStep', 'Speak 2 Lines Daily')">🗣️ Speak 2 Lines Daily</button>
-          <button type="button" class="chip" onclick="pickChip(this, 'scNextStep', 'Inform Teacher Before Leave')">📲 Inform Before Leave</button>
-          <button type="button" class="chip" onclick="pickChip(this, 'scNextStep', 'Talk to Facilitator / Buddy')">🤝 Talk to Facilitator</button>
+          <div class="nav-bar">
+            <button type="button" class="btn btn-primary" onclick="goCounsellingStep(2)">आगे बढ़ें →</button>
+          </div>
         </div>
 
-        <button class="btn btn-green" id="scSubmitBtn" onclick="submitStandaloneCounselling()">💾 Counselling चेक-इन सेव करें →</button>
+        <!-- COUNSELLING STEP 2: PERSONALIZED BARRIER -->
+        <div id="couStep2" class="hidden">
+          <div class="warm-prompt">
+            <p class="warm-question" id="couQ2Title">अभी सबसे ज़्यादा किस चीज़ में अटकन महसूस होती है?</p>
+            <p class="warm-sub" id="couQ2Sub">एक विकल्प चुनें—उसी के हिसाब से अगला सवाल आएगा।</p>
+          </div>
+
+          <div class="choice-stack" id="couBarrierChoices">
+            <button type="button" class="choice-btn" data-val="Shyness & Fear of Mistakes" onclick="selectBarrierChoice(this)">
+              🤐 बोलते समय झिझक या गलती होने का डर लगता है
+            </button>
+            <button type="button" class="choice-btn" data-val="Attendance / Timing Issue" onclick="selectBarrierChoice(this)">
+              ⏰ क्लास के समय या आने-जाने में दिक्कत आती है
+            </button>
+            <button type="button" class="choice-btn" data-val="No Practice Partner at Home" onclick="selectBarrierChoice(this)">
+              🏠 घर पर बोलने या अभ्यास का माहौल नहीं मिल पाता
+            </button>
+            <button type="button" class="choice-btn" data-val="No Barrier - Ready to Grow" onclick="selectBarrierChoice(this)">
+              🌱 कोई खास दिक्कत नहीं है, मैं आगे बढ़ने के लिए तैयार हूँ
+            </button>
+          </div>
+          <select id="scBarrier" class="hidden">
+            <option value="Shyness & Fear of Mistakes" selected>Shyness & Fear of Mistakes</option>
+            <option value="Attendance / Timing Issue">Attendance / Timing Issue</option>
+            <option value="No Practice Partner at Home">No Practice Partner at Home</option>
+            <option value="No Barrier - Ready to Grow">No Barrier - Ready to Grow</option>
+          </select>
+
+          <div class="nav-bar">
+            <button type="button" class="btn btn-outline" onclick="goCounsellingStep(1)">← पिछला</button>
+            <button type="button" class="btn btn-primary" onclick="goCounsellingStep(3)">अगला सवाल →</button>
+          </div>
+        </div>
+
+        <!-- COUNSELLING STEP 3: TAILORED DETAIL + TOPICS -->
+        <div id="couStep3" class="hidden">
+          <div class="warm-prompt">
+            <p class="warm-question" id="couQ3Title">थोड़ा और खुलकर बताइए</p>
+            <p class="warm-sub" id="couQ3Sub">आप चाहें तो नीचे दिए शब्दों से भी चुन सकते हैं या अपने शब्दों में लिख सकते हैं।</p>
+          </div>
+
+          <label id="couDetailLabel">आपकी बात</label>
+          <input type="text" id="scDetailNote" placeholder="अपने शब्दों में लिखें..." />
+          <div class="chip-wrap" id="couDetailChips"></div>
+
+          <label style="margin-top:14px;">आज किस विषय पर बात हुई? (ज़रूरत हो तो चुनें)</label>
+          <div class="topic-grid" id="scTopicsGrid">
+            <label class="topic-item"><input type="checkbox" value="Shyness & Hesitation" /> झिझक और आत्मविश्वास</label>
+            <label class="topic-item"><input type="checkbox" value="Attendance & Consistency" /> नियमितता और समय</label>
+            <label class="topic-item"><input type="checkbox" value="Speaking Confidence" /> बोलने का अभ्यास</label>
+            <label class="topic-item"><input type="checkbox" value="Goal Clarity" /> आगे का लक्ष्य</label>
+          </div>
+          <input type="text" id="scCustomTopic" placeholder="कोई और विषय हो तो यहाँ लिखें (वैकल्पिक)" />
+
+          <div class="nav-bar">
+            <button type="button" class="btn btn-outline" onclick="goCounsellingStep(2)">← पिछला</button>
+            <button type="button" class="btn btn-primary" onclick="goCounsellingStep(4)">अगला सवाल →</button>
+          </div>
+        </div>
+
+        <!-- COUNSELLING STEP 4: AFTER FEELING & ONE EASY STEP -->
+        <div id="couStep4" class="hidden">
+          <div class="warm-prompt">
+            <p class="warm-question" id="couQ4Title">अब बात करने के बाद कैसा लग रहा है?</p>
+            <p class="warm-sub" id="couQ4Sub">आखिरी कदम: अब कैसा महसूस हो रहा है और रोज़ कितना समय दे पाएँगे?</p>
+          </div>
+
+          <label>अब मन में कैसा महसूस हो रहा है?</label>
+          <input type="text" id="scAfterMindset" placeholder="नीचे से चुनें या लिखें..." />
+          <div class="chip-wrap" id="afterChips">
+            <button type="button" class="chip" onclick="pickChip(this, 'scAfterMindset', 'पहले से ज़्यादा आत्मविश्वास है')">😊 पहले से ज़्यादा हिम्मत है</button>
+            <button type="button" class="chip" onclick="pickChip(this, 'scAfterMindset', 'अब रास्ता साफ़ दिख रहा है')">✨ रास्ता साफ़ लग रहा है</button>
+            <button type="button" class="chip" onclick="pickChip(this, 'scAfterMindset', 'धीरे-धीरे शुरुआत करने के लिए तैयार हूँ')">🌱 धीरे-धीरे शुरू करूँगा/करूँगी</button>
+          </div>
+
+          <label>रोज़ कितना समय आसानी से निकाल पाएँगे?</label>
+          <select id="scDailyTime">
+            <option value="10-15 mins daily">10–15 मिनट रोज़ (आसान शुरुआत)</option>
+            <option value="20-30 mins daily">20–30 मिनट रोज़</option>
+            <option value="45+ mins daily">45+ मिनट रोज़</option>
+          </select>
+
+          <label id="couStepLabelInput">आज का एक आसान कदम *</label>
+          <input type="text" id="scNextStep" placeholder="नीचे से चुनें या अपनी बात लिखें..." />
+          <div class="chip-wrap" id="stepChips">
+            <button type="button" class="chip" onclick="pickChip(this, 'scNextStep', 'घर या क्लास में 2 छोटे वाक्य बोलना')">🗣️ 2 छोटे वाक्य बोलना</button>
+            <button type="button" class="chip" onclick="pickChip(this, 'scNextStep', 'छुट्टी या देरी होने पर पहले बता देना')">📲 पहले सूचना दे देना</button>
+            <button type="button" class="chip" onclick="pickChip(this, 'scNextStep', 'टीचर या साथी से 2 मिनट बात करना')">🤝 साथी से बात करना</button>
+          </div>
+
+          <!-- Hidden fields preserving compatibility -->
+          <select id="scConfidence" class="hidden">
+            <option value="Medium Hesitation" selected>Medium Hesitation</option>
+          </select>
+          <select id="scReadiness" class="hidden">
+            <option value="Counselling Completed - Ready" selected>Ready</option>
+          </select>
+
+          <div class="nav-bar">
+            <button type="button" class="btn btn-outline" onclick="goCounsellingStep(3)">← पिछला</button>
+            <button type="button" class="btn btn-green" id="scSubmitBtn" onclick="submitStandaloneCounselling()">💾 सेव करें →</button>
+          </div>
+        </div>
+
         <div id="scResultBox" class="hidden"></div>
       </div>
     </div>
@@ -323,7 +469,6 @@
           <button class="btn-outline" onclick="showView('viewHome')">← Home</button>
         </div>
 
-        <!-- ALERT SUMMARY BANNER -->
         <div class="alert-banner" id="adminAlertBanner" style="margin-top:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <strong>📢 Counselor Smart Alert</strong>
@@ -336,8 +481,8 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn active" onclick="switchAdminTab('records', this)">🗂️ Screening &amp; Counselling</button>
-          <button class="tab-btn" onclick="switchAdminTab('health', this)">🩺 Full System Check</button>
+          <button class="tab-btn active" onclick="switchAdminTab('records', this)">🗂️ Records</button>
+          <button class="tab-btn" onclick="switchAdminTab('health', this)">🩺 System Check</button>
         </div>
 
         <div id="adminTabRecords">
@@ -350,7 +495,7 @@
         </div>
 
         <div id="adminTabHealth" class="hidden">
-          <button class="btn btn-primary" id="btnRunSystemCheck" onclick="runAdminSystemCheck()">🩺 Run Full System Check</button>
+          <button class="btn btn-primary" id="btnRunSystemCheck" onclick="runAdminSystemCheck()" style="width:100%;">🩺 Run Full System Check</button>
           <div id="systemCheckResults" style="margin-top:12px;">Tap button to inspect system health.</div>
         </div>
       </div>
