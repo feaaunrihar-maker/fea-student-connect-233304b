@@ -70,13 +70,6 @@
     .sync-banner-ok { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
     .sync-banner-warn { background: #fffbeb; border: 1.5px solid #fde68a; color: #92400e; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
 
-    /* Home Action Cards */
-    .home-cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .action-tile { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; text-align: left; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
-    .action-tile:hover { border-color: var(--primary); background: #eff6ff; }
-    .action-tile-title { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 4px; display: block; }
-    .action-tile-sub { font-size: 12px; color: var(--muted); display: block; line-height: 1.4; }
-
     /* Learner Hub Mode Switcher */
     .hub-nav { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .hub-pill {
@@ -293,7 +286,7 @@
     .admin-comment-input { min-height: 34px !important; padding: 5px 8px !important; margin: 0 !important; font-size: 12px !important; background: #fff !important; }
 
     @media (max-width: 600px) {
-      .form-grid-2, .home-cards-grid { grid-template-columns: 1fr; }
+      .form-grid-2 { grid-template-columns: 1fr; }
       .header-actions { width: 100%; justify-content: flex-end; margin-left: 0; }
     }
   </style>
@@ -311,7 +304,7 @@
         <option value="Pure Hindi">🇮🇳 Pure Hindi</option>
         <option value="Pure English">🔤 Pure English</option>
       </select>
-      <button type="button" class="btn btn-outline btn-sm hidden" id="switchStudentBtn" onclick="resetToHome()">🚪 Switch</button>
+      <button type="button" class="btn btn-outline btn-sm hidden" id="switchStudentBtn" onclick="switchReturningStudent()">🚪 Switch</button>
       <button type="button" class="btn btn-outline btn-sm" id="soundToggleBtn" onclick="toggleSound()" title="Sound Effects On/Off">🔊</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="toggleAdminView()" title="Facilitator / Admin Portal">⚙️</button>
     </div>
@@ -323,15 +316,24 @@
     <button type="button" class="btn btn-primary btn-sm" id="btnSyncOfflineQueue" onclick="syncOfflineQueue()">🔄 अभी सेव करें</button>
   </div>
 
-  <!-- 1. HOME SCREEN (SINGLE INPUT + FRIENDLY CARDS) -->
+  <!-- 1. HOME SCREEN (WARM GREETING + SINGLE INPUT + INVITING START BUTTON + RETURNING WELCOME CHECK) -->
   <div id="homeView" class="card focus-state-blue">
-    <div class="bubble" id="homeGreetingBubble">नमस्ते! अपना नाम, 10 अंकों का मोबाइल नंबर या Student ID लिखकर शुरुआत करें।</div>
-    <label for="inpQuery">नाम / Student ID / मोबाइल नंबर</label>
+    <div id="returningStudentCard" class="confirm-card hidden" style="margin-top:0; margin-bottom:14px;">
+      <h3 id="returningWelcomeText">वापसी पर स्वागत है! क्या आप ही हैं?</h3>
+      <div id="returningDetailsText" style="font-size:13px; color:#334155; margin-bottom:12px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-accent" style="flex:1;" onclick="confirmReturningStudent()">हाँ, मैं ही हूँ &rarr;</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="switchReturningStudent()">बदलें</button>
+      </div>
+    </div>
+
+    <div class="bubble" id="homeGreetingBubble">नमस्ते! 😊 आज की मज़ेदार शुरुआत करने के लिए बस अपना नाम, मोबाइल नंबर या ID लिखें या बोलें।</div>
+    <label for="inpQuery">आपका नाम / मोबाइल नंबर / ID</label>
     <div class="input-voice-row">
       <input id="inpQuery" placeholder="जैसे: Shital, 7309464664 या 954108" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleStartLookup();}" />
       <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('inpQuery', 'hi-IN')" title="बोलकर भरें">🎙️</button>
     </div>
-    <button type="button" class="btn btn-primary" id="btnLetsStart" style="width:100%;" onclick="handleStartLookup()">आगे बढ़ें &rarr;</button>
+    <button type="button" class="btn btn-primary" id="btnLetsStart" style="width:100%;" onclick="handleStartLookup()">✨ चलिए शुरू करें &rarr;</button>
 
     <div id="lookupFeedbackBox" class="hidden" style="margin-top:12px;"></div>
 
@@ -340,23 +342,8 @@
       <div id="confirmDetailsText" style="font-size:13px; color:#334155; margin-bottom:12px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-accent" style="flex:1;" onclick="confirmStudentIdentity()">हाँ, मैं हूँ</button>
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="rejectStudentIdentity()">नहीं, दोस्ताना परिचय शुरू करें</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="rejectStudentIdentity()">नहीं, मेरी नई शुरुआत है</button>
       </div>
-    </div>
-
-    <div class="home-cards-grid">
-      <button type="button" class="action-tile" onclick="openScreeningWizard()">
-        <span class="action-tile-title">🤝 दोस्ताना परिचय</span>
-        <span class="action-tile-sub">नए दाखिले के लिए 4 आसान चरणों में बोलकर या लिखकर अपनी जानकारी साझा करें।</span>
-      </button>
-      <button type="button" class="action-tile" onclick="startGuestCompanion('chat')">
-        <span class="action-tile-title">💬 आइए बात करें</span>
-        <span class="action-tile-sub">अपने साथी के साथ आसान हिंदी-अंग्रेज़ी में खुलकर बातचीत करें।</span>
-      </button>
-      <button type="button" class="action-tile" onclick="startGuestCompanion('jeshread')">
-        <span class="action-tile-title">📖 JeshRead व 🧩 JeshLingo</span>
-        <span class="action-tile-sub">ध्वनि से पढ़ना, छोटे वाक्य बनाना और रोज़मर्रा की English का आसान अभ्यास करें।</span>
-      </button>
     </div>
   </div>
 
@@ -369,6 +356,9 @@
       <div style="flex:1; min-width:160px;">
         <div style="font-size:14px; font-weight:700; color:var(--primary);" id="companionStudentTitle">आपका सीखने का साथी</div>
         <div style="font-size:12px; color:var(--muted);" id="companionAvatarStatus">● सुनने और मदद करने के लिए तैयार</div>
+        <div id="companionSwitchLinkWrap" class="hidden" style="margin-top:2px;">
+          <button type="button" onclick="switchReturningStudent()" style="background:none; border:none; padding:0; color:var(--primary); font-size:12px; text-decoration:underline; cursor:pointer; font-weight:600;">कोई और छात्र हैं? बदलें</button>
+        </div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" class="btn btn-outline btn-sm" id="btnToggleProfileCard" onclick="toggleProfileWarmCard()">🪪 मेरी जानकारी</button>
@@ -932,6 +922,7 @@
 <script>
   const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbwD_hQpYB78_LLtaO2ORvdzMpTbTuf05kqFfz6izHDT1H_ICIBbK2RnvRFfgIxOv5s/exec";
   const OFFLINE_QUEUE_KEY = "fea_connect_offline_queue_v1";
+  const LAST_STUDENT_KEY = "fea_connect_last_student_v1";
 
   const SPEAKING_CURRICULUM = {
     0: [
@@ -1176,6 +1167,7 @@
     soundMuted: false,
     audioCtx: null,
     pendingStudent: null,
+    pendingReturningSaved: null,
     activeStudent: null,
     lastScreeningContext: null,
     studentProgress: {
@@ -1480,6 +1472,20 @@
     }
   }
 
+  function getIstDateStr(ms) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date(ms || Date.now()));
+    } catch (e) {
+      const d = new Date(ms || Date.now());
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }
+
   function buildIstGreeting(firstName) {
     const hr = getIstHour();
     const style = appState.languageStyle;
@@ -1528,7 +1534,7 @@
     if (bubble) {
       const hr = getIstHour();
       const prefix = (hr >= 5 && hr < 12) ? 'सुप्रभात!' : (hr >= 12 && hr < 17 ? 'नमस्ते!' : (hr >= 17 && hr < 21 ? 'शुभ संध्या!' : 'नमस्ते!'));
-      bubble.innerText = prefix + ' अपना नाम, 10 अंकों का मोबाइल नंबर या Student ID लिखकर या बोलकर शुरुआत करें।';
+      bubble.innerText = prefix + ' 😊 आज की मज़ेदार शुरुआत करने के लिए बस अपना नाम, मोबाइल नंबर या ID लिखें या बोलें।';
     }
   }
 
@@ -1541,6 +1547,122 @@
     } else if (!appState.soundMuted) {
       playGentleTone('progress');
     }
+  }
+
+  /* =========================
+     RETURNING STUDENT LOCAL STORAGE WELCOME CHECK
+     ========================= */
+  function readLastStudentFromStorage() {
+    try {
+      const raw = localStorage.getItem(LAST_STUDENT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.student) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveLastStudentToStorage() {
+    const st = appState.activeStudent;
+    if (!st) return;
+    const hasIdentity = Boolean(st.studentId || st.mobile || (st.name && st.name !== 'दोस्त'));
+    if (!hasIdentity) return;
+    try {
+      const payload = {
+        student: st,
+        studentProgress: appState.studentProgress || null,
+        studentProfile: appState.studentProfile || null,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(LAST_STUDENT_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function clearLastSavedStudent() {
+    appState.pendingReturningSaved = null;
+    try {
+      localStorage.removeItem(LAST_STUDENT_KEY);
+    } catch (e) {}
+  }
+
+  function restoreSavedStudentSession(saved) {
+    if (!saved || !saved.student) return;
+    appState.activeStudent = saved.student;
+    if (saved.studentProgress) {
+      appState.studentProgress = saved.studentProgress;
+      if (saved.studentProgress.adaptiveStage) {
+        applySilentAdaptiveStage(saved.studentProgress.adaptiveStage);
+      }
+    }
+    if (saved.studentProfile) {
+      appState.studentProfile = saved.studentProfile;
+      appState.profileConfirmedOnce = Boolean(saved.studentProfile.lastConfirmedAt);
+    }
+  }
+
+  function checkReturningStudentOnLoad() {
+    const saved = readLastStudentFromStorage();
+    if (!saved || !saved.student) return;
+
+    const st = saved.student;
+    const displayName = st.name || st.firstName || 'दोस्त';
+    const nowMs = Date.now();
+    const savedAtMs = Number(saved.savedAt || 0);
+    const elapsedMs = nowMs - savedAtMs;
+    const isSameDayRecent = Boolean(
+      savedAtMs > 0 &&
+      elapsedMs >= 0 &&
+      elapsedMs < 12 * 60 * 60 * 1000 &&
+      getIstDateStr(savedAtMs) === getIstDateStr(nowMs)
+    );
+
+    appState.pendingReturningSaved = saved;
+
+    if (isSameDayRecent) {
+      restoreSavedStudentSession(saved);
+      openCompanionView('chat');
+      return;
+    }
+
+    const card = document.getElementById('returningStudentCard');
+    const titleEl = document.getElementById('returningWelcomeText');
+    const detailsEl = document.getElementById('returningDetailsText');
+    if (!card || !titleEl) return;
+
+    titleEl.innerText = 'वापसी पर स्वागत है, ' + displayName + '! क्या आप ही हैं?';
+    if (detailsEl) {
+      const parts = [];
+      if (st.studentId) parts.push('ID: ' + st.studentId);
+      if (st.maskedMobile) parts.push('मोबाइल: ' + st.maskedMobile);
+      if (saved.studentProgress && saved.studentProgress.streak) {
+        parts.push('🔥 Streak: ' + saved.studentProgress.streak + ' दिन');
+      }
+      detailsEl.innerText = parts.join(' • ');
+    }
+    card.classList.remove('hidden');
+  }
+
+  function confirmReturningStudent() {
+    const saved = appState.pendingReturningSaved || readLastStudentFromStorage();
+    if (!saved || !saved.student) return;
+    appState.pendingReturningSaved = null;
+    const card = document.getElementById('returningStudentCard');
+    if (card) card.classList.add('hidden');
+    restoreSavedStudentSession(saved);
+    playGentleTone('complete');
+    openCompanionView('chat');
+  }
+
+  function switchReturningStudent() {
+    clearLastSavedStudent();
+    const card = document.getElementById('returningStudentCard');
+    if (card) card.classList.add('hidden');
+    const inp = document.getElementById('inpQuery');
+    if (inp) inp.value = '';
+    resetToHome();
+    if (inp) inp.focus();
   }
 
   /* =========================
@@ -1602,7 +1724,7 @@
   }
 
   /* =========================
-     1. ENTRY & IDENTITY CONFIRMATION
+     1. ENTRY, IDENTITY CONFIRMATION & AUTO-ADAPTIVE START
      ========================= */
   function resetToHome() {
     appState.pendingStudent = null;
@@ -1619,7 +1741,35 @@
     document.getElementById('switchStudentBtn').classList.add('hidden');
     document.getElementById('identityConfirmCard').classList.add('hidden');
     document.getElementById('lookupFeedbackBox').classList.add('hidden');
+    const wrap = document.getElementById('companionSwitchLinkWrap');
+    if (wrap) wrap.classList.add('hidden');
     playGentleTone('tap');
+  }
+
+  function startAutoAdaptiveFromQuery(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    const cleanMob = cleanHindiMobileClient(q);
+    let studentObj = { studentId: '', name: 'दोस्त', firstName: 'दोस्त', mobile: '', isNewLearner: true };
+
+    if (cleanMob.length === 10) {
+      studentObj.mobile = cleanMob;
+    } else if (q && !/^\d+$/.test(q)) {
+      studentObj.name = q;
+      studentObj.firstName = q.split(/\s+/)[0] || q;
+    } else if (q && /^\d+$/.test(q)) {
+      studentObj.studentId = q;
+    }
+
+    appState.pendingStudent = null;
+    appState.activeStudent = studentObj;
+    appState.studentProfile = null;
+    appState.profileStatus = 'new';
+    appState.profileMissingFields = [];
+    appState.profileConfirmedOnce = false;
+    appState.profileEditMode = false;
+    appState.profileCardDismissed = true;
+    playGentleTone('progress');
+    openCompanionView('chat');
   }
 
   async function handleStartLookup() {
@@ -1633,14 +1783,15 @@
 
     if (!query) {
       fb.className = 'notice-box';
-      fb.innerText = 'कृपया अपना नाम, 10 अंकों का मोबाइल नंबर या Student ID दर्ज करें।';
+      fb.innerText = 'बस अपना नाम, मोबाइल नंबर या ID लिखें या 🎙️ दबाकर बोलें, फिर शुरू करें!';
       fb.classList.remove('hidden');
       playGentleTone('retry');
+      document.getElementById('inpQuery').focus();
       return;
     }
 
     btn.disabled = true;
-    btn.innerText = 'खोज रहे हैं...';
+    btn.innerText = 'तैयारी हो रही है...';
     try {
       const res = await callBackend('lookupStudentByContact', { query: query });
       if (res && res.ok && res.status === 'confirm_required' && res.student) {
@@ -1653,25 +1804,26 @@
         document.getElementById('confirmDetailsText').innerText = metaParts.join(' • ');
         confirmCard.classList.remove('hidden');
         playGentleTone('progress');
-      } else {
+      } else if (res && (res.status === 'multiple_matches' || res.status === 'ambiguous_name')) {
         fb.className = 'notice-box';
-        fb.innerText = (res && res.message) ? res.message : 'कोई रिकॉर्ड नहीं मिला। आप नीचे से दोस्ताना परिचय या आइए बात करें शुरू कर सकते हैं।';
+        fb.innerText = res.message || 'कृपया पहचान के लिए अपना 10 अंकों का मोबाइल नंबर लिखें।';
         fb.classList.remove('hidden');
         playGentleTone('retry');
+      } else {
+        startAutoAdaptiveFromQuery(query);
       }
     } catch (err) {
-      fb.className = 'notice-box';
-      fb.innerText = 'अभी आपका रिकॉर्ड नहीं खुल पाया। आप नीचे से "दोस्ताना परिचय" या "आइए बात करें" तुरंत शुरू कर सकते हैं!';
-      fb.classList.remove('hidden');
+      startAutoAdaptiveFromQuery(query);
     } finally {
       btn.disabled = false;
-      btn.innerText = "आगे बढ़ें \u2192";
+      btn.innerText = "✨ चलिए शुरू करें \u2192";
     }
   }
 
   function confirmStudentIdentity() {
     if (!appState.pendingStudent) return;
     appState.activeStudent = appState.pendingStudent;
+    appState.activeStudent.isNewLearner = false;
     appState.studentProfile = appState.pendingStudent.profile || null;
     appState.profileStatus = appState.pendingStudent.profileStatus || 'in_progress';
     appState.profileMissingFields = appState.pendingStudent.missingFields || [];
@@ -1686,17 +1838,103 @@
   function rejectStudentIdentity() {
     appState.pendingStudent = null;
     document.getElementById('identityConfirmCard').classList.add('hidden');
-    openScreeningWizard();
+    const q = (document.getElementById('inpQuery').value || '').trim();
+    startAutoAdaptiveFromQuery(q);
   }
 
   function startGuestCompanion(initialTab) {
     appState.pendingStudent = null;
     if (!appState.activeStudent) {
-      appState.activeStudent = { studentId: '', name: 'दोस्त', firstName: 'दोस्त', mobile: '' };
+      appState.activeStudent = { studentId: '', name: 'दोस्त', firstName: 'दोस्त', mobile: '', isNewLearner: true };
     }
     appState.profileCardDismissed = true;
     playGentleTone('tap');
     openCompanionView(initialTab || 'chat');
+  }
+
+  function selectAutoAdaptiveFirstTurn(st) {
+    const student = st || {};
+    const firstName = (student.firstName && student.firstName !== 'दोस्त') ? student.firstName : '';
+    const isPureEng = appState.languageStyle === 'Pure English';
+    const nameGreeting = firstName
+      ? (isPureEng ? ('Hi ' + firstName + '! 😊 ') : ('नमस्ते ' + firstName + '! 😊 '))
+      : (isPureEng ? 'Hi friend! 😊 ' : 'नमस्ते दोस्त! 😊 ');
+
+    const missing = Array.isArray(appState.profileMissingFields) ? appState.profileMissingFields : [];
+    const hasFacilitatorFocus = Boolean(student.nextCounsellingComment);
+    const isReturningKnown = Boolean((student.studentId || student.mobile) && !student.isNewLearner);
+
+    // 1. Facilitator priority focus if saved
+    if (hasFacilitatorFocus) {
+      return {
+        prompt: nameGreeting + (isPureEng
+          ? ('Let us take one easy step on "' + student.nextCounsellingComment + '" today. How are you feeling?')
+          : ('आज हम "' + student.nextCounsellingComment + '" पर एक छोटा और आसान कदम साथ में लें? अभी कैसा लग रहा है?')),
+        chips: isPureEng
+          ? ['😊 Ready to start!', '🗣️ Let us speak 1 easy line', '💭 Feeling a little shy']
+          : ['😊 बढ़िया, शुरू करते हैं!', '🗣️ 1 आसान लाइन बोलकर देखें', '💭 थोड़ा झिझक लग रहा है'],
+        bridge: null
+      };
+    }
+
+    // 2. Returning student with missing profile detail -> gentle conversational question (no form)
+    if (isReturningKnown && appState.profileStatus !== 'complete' && missing.length > 0) {
+      const missingKeys = missing.map(m => m.key);
+      if (missingKeys.indexOf('sessionNumber') !== -1) {
+        return {
+          prompt: nameGreeting + (isPureEng
+            ? 'How is your day going? By the way, which batch session do you attend?'
+            : 'आज आपका दिन कैसा चल रहा है? वैसे आप किस सेशन (1, 2 या 3) में आते हैं?'),
+          chips: ['सेशन 1 (सुबह)', 'सेशन 2 (दोपहर)', 'सेशन 3 (शाम)'],
+          bridge: null
+        };
+      }
+      if (missingKeys.indexOf('city') !== -1 || missingKeys.indexOf('addressLine1') !== -1) {
+        return {
+          prompt: nameGreeting + (isPureEng
+            ? 'Great to see you! Which village or area are you coming from?'
+            : 'आपसे मिलकर अच्छा लगा! आप किस गाँव या शहर से आते हैं?'),
+          chips: ['📍 औंड़िहार (Aunrihar)', '🗣️ 1 आसान English लाइन बोलें', '😊 आज बस बात करनी है'],
+          bridge: null
+        };
+      }
+      return {
+        prompt: nameGreeting + (isPureEng
+          ? 'How is your day going? Share anything in your own words!'
+          : 'आज आपका दिन कैसा चल रहा है? आप बोलकर या लिखकर कुछ भी साझा कर सकते हैं!'),
+        chips: ['😊 आज दिन बहुत अच्छा है', '🗣️ 1 आसान English लाइन बोलें', '🪪 मेरी जानकारी पूरी करें'],
+        bridge: null
+      };
+    }
+
+    // 3. New / Guest learner -> light, warm icebreaker with 3 casual quick choices
+    if (!isReturningKnown) {
+      return {
+        prompt: nameGreeting + (isPureEng
+          ? 'So glad you are here! Let us start with something super light — how is your day going?'
+          : 'आपसे मिलकर बहुत अच्छा लगा! आइए हल्की-फुल्की शुरुआत करें — आज आपका दिन कैसा चल रहा है?'),
+        chips: isPureEng
+          ? ['😊 Going great! Let us chat', '🗣️ Speak 1 easy English line', '📖 Read a short fun line']
+          : ['😊 बढ़िया! चलो बात करें', '🗣️ 1 आसान English लाइन बोलें', '📖 एक छोटा वाक्य पढ़कर देखें'],
+        bridge: null
+      };
+    }
+
+    // 4. Returning learner with complete profile -> light fun speaking/reading activity
+    return {
+      prompt: nameGreeting + (isPureEng
+        ? 'Welcome back! Let us warm up with one quick, fun English line — listen and say it aloud:'
+        : 'वापस आकर अच्छा लगा! आइए 1 छोटे और मज़ेदार English वाक्य से शुरुआत करें — नीचे सुनकर बोलें:'),
+      chips: isPureEng
+        ? ['🗣️ I practiced speaking!', '💬 Let us talk about my day', '🧩 Ask me a fun question']
+        : ['🗣️ मैंने बोलकर अभ्यास किया!', '💬 आइए अपने दिन के बारे में बात करें', '🧩 एक मज़ेदार सवाल पूछें'],
+      bridge: {
+        show: true,
+        original: 'आज का आसान अभ्यास',
+        translation: 'I am ready to learn and speak with confidence today.',
+        meaning: 'मैं आज आत्मविश्वास के साथ सीखने और बोलने के लिए तैयार हूँ।'
+      }
+    };
   }
 
   /* =========================
@@ -1800,16 +2038,27 @@
     document.getElementById('companionView').classList.remove('hidden');
     document.getElementById('switchStudentBtn').classList.remove('hidden');
     document.getElementById('companionStudentTitle').innerText = 'साथी • ' + (st ? st.firstName : 'दोस्त');
+
+    const switchWrap = document.getElementById('companionSwitchLinkWrap');
+    const hasIdentity = Boolean(st && (st.studentId || st.mobile || (st.name && st.name !== 'दोस्त')));
+    if (switchWrap) {
+      switchWrap.classList.toggle('hidden', !hasIdentity);
+    }
+
     collapseOtherSecondaryCards('');
     setCompanionAvatar('encouraging');
 
-    const greeting = buildIstGreeting(st && st.firstName !== 'दोस्त' ? st.firstName : '');
-    appState.chatHistory = [{ role: 'ai', text: greeting }];
+    const firstTurn = selectAutoAdaptiveFirstTurn(st);
+    appState.chatHistory = [{ role: 'ai', text: firstTurn.prompt }];
     const box = document.getElementById('chatMessages');
     box.innerHTML = '';
-    appendMsg('ai', greeting);
-    renderCompanionChips(['🗣️ English बोलने का अभ्यास करें', '🎯 अपने लक्ष्य पर बात करें', '🤝 आज की जिम्मेदारी तय करें']);
+    appendMsg('ai', firstTurn.prompt);
+    if (firstTurn.bridge && firstTurn.bridge.show) {
+      appendEnglishBridgeCard(firstTurn.bridge);
+    }
+    renderCompanionChips(firstTurn.chips);
     switchLearnerHubTab(initialTab || 'chat');
+    saveLastStudentToStorage();
     loadStudentProgressMemory();
   }
 
@@ -1844,6 +2093,7 @@
           appState.profileMissingFields = res.missingFields || [];
           appState.profileConfirmedOnce = Boolean(res.profile.lastConfirmedAt);
         }
+        saveLastStudentToStorage();
         updateProgressMemoryUi();
         if (appState.activeHubTab === 'speaking') selectPracticeLevel(appState.practiceLevel);
         if (appState.activeHubTab === 'jeshread') selectJeshreadLevel(appState.jeshreadLevel);
@@ -2045,6 +2295,7 @@
         appState.studentProfile = res.profile;
         appState.profileStatus = res.profileStatus || 'in_progress';
         appState.profileMissingFields = res.missingFields || [];
+        saveLastStudentToStorage();
       }
       playGentleTone('complete');
     } catch (e) {
@@ -2106,9 +2357,11 @@
         appState.profileStatus = res.profileStatus;
         appState.profileMissingFields = res.missingFields || [];
       }
+      saveLastStudentToStorage();
       playGentleTone('complete');
     } catch (e) {
       enqueueOfflineAction('saveStudentProfile', payload);
+      saveLastStudentToStorage();
       playGentleTone('complete');
     }
     setCompanionAvatar('encouraging');
@@ -2189,9 +2442,11 @@
         appState.profileStatus = res.profileStatus;
         appState.profileMissingFields = res.missingFields || [];
       }
+      saveLastStudentToStorage();
       playGentleTone('progress');
     } catch (e) {
       enqueueOfflineAction('saveStudentProfile', payload);
+      saveLastStudentToStorage();
       playGentleTone('progress');
     } finally {
       setCompanionAvatar('encouraging');
@@ -2242,6 +2497,7 @@
       const res = await callBackend('saveStudentProgress', payload);
       if (res && res.ok && res.progress) {
         appState.studentProgress = res.progress;
+        saveLastStudentToStorage();
         updateProgressMemoryUi();
       }
     } catch (err) {
@@ -2958,6 +3214,10 @@
       b.disabled = appState.inFlight;
       b.innerText = txt;
       b.onclick = () => {
+        if (txt === '🪪 मेरी जानकारी पूरी करें') {
+          toggleProfileWarmCard();
+          return;
+        }
         document.getElementById('chatInput').value = txt;
         sendCompanionMessage();
       };
@@ -3553,6 +3813,7 @@
       state: 'Uttar Pradesh'
     };
     appState.profileConfirmedOnce = false;
+    saveLastStudentToStorage();
 
     const banner = document.getElementById('resSyncBanner');
     banner.className = 'sync-banner-ok';
@@ -3885,6 +4146,7 @@
 
   updateHomeGreeting();
   refreshOfflineQueueBanner();
+  checkReturningStudentOnLoad();
 </script>
 </body>
 </html>
