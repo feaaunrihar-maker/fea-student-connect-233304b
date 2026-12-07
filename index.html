@@ -940,28 +940,77 @@
     activeSynth: (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null
   };
 
-  function callBackend(action, payload) {
+  function callBackend(action, payload, timeoutMs) {
+    const effectiveTimeout = Number(timeoutMs) > 0 ? Number(timeoutMs) : 20000;
+
     if (window.google && window.google.script && window.google.script.run) {
       return new Promise((resolve, reject) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          const err = new Error('सर्वर से जवाब आने में समय सीमा (' + Math.round(effectiveTimeout / 1000) + ' सेकंड) समाप्त हो गई।');
+          err.isTimeout = true;
+          reject(err);
+        }, effectiveTimeout);
+
         const runner = window.google.script.run
-          .withSuccessHandler(resolve)
-          .withFailureHandler(reject);
+          .withSuccessHandler(res => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(res);
+          })
+          .withFailureHandler(err => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(err);
+          });
+
         if (typeof runner[action] === 'function') {
           runner[action](payload || {});
         } else {
+          settled = true;
+          clearTimeout(timer);
           reject(new Error('Unknown backend action: ' + action));
         }
       });
     }
-    return fetch(APPS_SCRIPT_API_URL, {
+
+    const hasAbort = typeof AbortController !== 'undefined';
+    const controller = hasAbort ? new AbortController() : null;
+    const timer = setTimeout(() => {
+      if (controller) controller.abort();
+    }, effectiveTimeout);
+
+    const fetchPromise = fetch(APPS_SCRIPT_API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: action, payload: payload || {} })
+      body: JSON.stringify({ action: action, payload: payload || {} }),
+      signal: controller ? controller.signal : undefined
     }).then(async res => {
       const txt = await res.text();
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return JSON.parse(txt);
+    }).catch(err => {
+      if (err && err.name === 'AbortError') {
+        const timeoutErr = new Error('सर्वर से जवाब आने में समय सीमा (' + Math.round(effectiveTimeout / 1000) + ' सेकंड) समाप्त हो गई।');
+        timeoutErr.isTimeout = true;
+        throw timeoutErr;
+      }
+      throw err;
     });
+
+    const timeoutRace = new Promise((_, reject) => {
+      setTimeout(() => {
+        const timeoutErr = new Error('सर्वर से जवाब आने में समय सीमा (' + Math.round(effectiveTimeout / 1000) + ' सेकंड) समाप्त हो गई।');
+        timeoutErr.isTimeout = true;
+        reject(timeoutErr);
+      }, effectiveTimeout + 50);
+    });
+
+    return Promise.race([fetchPromise, timeoutRace]).finally(() => clearTimeout(timer));
   }
 
   function escapeHtml(v) {
@@ -2696,20 +2745,25 @@
     const out = document.getElementById('adminHealthOutput');
     btn.disabled = true;
     btn.innerText = '⏳ Checking...';
-    out.innerHTML = '<div class="notice-box">लाइव सिस्टम और AI प्रोवाइडर की जाँच चल रही है...</div>';
+    out.innerHTML = '<div class="notice-box">लाइव सिस्टम और AI प्रोवाइडर की जाँच चल रही है (अधिकतम 20 सेकंड)...</div>';
 
     try {
-      const res = await callBackend('runFullSystemCheck', {});
+      const res = await callBackend('runFullSystemCheck', {}, 20000);
       if (!res || !res.ok || !Array.isArray(res.checks)) {
         const errDetail = (res && (res.error || res.message || res.status))
           ? String(res.error || res.message || res.status)
-          : 'Invalid or empty response from server';
-        out.innerHTML = '<div class="error-box">Health check पूरा नहीं हो सका: ' + escapeHtml(errDetail) + '</div>';
+          : 'सर्वर से अमान्य या अधूरा जवाब मिला।';
+        out.innerHTML =
+          '<div class="error-box">' +
+            '<div style="margin-bottom:8px;">Health check पूरा नहीं हो सका: ' + escapeHtml(errDetail) + '</div>' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="executeSystemHealthCheck()">🔄 पुनः प्रयास करें (Retry)</button>' +
+          '</div>';
         return;
       }
       const metaParts = [];
       if (res.spreadsheetName || res.sheetName) metaParts.push('Spreadsheet: ' + escapeHtml(res.spreadsheetName || res.sheetName));
       if (res.timestampIST) metaParts.push('Checked (IST): ' + escapeHtml(res.timestampIST));
+      if (res.elapsedMs) metaParts.push(Math.round(res.elapsedMs / 100) / 10 + 's');
       const metaBanner = metaParts.length
         ? '<div class="stat-pill" style="margin-bottom:4px;">' + metaParts.join(' • ') + '</div>'
         : '';
@@ -2723,8 +2777,15 @@
           '</div>';
       }).join('');
     } catch (err) {
-      const msg = (err && err.message) ? err.message : String(err || 'Unknown error');
-      out.innerHTML = '<div class="error-box">Health check त्रुटि: ' + escapeHtml(msg) + '</div>';
+      const msg = (err && err.message) ? err.message : String(err || 'अज्ञात त्रुटि');
+      const friendlyPrefix = (err && err.isTimeout)
+        ? '⏱️ समय सीमा समाप्त: '
+        : 'Health check त्रुटि: ';
+      out.innerHTML =
+        '<div class="error-box">' +
+          '<div style="margin-bottom:8px;">' + escapeHtml(friendlyPrefix + msg) + ' कृपया दोबारा जाँचें।</div>' +
+          '<button type="button" class="btn btn-primary btn-sm" onclick="executeSystemHealthCheck()">🔄 पुनः प्रयास करें (Retry)</button>' +
+        '</div>';
     } finally {
       btn.disabled = false;
       btn.innerText = '🩺 Run Health Check';
