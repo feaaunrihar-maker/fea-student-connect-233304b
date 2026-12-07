@@ -1084,7 +1084,7 @@
   };
 
   function callBackend(action, payload, timeoutMs) {
-    const effectiveTimeout = Number(timeoutMs) > 0 ? Number(timeoutMs) : 20000;
+    const effectiveTimeout = Number(timeoutMs) > 0 ? Number(timeoutMs) : 35000;
 
     if (window.google && window.google.script && window.google.script.run) {
       return new Promise((resolve, reject) => {
@@ -3178,10 +3178,10 @@
     const out = document.getElementById('adminHealthOutput');
     btn.disabled = true;
     btn.innerText = '⏳ Checking...';
-    out.innerHTML = '<div class="notice-box">लाइव सिस्टम और AI प्रोवाइडर की जाँच चल रही है (अधिकतम 20 सेकंड)...</div>';
+    out.innerHTML = '<div class="notice-box">लाइव सिस्टम और AI प्रोवाइडर की जाँच चल रही है (अधिकतम 35 सेकंड)...</div>';
 
     try {
-      const res = await callBackend('runFullSystemCheck', {}, 20000);
+      const res = await callBackend('runFullSystemCheck', {}, 35000);
       if (!res || !res.ok || !Array.isArray(res.checks)) {
         const errDetail = (res && (res.error || res.message || res.status))
           ? String(res.error || res.message || res.status)
