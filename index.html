@@ -1405,18 +1405,30 @@
     try {
       const res = await callBackend('runFullSystemCheck', {});
       if (!res || !res.ok || !Array.isArray(res.checks)) {
-        out.innerHTML = '<div class="error-box">Health check पूरा नहीं हो सका।</div>';
+        const errDetail = (res && (res.error || res.message || res.status))
+          ? String(res.error || res.message || res.status)
+          : 'Invalid or empty response from server';
+        out.innerHTML = '<div class="error-box">Health check पूरा नहीं हो सका: ' + escapeHtml(errDetail) + '</div>';
         return;
       }
-      out.innerHTML = res.checks.map(c => {
-        const badgeCls = c.state === 'OK' ? 'badge-green' : 'badge-amber';
+      const metaParts = [];
+      if (res.spreadsheetName || res.sheetName) metaParts.push('Spreadsheet: ' + escapeHtml(res.spreadsheetName || res.sheetName));
+      if (res.timestampIST) metaParts.push('Checked (IST): ' + escapeHtml(res.timestampIST));
+      const metaBanner = metaParts.length
+        ? '<div class="stat-pill" style="margin-bottom:4px;">' + metaParts.join(' • ') + '</div>'
+        : '';
+
+      out.innerHTML = metaBanner + res.checks.map(c => {
+        const st = String(c.state || 'WARN').toUpperCase();
+        const badgeCls = st === 'OK' ? 'badge-green' : (st === 'FAIL' ? 'badge-red' : 'badge-amber');
         return '<div class="health-item">' +
           '<div><b>' + escapeHtml(c.label) + '</b><div style="font-size:12px; color:var(--muted);">' + escapeHtml(c.detail) + '</div></div>' +
-          '<span class="badge ' + badgeCls + '">' + escapeHtml(c.state) + '</span>' +
+          '<span class="badge ' + badgeCls + '">' + escapeHtml(st) + '</span>' +
           '</div>';
       }).join('');
     } catch (err) {
-      out.innerHTML = '<div class="error-box">Health check त्रुटि: ' + escapeHtml(err.message) + '</div>';
+      const msg = (err && err.message) ? err.message : String(err || 'Unknown error');
+      out.innerHTML = '<div class="error-box">Health check त्रुटि: ' + escapeHtml(msg) + '</div>';
     } finally {
       btn.disabled = false;
       btn.innerText = '🩺 Run Health Check';
@@ -1440,3 +1452,4 @@
 </script>
 </body>
 </html>
+
