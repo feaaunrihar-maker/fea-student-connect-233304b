@@ -21,8 +21,13 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
     .container { max-width: 720px; margin: 0 auto; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); transition: background 0.28s ease, border-color 0.28s ease; }
     .hidden { display: none !important; }
+
+    /* Soft Visual Focus States for Student Screen (Calm Blue, Soft Green, Gentle Amber) */
+    .focus-state-blue { border-color: #93c5fd !important; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 36%) !important; }
+    .focus-state-green { border-color: #86efac !important; background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 36%) !important; }
+    .focus-state-amber { border-color: #fcd34d !important; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 36%) !important; }
 
     /* Header */
     .app-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 14px 16px; border-top: 3px solid var(--primary); }
@@ -61,7 +66,7 @@
 
     .bubble { background: #eff6ff; border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }
     .notice-box { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
-    .error-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
+    .error-box { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
     .sync-banner-ok { background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
     .sync-banner-warn { background: #fffbeb; border: 1.5px solid #fde68a; color: #92400e; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
 
@@ -124,14 +129,14 @@
     .avatar-idle .avatar-eye { animation: avatarBlink 4.6s infinite ease-in-out; }
 
     .avatar-listening .avatar-wrap {
-      border-color: #16a34a; background: #f0fdf4;
-      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.14);
+      border-color: #2563eb; background: #eff6ff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
     }
     .avatar-listening .avatar-pulse-ring {
-      border-color: #16a34a;
+      border-color: #2563eb;
       animation: avatarPulseRing 1.3s infinite ease-out;
     }
-    .avatar-listening .avatar-ear { fill: #16a34a; opacity: 1; animation: avatarEarPulse 0.9s infinite ease-in-out; }
+    .avatar-listening .avatar-ear { fill: #2563eb; opacity: 1; animation: avatarEarPulse 0.9s infinite ease-in-out; }
     .avatar-listening .avatar-head { transform: rotate(-4deg); }
 
     .avatar-thinking .avatar-wrap {
@@ -152,8 +157,8 @@
     .avatar-speaking .avatar-wave { opacity: 1; animation: avatarWavePulse 0.7s infinite ease-in-out; }
 
     .avatar-encouraging .avatar-wrap {
-      border-color: #f59e0b; background: #fef3c7;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+      border-color: #16a34a; background: #dcfce7;
+      box-shadow: 0 0 14px rgba(22, 163, 74, 0.28);
       animation: avatarGlow 1.8s infinite ease-in-out;
     }
     .avatar-encouraging .avatar-smile-glow { opacity: 1; }
@@ -167,7 +172,7 @@
     @keyframes thinkDot { 0%,80%,100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
     @keyframes avatarSpeak { 0%,100% { transform: scaleY(0.9); } 50% { transform: scaleY(1.65); } }
     @keyframes avatarWavePulse { 0%,100% { opacity: 0.35; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.08); } }
-    @keyframes avatarGlow { 0%,100% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.25); } 50% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.5); } }
+    @keyframes avatarGlow { 0%,100% { box-shadow: 0 0 10px rgba(22, 163, 74, 0.22); } 50% { box-shadow: 0 0 20px rgba(22, 163, 74, 0.42); } }
 
     .chat-history { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
     .msg-ai { align-self: flex-start; max-width: 88%; background: #eff6ff; border: 1px solid #bfdbfe; color: var(--text); padding: 10px 14px; border-radius: 14px 14px 14px 4px; font-size: 14px; white-space: pre-line; }
@@ -182,7 +187,7 @@
     .lm-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .lm-speak-status { font-size: 12px; color: #1d4ed8; margin-top: 6px; font-weight: 600; }
 
-    /* AI Speaking Practice, JeshRead & JeshLingo */
+    /* AI Speaking Practice, JeshRead, JeshLingo & Phonics Sound Cards */
     .practice-memory-bar {
       background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px;
       padding: 10px 12px; font-size: 12px; color: #166534; margin-bottom: 12px;
@@ -211,6 +216,19 @@
       background: linear-gradient(135deg, #fffbeb 0%, #f0fdf4 100%);
       border: 1.5px solid #fcd34d; border-radius: 14px; padding: 16px; margin-bottom: 12px;
     }
+    .phonics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px; margin: 10px 0;
+    }
+    .phonics-tile {
+      background: #ffffff; border: 1.5px solid #93c5fd; border-radius: 12px;
+      padding: 12px 10px; text-align: center; cursor: pointer; font-weight: 800;
+      font-size: 16px; color: #1e3a8a; transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .phonics-tile:hover { background: #eff6ff; border-color: var(--primary); }
+    .phonics-tile.matched { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .phonics-tile.retry-soft { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+    .phonics-tile-sub { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
 
     /* Friendly Personal Guidance Card */
     .ai-counsel-card {
@@ -263,13 +281,16 @@
     .tab-btn { border: 1px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .scroll-table { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 580px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 640px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
     th { background: #f1f5f9; font-weight: 700; }
     .stat-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .stat-pill { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
     .health-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .health-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; font-size: 13px; }
+
+    .admin-comment-box { display: flex; gap: 6px; align-items: center; min-width: 210px; }
+    .admin-comment-input { min-height: 34px !important; padding: 5px 8px !important; margin: 0 !important; font-size: 12px !important; background: #fff !important; }
 
     @media (max-width: 600px) {
       .form-grid-2, .home-cards-grid { grid-template-columns: 1fr; }
@@ -291,7 +312,7 @@
         <option value="Pure English">🔤 Pure English</option>
       </select>
       <button type="button" class="btn btn-outline btn-sm hidden" id="switchStudentBtn" onclick="resetToHome()">🚪 Switch</button>
-      <button type="button" class="btn btn-outline btn-sm" id="soundToggleBtn" onclick="toggleSound()">🔊</button>
+      <button type="button" class="btn btn-outline btn-sm" id="soundToggleBtn" onclick="toggleSound()" title="Sound Effects On/Off">🔊</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="toggleAdminView()" title="Facilitator / Admin Portal">⚙️</button>
     </div>
   </div>
@@ -303,7 +324,7 @@
   </div>
 
   <!-- 1. HOME SCREEN (SINGLE INPUT + FRIENDLY CARDS) -->
-  <div id="homeView" class="card">
+  <div id="homeView" class="card focus-state-blue">
     <div class="bubble" id="homeGreetingBubble">नमस्ते! अपना नाम, 10 अंकों का मोबाइल नंबर या Student ID लिखकर शुरुआत करें।</div>
     <label for="inpQuery">नाम / Student ID / मोबाइल नंबर</label>
     <div class="input-voice-row">
@@ -334,13 +355,13 @@
       </button>
       <button type="button" class="action-tile" onclick="startGuestCompanion('jeshread')">
         <span class="action-tile-title">📖 JeshRead व 🧩 JeshLingo</span>
-        <span class="action-tile-sub">सुनकर पढ़ना, छोटे वाक्य बनाना और रोज़मर्रा की English का आसान अभ्यास करें।</span>
+        <span class="action-tile-sub">ध्वनि से पढ़ना, छोटे वाक्य बनाना और रोज़मर्रा की English का आसान अभ्यास करें।</span>
       </button>
     </div>
   </div>
 
-  <!-- 2. LEARNER HUB ("आइए बात करें", "🎙️ English बोलने का अभ्यास", "📖 JeshRead", "🧩 JeshLingo" + GRADUAL PROFILE CHECK-IN) -->
-  <div id="companionView" class="card hidden">
+  <!-- 2. LEARNER HUB ("ONE FOCUS AT A TIME" + COLOR STATES + GENTLE SOUNDS) -->
+  <div id="companionView" class="card focus-state-blue hidden">
     <div class="avatar-bar avatar-idle" id="companionAvatarStage">
       <div class="avatar-wrap" id="companionAvatarWrap">
         <div class="avatar-pulse-ring"></div>
@@ -356,14 +377,15 @@
       </div>
     </div>
 
-    <!-- Progress Memory Banner -->
+    <!-- Progress Memory Banner (No clinical level codes shown to students) -->
     <div id="studentProgressBanner" class="practice-memory-bar hidden">
-      <span id="studentProgressSummaryText">🔥 Streak: 0 दिन • स्तर 1</span>
+      <span id="studentProgressSummaryText">🔥 Streak: 0 दिन</span>
       <span id="studentProgressLastNote" style="color:#334155;"></span>
     </div>
 
-    <!-- Gradual Friendly Student Profile Confirmation & Collection Card -->
+    <!-- One-Focus Secondary Panels (only one shown at a time; collapses primary focus cleanly) -->
     <div id="profileWarmCard" class="profile-warm-card hidden"></div>
+    <div id="companionPersonalizedBox" class="hidden" style="margin-bottom:12px;"></div>
 
     <!-- Learner Hub Mode Switcher -->
     <div class="hub-nav">
@@ -374,13 +396,10 @@
       <button type="button" class="hub-pill" onclick="openScreeningWizard()">🤝 दोस्ताना परिचय</button>
     </div>
 
-    <div id="companionPersonalizedBox" class="hidden" style="margin-bottom:12px;"></div>
-
     <!-- MODE A: FRIENDLY CHAT ("आइए बात करें") -->
     <div id="hubChatSection">
       <div class="chat-history" id="chatMessages"></div>
 
-      <!-- Separate static typing indicator outside permanent chat history -->
       <div id="typingIndicator" class="typing-indicator hidden">
         <span class="dot-pulse"><span></span><span></span><span></span></span>
         <span>साथी सोच रहा है...</span>
@@ -399,10 +418,11 @@
     <!-- MODE B: AI SPEAKING PRACTICE ("🎙️ English बोलने का अभ्यास") -->
     <div id="hubSpeakingSection" class="hidden">
       <div class="practice-level-bar" id="practiceLevelButtons">
-        <button type="button" class="level-chip active" data-lvl="1" onclick="selectPracticeLevel(1)">स्तर 1: आसान परिचय</button>
-        <button type="button" class="level-chip" data-lvl="2" onclick="selectPracticeLevel(2)">स्तर 2: परिवार और दिनचर्या</button>
-        <button type="button" class="level-chip" data-lvl="3" onclick="selectPracticeLevel(3)">स्तर 3: काम और समय</button>
-        <button type="button" class="level-chip" data-lvl="4" onclick="selectPracticeLevel(4)">स्तर 4: इंटरव्यू अभ्यास</button>
+        <button type="button" class="level-chip" data-lvl="0" onclick="selectPracticeLevel(0)">🔤 ध्वनि और शब्द</button>
+        <button type="button" class="level-chip active" data-lvl="1" onclick="selectPracticeLevel(1)">आसान परिचय</button>
+        <button type="button" class="level-chip" data-lvl="2" onclick="selectPracticeLevel(2)">परिवार और दिनचर्या</button>
+        <button type="button" class="level-chip" data-lvl="3" onclick="selectPracticeLevel(3)">जिम्मेदारी और काम</button>
+        <button type="button" class="level-chip" data-lvl="4" onclick="selectPracticeLevel(4)">प्रभावशाली संवाद और इंटरव्यू</button>
       </div>
 
       <div class="practice-prompt-card">
@@ -429,43 +449,54 @@
       <div style="font-size:12px; color:var(--muted); margin-top:8px;" id="practicedPhrasesList"></div>
     </div>
 
-    <!-- MODE C: JESHREAD (GOOGLE READ ALONG-INSPIRED READ-ALOUD PRACTICE) -->
+    <!-- MODE C: JESHREAD (PHONICS BLENDING + READ-ALOUD PRACTICE) -->
     <div id="hubJeshreadSection" class="hidden">
       <div class="practice-level-bar" id="jeshreadLevelButtons">
-        <button type="button" class="level-chip active" data-lvl="1" onclick="selectJeshreadLevel(1)">स्तर 1: आसान वाक्य</button>
-        <button type="button" class="level-chip" data-lvl="2" onclick="selectJeshreadLevel(2)">स्तर 2: रोज़ की बातें</button>
-        <button type="button" class="level-chip" data-lvl="3" onclick="selectJeshreadLevel(3)">स्तर 3: काम और शिष्टाचार</button>
-        <button type="button" class="level-chip" data-lvl="4" onclick="selectJeshreadLevel(4)">स्तर 4: इंटरव्यू</button>
+        <button type="button" class="level-chip" data-lvl="0" onclick="selectJeshreadLevel(0)">🔤 अक्षर और ध्वनि</button>
+        <button type="button" class="level-chip active" data-lvl="1" onclick="selectJeshreadLevel(1)">आसान वाक्य</button>
+        <button type="button" class="level-chip" data-lvl="2" onclick="selectJeshreadLevel(2)">रोज़ की बातें</button>
+        <button type="button" class="level-chip" data-lvl="3" onclick="selectJeshreadLevel(3)">जिम्मेदारी और समय</button>
+        <button type="button" class="level-chip" data-lvl="4" onclick="selectJeshreadLevel(4)">प्रभावशाली संवाद</button>
       </div>
 
       <div class="jeshread-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <b style="font-size:13px; color:#166534;" id="jeshreadTopicBadge">📖 JeshRead • स्तर 1</b>
-          <button type="button" class="btn btn-outline btn-sm" onclick="nextJeshreadItem()">अगला वाक्य &rarr;</button>
+          <b style="font-size:13px; color:#166534;" id="jeshreadTopicBadge">📖 JeshRead • आसान वाक्य</b>
+          <button type="button" class="btn btn-outline btn-sm" onclick="nextJeshreadItem()">अगला अभ्यास &rarr;</button>
         </div>
         <div class="jeshread-line" id="jeshreadTargetLine">I am happy to learn today.</div>
         <div style="font-size:13px; color:#334155; margin-bottom:10px;" id="jeshreadHindiMeaning">💡 मतलब: आज सीखकर मुझे खुशी हो रही है।</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+
+        <!-- Interactive Phonics Sound-Card & Blending Panel (shown for foundational phonics stage) -->
+        <div id="jeshreadPhonicsPanel" class="hidden" style="margin:10px 0;">
+          <div style="font-size:13px; font-weight:700; color:#1e3a8a; margin-bottom:6px;" id="jeshreadPhonicsPrompt">सही ध्वनि कार्ड पर टैप करें:</div>
+          <div class="phonics-grid" id="jeshreadPhonicsCards"></div>
+          <div id="jeshreadPhonicsStatus" class="lm-speak-status hidden"></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
           <button type="button" class="btn btn-outline btn-sm" onclick="listenJeshreadLine()">🔊 सुनें</button>
-          <button type="button" class="btn btn-accent btn-sm" onclick="captureJeshreadMic()">🎙️ पढ़कर सुनाएँ</button>
+          <button type="button" class="btn btn-accent btn-sm" onclick="captureJeshreadMic()">🎙️ बोलकर सुनाएँ</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="askJeshreadHelp()">🆘 मदद चाहिए</button>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="btnJeshreadMoveToSentences" onclick="selectJeshreadLevel(1)">➡️ अब छोटे वाक्य पढ़ें</button>
         </div>
       </div>
 
       <div class="composer-row" style="margin-bottom:10px;">
-        <textarea id="jeshreadInput" rows="1" placeholder="⌨️ माइक न चले तो पढ़ा हुआ वाक्य यहाँ लिखें या 'मैंने पढ़ लिया' लिखें..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); submitJeshreadAttempt();}"></textarea>
+        <textarea id="jeshreadInput" rows="1" placeholder="⌨️ माइक न चले तो पढ़ा हुआ शब्द/वाक्य यहाँ लिखें..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); submitJeshreadAttempt();}"></textarea>
         <button type="button" class="btn btn-primary" id="btnSubmitJeshread" onclick="submitJeshreadAttempt()">जाँचें &rarr;</button>
       </div>
       <div id="jeshreadMicHint" class="notice-box hidden"></div>
       <div id="jeshreadFeedbackBox" class="hidden" style="margin-bottom:10px;"></div>
     </div>
 
-    <!-- MODE D: JESHLINGO (DUOLINGO-INSPIRED BITE-SIZED INTERACTIVE PRACTICE) -->
+    <!-- MODE D: JESHLINGO (PHONICS + BITE-SIZED INTERACTIVE MISSIONS + B2->C1 STRETCH) -->
     <div id="hubJeshlingoSection" class="hidden">
       <div class="practice-level-bar" id="jeshlingoCategoryButtons">
+        <button type="button" class="level-chip" data-cat="phonics" onclick="selectJeshlingoCategory('phonics')">🔤 ध्वनि और शब्द</button>
         <button type="button" class="level-chip active" data-cat="routine" onclick="selectJeshlingoCategory('routine')">🌅 रोज़ की दिनचर्या</button>
-        <button type="button" class="level-chip" data-cat="work" onclick="selectJeshlingoCategory('work')">🤝 शिष्टाचार और काम</button>
-        <button type="button" class="level-chip" data-cat="interview" onclick="selectJeshlingoCategory('interview')">💼 इंटरव्यू जवाब</button>
+        <button type="button" class="level-chip" data-cat="work" onclick="selectJeshlingoCategory('work')">🤝 जिम्मेदारी और साथी</button>
+        <button type="button" class="level-chip" data-cat="interview" onclick="selectJeshlingoCategory('interview')">💼 इंटरव्यू और तर्क</button>
       </div>
 
       <div class="jeshlingo-card">
@@ -474,8 +505,22 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="nextJeshlingoItem()">अगला सवाल &rarr;</button>
         </div>
         <div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:8px;" id="jeshlingoPromptHi"></div>
-        <div style="font-size:12px; color:#475569; margin-bottom:6px;">नीचे से एक विकल्प चुनें, या खुद बोलकर/लिखकर जवाब दें:</div>
-        <div class="chips" id="jeshlingoQuickChips" style="margin-bottom:8px;"></div>
+
+        <!-- Phonics Tap-to-Match Sound Cards inside JeshLingo -->
+        <div id="jeshlingoPhonicsPanel" class="hidden" style="margin-bottom:10px;">
+          <div style="font-size:12px; color:#475569; margin-bottom:6px;" id="jeshlingoPhonicsHint">नीचे से सही ध्वनि / शब्द कार्ड चुनें या 🔊 सुनें:</div>
+          <div class="phonics-grid" id="jeshlingoPhonicsCards"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="listenJeshlingoPhonicsModel()">🔊 Listen</button>
+            <button type="button" class="btn btn-accent btn-sm" onclick="captureJeshlingoMic()">🎙️ Speak</button>
+          </div>
+          <div id="jeshlingoPhonicsStatus" class="lm-speak-status hidden"></div>
+        </div>
+
+        <div id="jeshlingoChipsBlock">
+          <div style="font-size:12px; color:#475569; margin-bottom:6px;">नीचे से एक विकल्प चुनें, या खुद बोलकर/लिखकर जवाब दें:</div>
+          <div class="chips" id="jeshlingoQuickChips" style="margin-bottom:8px;"></div>
+        </div>
       </div>
 
       <div class="composer-row" style="margin-bottom:10px;">
@@ -515,14 +560,14 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-accent" id="btnSaveCounselling" style="flex:1;" onclick="submitCounsellingReflection()">💾 सेव करें</button>
-        <button type="button" class="btn btn-outline" onclick="document.getElementById('counsellingPanel').classList.add('hidden')">रद्द करें</button>
+        <button type="button" class="btn btn-outline" onclick="closeCounsellingPanel()">रद्द करें</button>
       </div>
       <div id="cnsSavedResult" class="hidden" style="margin-top:10px;"></div>
     </div>
   </div>
 
   <!-- 3. FRIENDLY ONBOARDING CHECK-IN (27-POINT SCORING KEPT BEHIND THE SCENES) -->
-  <div id="screeningView" class="card hidden">
+  <div id="screeningView" class="card focus-state-blue hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <h3 style="margin:0; color:var(--primary);">🤝 दोस्ताना परिचय</h3>
       <button type="button" class="btn btn-outline btn-sm" onclick="resetToHome()">&larr; Home</button>
@@ -766,9 +811,10 @@
           <div>
             <label for="qEngComfort">25. अंग्रेज़ी बोलने का वर्तमान अनुभव</label>
             <select id="qEngComfort">
-              <option value="Beginner (A0)">शुरुआती — बिल्कुल बेसिक से सीखना है</option>
+              <option value="Beginner (A0)">शुरुआती — अक्षर, ध्वनि और बिल्कुल बेसिक से सीखना है</option>
               <option value="Elementary (A1)">बुनियादी — थोड़ा समझ आता है</option>
               <option value="Pre-Intermediate">मध्यम — छोटे वाक्य बोल लेता हूँ</option>
+              <option value="Fluent (B2)">अच्छा — आसानी से बात कर लेता हूँ, और निखारना है</option>
             </select>
           </div>
         </div>
@@ -813,14 +859,14 @@
         <div class="whatsapp-box" id="resWhatsappBox"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" id="btnCopyWhatsapp" onclick="copyWhatsappMessage()">📋 संदेश कॉपी करें</button>
-          <button type="button" class="btn btn-accent" onclick="startGuestCompanion('speaking')">🎙️ बोलने का अभ्यास शुरू करें</button>
+          <button type="button" class="btn btn-accent" onclick="startGuestCompanion('jeshread')">📖 अभ्यास शुरू करें</button>
           <button type="button" class="btn btn-outline" onclick="resetToHome()">🏠 Home</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 4. FACILITATOR / ADMIN PORTAL (27-POINT SCORING, RISK FLAGS & HEALTH CHECK PRESERVED) -->
+  <!-- 4. FACILITATOR / ADMIN PORTAL (PROGRESS SUMMARY + NEXT COUNSELLING COMMENT + HEALTH CHECK) -->
   <div id="adminView" class="hidden">
     <div class="card" id="adminLoginCard">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -843,11 +889,11 @@
       </div>
 
       <div class="tab-bar">
-        <button type="button" class="tab-btn active" id="tabBtnRecords" onclick="switchAdminTab('records')">🗂️ Records</button>
+        <button type="button" class="tab-btn active" id="tabBtnRecords" onclick="switchAdminTab('records')">🗂️ Records &amp; Comments</button>
         <button type="button" class="tab-btn" id="tabBtnHealth" onclick="switchAdminTab('health')">🩺 System Health Check</button>
       </div>
 
-      <!-- TAB 1: RECORDS -->
+      <!-- TAB 1: RECORDS + PROGRESS SUMMARY + NEXT COUNSELLING COMMENT -->
       <div id="adminRecordsTab">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div class="stat-row" id="adminStatsRow" style="margin-bottom:0;"></div>
@@ -858,17 +904,20 @@
           <button type="button" class="btn btn-outline btn-sm" id="btnCopyAdminSummary" onclick="copyAdminSummary()">📋 Copy Alert Summary</button>
         </div>
 
-        <h4 style="margin:12px 0 6px;">📝 Admission Screening (V2 + Legacy)</h4>
+        <h4 style="margin:12px 0 6px;">📈 Student Progress &amp; Next-Counselling Focus</h4>
+        <div class="scroll-table" id="adminProgressTable"></div>
+
+        <h4 style="margin:16px 0 6px;">📝 Admission Screening (V2 + Legacy)</h4>
         <div class="scroll-table" id="adminScreeningTable"></div>
 
-        <h4 style="margin:16px 0 6px;">🤝 Dedicated_Counselling (Recent)</h4>
+        <h4 style="margin:16px 0 6px;">🤝 Dedicated_Counselling (Recent &amp; Silent Signals)</h4>
         <div class="scroll-table" id="adminCounsellingTable"></div>
       </div>
 
       <!-- TAB 2: SYSTEM HEALTH CHECK -->
       <div id="adminHealthTab" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div style="font-size:13px; color:var(--muted);">Spreadsheet tabs, Script Properties, और Gemini &rarr; Groq &rarr; OpenRouter AI failover की लाइव जाँच:</div>
+          <div style="font-size:13px; color:var(--muted);">Spreadsheet tabs, Script Properties, और AI failover की लाइव जाँच:</div>
           <button type="button" class="btn btn-primary btn-sm" id="btnRunHealthCheck" onclick="executeSystemHealthCheck()">🩺 Run Health Check</button>
         </div>
         <div id="adminHealthOutput" class="health-list"></div>
@@ -882,86 +931,157 @@
   const OFFLINE_QUEUE_KEY = "fea_connect_offline_queue_v1";
 
   const SPEAKING_CURRICULUM = {
+    0: [
+      { topic: "अक्षर और ध्वनि", promptHi: "इन आसान शब्दों को ज़ोर से बोलें: bat, cat, ship, thank, help.", starter: "Starter: b + at = bat, sh + ip = ship, h + elp = help", sampleEn: "bat, ship, thank, help" },
+      { topic: "समय और मदद", promptHi: "ये 2 छोटे शब्द बोलें: 'Good morning' और 'Please help'.", starter: "Starter: Good morning! Please help.", sampleEn: "Good morning! Please help." }
+    ],
     1: [
       { topic: "आसान परिचय", promptHi: "अपना नाम और अपने गाँव का नाम English में बोलकर या लिखकर बताएँ।", starter: "Starter: My name is ______, and I am from ______.", sampleEn: "My name is Shital, and I am from Aunrihar." },
-      { topic: "अभिवादन (Greetings)", promptHi: "सुबह या शाम को अपने शिक्षक से मिलने पर आप English में क्या बोलेंगे?", starter: "Starter: Good morning! How are you today?", sampleEn: "Good morning! How are you today?" }
+      { topic: "समय पर आना", promptHi: "क्लास में समय पर आने और साथी को नमस्ते कहने का 1 आसान वाक्य बोलें।", starter: "Starter: Good morning! I am on time today.", sampleEn: "Good morning! I am on time today." }
     ],
     2: [
-      { topic: "परिवार के बारे में", promptHi: "अपने परिवार के बारे में 1–2 आसान वाक्य English में बोलें या लिखें।", starter: "Starter: There are ______ members in my family.", sampleEn: "There are five members in my family." },
-      { topic: "मेरी दिनचर्या", promptHi: "आप सुबह कितने बजे उठते हैं और क्लास कैसे आते हैं? English में बताएँ।", starter: "Starter: I wake up at ______ and come to class.", sampleEn: "I wake up at 6 AM and come to class on time." }
+      { topic: "परिवार और जिम्मेदारी", promptHi: "आप घर पर परिवार की मदद और पढ़ाई का समय कैसे बाँटते हैं? 1–2 वाक्य बोलें।", starter: "Starter: I help my family and come to class on time.", sampleEn: "I help my family and come to class on time." },
+      { topic: "साथी की मदद", promptHi: "अगर आपका कोई दोस्त नया शब्द सीख रहा हो, तो आप उसकी मदद के लिए क्या कहेंगे?", starter: "Starter: Let us practice this together.", sampleEn: "Let us practice this together." }
     ],
     3: [
       { topic: "समय और जिम्मेदारी", promptHi: "यदि किसी दिन घर पर ज़रूरी काम हो, तो शिक्षक को पहले कैसे सूचित करेंगे?", starter: "Starter: I will inform my teacher beforehand if I am busy.", sampleEn: "I will inform my teacher beforehand if I am busy." },
-      { topic: "टीम के साथ सीखना", promptHi: "अपने बैच के दोस्तों के साथ सीखने का अनुभव 1 वाक्य में बताएँ।", starter: "Starter: I enjoy learning English with my classmates.", sampleEn: "I enjoy learning English with my classmates." }
+      { topic: "टीम के साथ सीखना", promptHi: "अपने बैच के दोस्तों के साथ सीखने और एक-दूसरे की मदद का अनुभव 1 वाक्य में बताएँ।", starter: "Starter: I enjoy learning English and helping my classmates.", sampleEn: "I enjoy learning English and helping my classmates." }
     ],
     4: [
-      { topic: "मेरा 30-सेकंड परिचय", promptHi: "इंटरव्यू के लिए अपना छोटा परिचय और अपनी एक ताक़त (strength) बताएँ।", starter: "Starter: I am a hardworking learner, and I communicate clearly.", sampleEn: "I am a hardworking learner, and I communicate clearly." },
-      { topic: "भविष्य का लक्ष्य", promptHi: "आप आगे जीवन में क्या बनना या करना चाहते हैं? English में बोलें।", starter: "Starter: My goal is to build confidence and get a good job.", sampleEn: "My goal is to build confidence and get a good job." }
+      { topic: "प्रभावशाली परिचय और स्वामित्व", promptHi: "इंटरव्यू में अपनी एक ताक़त (ownership / punctuality) उदाहरण के साथ 2–3 सटीक वाक्यों में बताएँ।", starter: "Starter: First, I take complete ownership of my tasks; moreover, I coordinate proactively with my team.", sampleEn: "First, I take complete ownership of my tasks; moreover, I coordinate proactively with my team." },
+      { topic: "तर्क के साथ समाधान", promptHi: "यदि टीम में कोई समय-सीमा चूकने वाली हो, तो आप जिम्मेदारी से क्या कदम उठाएँगे?", starter: "Starter: Although the timeline is tight, we can prioritize critical steps and support each other.", sampleEn: "Although the timeline is tight, we can prioritize critical steps and support each other." }
     ]
   };
 
-  /* JeshRead: Google Read Along-inspired short reading lines */
+  /* JeshRead: Foundational Phonics + Read-Aloud Practice + B2->C1 Stretch */
   const JESHREAD_CURRICULUM = {
+    0: [
+      {
+        topic: "अक्षर और ध्वनि (b + at)",
+        en: "b + at -> bat",
+        hi: "ध्वनि जोड़ें: 'ब' + 'ऐट' = bat (बल्ला)। नीचे सही ध्वनि कार्ड पर टैप करें!",
+        speakText: "bat",
+        phonicsPrompt: "'bat' बनाने के लिए शुरू की सही ध्वनि चुनें:",
+        targetCard: "b",
+        cards: [
+          { label: "b", sub: "ब (b + at)" },
+          { label: "m", sub: "म (m + at)" },
+          { label: "sh", sub: "श (sh + ip)" }
+        ]
+      },
+      {
+        topic: "अक्षर और ध्वनि (sh)",
+        en: "sh + ip -> ship",
+        hi: "जब 's' और 'h' मिलते हैं तो 'श' की आवाज़ आती है: sh + ip = ship.",
+        speakText: "ship",
+        phonicsPrompt: "'ship' की शुरुआती ध्वनि कार्ड चुनें:",
+        targetCard: "sh",
+        cards: [
+          { label: "sh", sub: "श (ship)" },
+          { label: "th", sub: "थ (thank)" },
+          { label: "c", sub: "क (cat)" }
+        ]
+      },
+      {
+        topic: "दैनिक शब्द (th & help)",
+        en: "th + ank -> thank | h + elp -> help",
+        hi: "'th' की आवाज़ 'थ' होती है (thank = धन्यवाद)। 'help' का मतलब मदद करना।",
+        speakText: "thank, help",
+        phonicsPrompt: "'thank' की शुरुआती ध्वनि कार्ड चुनें:",
+        targetCard: "th",
+        cards: [
+          { label: "th", sub: "थ (thank)" },
+          { label: "b", sub: "ब (bat)" },
+          { label: "t", sub: "ट (time)" }
+        ]
+      }
+    ],
     1: [
       { topic: "आसान परिचय", en: "Hello! My name is Shital, and I am happy to learn today.", hi: "नमस्ते! मेरा नाम शीतल है, और आज सीखकर मुझे खुशी हो रही है।" },
-      { topic: "क्लास की शुरुआत", en: "I come to my FEA class every day to practice English.", hi: "मैं English का अभ्यास करने रोज़ अपनी FEA क्लास में आता/आती हूँ।" }
+      { topic: "समय और नियमितता", en: "I come to my FEA class on time every day.", hi: "मैं रोज़ समय पर अपनी FEA क्लास में आता/आती हूँ।" }
     ],
     2: [
-      { topic: "घर और दिनचर्या", en: "I wake up at six in the morning and help my family.", hi: "मैं सुबह छह बजे उठता/उठती हूँ और अपने परिवार की मदद करता/करती हूँ।" },
-      { topic: "अभ्यास की आदत", en: "Speaking two new sentences every day makes me confident.", hi: "रोज़ दो नए वाक्य बोलने से मेरा आत्मविश्वास बढ़ता है।" }
+      { topic: "घर और जिम्मेदारी", en: "I wake up at six in the morning and help my family.", hi: "मैं सुबह छह बजे उठता/उठती हूँ और अपने परिवार की मदद करता/करती हूँ।" },
+      { topic: "साथी की मदद", en: "Let us practice two new sentences together after class.", hi: "आइए क्लास के बाद साथ मिलकर दो नए वाक्य बोलने का अभ्यास करें।" }
     ],
     3: [
       { topic: "काम और समय", en: "Excuse me, I will be ten minutes late today due to urgent work.", hi: "माफ़ कीजिए, ज़रूरी काम की वजह से आज मुझे आने में दस मिनट की देरी होगी।" },
       { topic: "टीम के साथ", en: "Thank you for helping me understand this new topic clearly.", hi: "इस नए विषय को साफ-साफ समझाने में मेरी मदद करने के लिए धन्यवाद।" }
     ],
     4: [
-      { topic: "इंटरव्यू और करियर", en: "I am a sincere learner, and I always complete my work on time.", hi: "मैं एक ईमानदार विद्यार्थी हूँ, और अपना काम हमेशा समय पर पूरा करता/करती हूँ।" },
-      { topic: "भविष्य का भरोसा", en: "My strength is teamwork, and I learn new skills quickly.", hi: "मेरी ताक़त टीम के साथ काम करना है, और मैं नई चीज़ें जल्दी सीख लेता/लेती हूँ।" }
+      { topic: "प्रभावशाली कार्यस्थल संवाद", en: "First, I take full accountability for my schedule; therefore, I notify my facilitator in advance if an unavoidable delay arises.", hi: "सबसे पहले, मैं अपने समय की पूरी जिम्मेदारी लेता हूँ; इसलिए यदि कोई अनिवार्य देरी हो, तो पहले से सूचित करता हूँ।" },
+      { topic: "नेतृत्व और सहयोग", en: "Although the deadline was demanding, our consistent collaboration enabled every peer to succeed.", hi: "हालाँकि समय-सीमा कठिन थी, हमारे निरंतर सहयोग ने हर साथी को सफल होने में मदद की।" }
     ]
   };
 
-  /* JeshLingo: Duolingo-inspired bite-sized interactive prompts */
+  /* JeshLingo: Phonics + Bite-Sized Interactive Missions + Responsibility + B2->C1 Stretch */
   const JESHLINGO_CURRICULUM = {
+    phonics: [
+      {
+        categoryLabel: "ध्वनि और शब्द",
+        focusMode: "speaking_practice",
+        situationHi: "मिलाकर बोलें: b + at क्या बनता है? सही शब्द कार्ड पर टैप करें और 🔊 सुनें:",
+        modelWord: "bat",
+        targetCard: "bat",
+        cards: [
+          { label: "bat", sub: "b + at (बल्ला)" },
+          { label: "ship", sub: "sh + ip (जहाज़)" },
+          { label: "thank", sub: "th + ank (धन्यवाद)" }
+        ]
+      },
+      {
+        categoryLabel: "ध्वनि और शब्द",
+        focusMode: "work_ethics",
+        situationHi: "अगर कोई साथी किताब ढूँढ रहा हो, तो मदद के लिए कौन-सा आसान शब्द चुनेंगे?",
+        modelWord: "help",
+        targetCard: "help",
+        cards: [
+          { label: "help", sub: "h + elp (मदद)" },
+          { label: "time", sub: "t + ime (समय)" },
+          { label: "cat", sub: "c + at (बिल्ली)" }
+        ]
+      }
+    ],
     routine: [
       {
         categoryLabel: "रोज़ की दिनचर्या",
         focusMode: "general",
-        situationHi: "सुबह उठने से लेकर क्लास आने तक की अपनी 1 आदत बताएँ।",
-        chips: ["I wake up at 6 AM.", "I reach class on time.", "मैं सुबह जल्दी उठकर तैयारी करता हूँ।"]
+        situationHi: "सुबह समय पर उठकर क्लास आने की अपनी 1 जिम्मेदार आदत बताएँ।",
+        chips: ["I wake up at 6 AM and reach on time.", "I plan my morning before class.", "मैं सुबह जल्दी उठकर समय पर क्लास पहुँचता हूँ।"]
       },
       {
         categoryLabel: "रोज़ की दिनचर्या",
         focusMode: "general",
         situationHi: "घर पर आप 10 मिनट English कैसे अभ्यास करते हैं?",
-        chips: ["I practice speaking at home.", "I read one short line daily.", "मैं आईने के सामने बोलकर अभ्यास करता हूँ।"]
+        chips: ["I practice speaking aloud at home.", "I read one short line daily.", "मैं आईने के सामने बोलकर अभ्यास करता हूँ।"]
       }
     ],
     work: [
       {
-        categoryLabel: "शिष्टाचार और काम",
+        categoryLabel: "जिम्मेदारी और साथी",
         focusMode: "work_ethics",
-        situationHi: "अगर आपको किसी दिन क्लास या काम पर पहुँचने में 10 मिनट की देरी हो, तो आप विनम्रता से क्या कहेंगे?",
-        chips: ["Excuse me, I will be 10 minutes late.", "I am sorry, I will inform early next time.", "सर/मैम, आज मुझे 10 मिनट की देरी होगी।"]
+        situationHi: "अगर आपको किसी दिन क्लास या काम पर पहुँचने में 10 मिनट की देरी हो, तो आप जिम्मेदारी से क्या कहेंगे?",
+        chips: ["Excuse me, I will be 10 minutes late. I will catch up.", "I apologize for the delay and will inform early next time.", "सर/मैम, आज मुझे 10 मिनट की देरी होगी, मैं छूटा हुआ काम पूरा कर लूँगा।"]
       },
       {
-        categoryLabel: "शिष्टाचार और काम",
+        categoryLabel: "जिम्मेदारी और साथी",
         focusMode: "work_ethics",
         situationHi: "अगर आपका कोई साथी कुछ समझ नहीं पा रहा है, तो आप मदद कैसे ऑफर करेंगे?",
-        chips: ["Can I help you with this?", "Let us practice together.", "चलिए हम दोनों साथ मिलकर अभ्यास करते हैं।"]
+        chips: ["Can I help you practice this step by step?", "Let us review this topic together.", "चलिए हम दोनों साथ मिलकर इसका अभ्यास करते हैं।"]
       }
     ],
     interview: [
       {
-        categoryLabel: "इंटरव्यू जवाब",
+        categoryLabel: "इंटरव्यू और तर्क",
         focusMode: "interview",
-        situationHi: "इंटरव्यू में कोई पूछे 'Tell me about yourself' — आप पहली 1–2 लाइन क्या बोलेंगे?",
-        chips: ["I am a dedicated learner from Ghazipur.", "I enjoy learning and working with a team.", "मैं मेहनती हूँ और जल्दी सीखता हूँ।"]
+        situationHi: "इंटरव्यू में कोई पूछे 'Tell me about your strengths' — आप स्वामित्व (ownership) और समय की पाबंदी कैसे बताएँगे?",
+        chips: ["First, I prioritize punctuality and take complete ownership of my tasks.", "I am a dedicated learner who collaborates effectively with peers.", "मैं समय का पाबंद हूँ और अपनी जिम्मेदारी पूरी ईमानदारी से निभाता हूँ।"]
       },
       {
-        categoryLabel: "इंटरव्यू जवाब",
+        categoryLabel: "इंटरव्यू और तर्क",
         focusMode: "interview",
-        situationHi: "आप अपनी एक सबसे बड़ी ताक़त (Strength) विनम्रता से कैसे बताएँगे?",
-        chips: ["My strength is punctuality and honesty.", "I stay calm and finish my tasks.", "मैं समय का पाबंद हूँ और जिम्मेदारी से काम करता हूँ।"]
+        situationHi: "यदि किसी प्रोजेक्ट में अचानक बदलाव आए, तो आप तर्क के साथ अपना समाधान कैसे रखेंगे?",
+        chips: ["However challenging the change is, I analyze the priority and adapt my plan.", "Although the situation shifted, I coordinated with my team to deliver on time.", "बदलाव आने पर मैं घबराने के बजाय नया प्लान बनाकर टीम के साथ काम पूरा करता हूँ।"]
       }
     ]
   };
@@ -1051,11 +1171,13 @@
   const appState = {
     languageStyle: 'Mix (Hindi+Eng)',
     soundMuted: false,
+    audioCtx: null,
     pendingStudent: null,
     activeStudent: null,
     lastScreeningContext: null,
     studentProgress: {
       streak: 0,
+      adaptiveStage: 'A0-A1',
       currentLevel: 1,
       completedTopics: [],
       practicedPhrases: [],
@@ -1066,7 +1188,7 @@
     profileMissingFields: [],
     profileConfirmedOnce: false,
     profileEditMode: false,
-    profileCardDismissed: false,
+    profileCardDismissed: true,
     activeHubTab: 'chat',
     practiceLevel: 1,
     practicePromptIndex: 0,
@@ -1082,6 +1204,77 @@
     speakTimer: null,
     activeSynth: (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null
   };
+
+  /* =========================
+     GENTLE WEB AUDIO SOUND EFFECTS & SOFT COLOR STATES
+     ========================= */
+  function playGentleTone(type) {
+    if (appState.soundMuted) return;
+    try {
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextCtor) return;
+      if (!appState.audioCtx) {
+        appState.audioCtx = new AudioContextCtor();
+      }
+      const ctx = appState.audioCtx;
+      if (ctx.state === 'suspended') {
+        ctx.resume();
+      }
+      const now = ctx.currentTime;
+
+      function tone(freq, startOffset, duration, gainPeak, waveType) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = waveType || 'sine';
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.0001, now + startOffset);
+        gain.gain.linearRampToValueAtTime(gainPeak || 0.06, now + startOffset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.02);
+      }
+
+      if (type === 'progress' || type === 'complete') {
+        tone(523.25, 0, 0.16, 0.06, 'sine');     // C5
+        tone(659.25, 0.11, 0.24, 0.07, 'sine');  // E5
+      } else if (type === 'retry') {
+        tone(329.63, 0, 0.12, 0.045, 'triangle'); // Gentle soft tap
+      } else if (type === 'mic_start') {
+        tone(440, 0, 0.09, 0.04, 'sine');
+        tone(587.33, 0.06, 0.1, 0.04, 'sine');
+      } else if (type === 'mic_stop') {
+        tone(523.25, 0, 0.08, 0.035, 'sine');
+        tone(392, 0.05, 0.1, 0.035, 'sine');
+      }
+    } catch (e) {}
+  }
+
+  function setStudentFocusColor(stateKey) {
+    const view = document.getElementById('companionView');
+    if (!view) return;
+    view.classList.remove('focus-state-blue', 'focus-state-green', 'focus-state-amber');
+    if (stateKey === 'green') view.classList.add('focus-state-green');
+    else if (stateKey === 'amber') view.classList.add('focus-state-amber');
+    else view.classList.add('focus-state-blue');
+  }
+
+  function collapseOtherSecondaryCards(keepId) {
+    if (keepId !== 'profileWarmCard') {
+      appState.profileCardDismissed = true;
+      const pCard = document.getElementById('profileWarmCard');
+      if (pCard) pCard.classList.add('hidden');
+    }
+    if (keepId !== 'companionPersonalizedBox') {
+      const cBox = document.getElementById('companionPersonalizedBox');
+      if (cBox) cBox.classList.add('hidden');
+    }
+    if (keepId !== 'counsellingPanel') {
+      const cns = document.getElementById('counsellingPanel');
+      if (cns) cns.classList.add('hidden');
+    }
+  }
 
   function callBackend(action, payload, timeoutMs) {
     const effectiveTimeout = Number(timeoutMs) > 0 ? Number(timeoutMs) : 35000;
@@ -1194,13 +1387,16 @@
       rec.interimResults = false;
       const origPlaceholder = el.placeholder;
       el.placeholder = '🎙️ बोलिए, सुन रहे हैं...';
+      playGentleTone('mic_start');
       if (!document.getElementById('companionView').classList.contains('hidden')) {
         setCompanionAvatar('listening');
+        setStudentFocusColor('blue');
       }
       rec.onresult = (e) => {
         const heard = (e.results && e.results[0] && e.results[0][0]) ? e.results[0][0].transcript : '';
         if (heard) {
           el.value = (cleanAsPhone || inputId === 'qMobile') ? cleanHindiMobileClient(heard) : heard;
+          playGentleTone('mic_stop');
         }
         el.placeholder = origPlaceholder;
         if (!document.getElementById('companionView').classList.contains('hidden')) {
@@ -1209,8 +1405,10 @@
       };
       rec.onerror = () => {
         el.placeholder = origPlaceholder;
+        playGentleTone('retry');
         if (!document.getElementById('companionView').classList.contains('hidden')) {
           setCompanionAvatar('idle');
+          setStudentFocusColor('amber');
         }
       };
       rec.onend = () => {
@@ -1292,6 +1490,8 @@
     if (appState.soundMuted && appState.activeSynth) {
       try { appState.activeSynth.cancel(); } catch (e) {}
       setCompanionAvatar('idle');
+    } else if (!appState.soundMuted) {
+      playGentleTone('progress');
     }
   }
 
@@ -1349,6 +1549,7 @@
       }
     }
     writeOfflineQueue(remaining);
+    if (remaining.length === 0) playGentleTone('complete');
     if (btn) { btn.disabled = false; btn.innerText = '🔄 Sync Now'; }
   }
 
@@ -1361,7 +1562,7 @@
     appState.studentProfile = null;
     appState.profileConfirmedOnce = false;
     appState.profileEditMode = false;
-    appState.profileCardDismissed = false;
+    appState.profileCardDismissed = true;
     appState.chatHistory = [];
     document.getElementById('homeView').classList.remove('hidden');
     document.getElementById('companionView').classList.add('hidden');
@@ -1385,6 +1586,7 @@
       fb.className = 'notice-box';
       fb.innerText = 'कृपया अपना नाम, 10 अंकों का मोबाइल नंबर या Student ID दर्ज करें।';
       fb.classList.remove('hidden');
+      playGentleTone('retry');
       return;
     }
 
@@ -1401,15 +1603,18 @@
         if (res.student.session) metaParts.push(res.student.session);
         document.getElementById('confirmDetailsText').innerText = metaParts.join(' • ');
         confirmCard.classList.remove('hidden');
+        playGentleTone('progress');
       } else {
         fb.className = 'notice-box';
         fb.innerText = (res && res.message) ? res.message : 'कोई रिकॉर्ड नहीं मिला।';
         fb.classList.remove('hidden');
+        playGentleTone('retry');
       }
     } catch (err) {
       fb.className = 'error-box';
       fb.innerText = 'कनेक्शन में समस्या आई: ' + (err && err.message ? err.message : 'कृपया इंटरनेट जांचें और फिर प्रयास करें।');
       fb.classList.remove('hidden');
+      playGentleTone('retry');
     } finally {
       btn.disabled = false;
       btn.innerText = "आगे बढ़ें \u2192";
@@ -1424,8 +1629,9 @@
     appState.profileMissingFields = appState.pendingStudent.missingFields || [];
     appState.profileConfirmedOnce = Boolean(appState.studentProfile && appState.studentProfile.lastConfirmedAt);
     appState.profileEditMode = false;
-    appState.profileCardDismissed = false;
+    appState.profileCardDismissed = true;
     appState.pendingStudent = null;
+    playGentleTone('complete');
     openCompanionView('chat');
   }
 
@@ -1440,16 +1646,16 @@
     if (!appState.activeStudent) {
       appState.activeStudent = { studentId: '', name: 'दोस्त', firstName: 'दोस्त', mobile: '' };
     }
-    appState.profileCardDismissed = false;
+    appState.profileCardDismissed = true;
     openCompanionView(initialTab || 'chat');
   }
 
   /* =========================
-     2. RICHER ANIMATED SVG AVATAR & LEARNER HUB
+     2. RICHER ANIMATED SVG AVATAR & ONE-FOCUS LEARNER HUB
      ========================= */
   function getAvatarSvg() {
     return '<svg class="avatar-svg" viewBox="0 0 64 64" aria-hidden="true">' +
-      '<circle class="avatar-smile-glow" cx="32" cy="34" r="24" fill="#fde68a" opacity="0.45"/>' +
+      '<circle class="avatar-smile-glow" cx="32" cy="34" r="24" fill="#bbf7d0" opacity="0.5"/>' +
       '<g class="avatar-head">' +
         '<circle class="avatar-ear" cx="12" cy="34" r="4" fill="#93c5fd"/>' +
         '<circle class="avatar-ear" cx="52" cy="34" r="4" fill="#93c5fd"/>' +
@@ -1492,12 +1698,37 @@
       encouraging: '🌟 बहुत बढ़िया! साथ में आगे बढ़ते हैं'
     };
     if (st) st.innerText = statusLabel || labels[valid] || labels.idle;
+
+    if (valid === 'encouraging') setStudentFocusColor('green');
+    else if (valid === 'listening' || valid === 'thinking' || valid === 'speaking') setStudentFocusColor('blue');
+  }
+
+  function applySilentAdaptiveStage(stage) {
+    if (!stage) return;
+    appState.studentProgress.adaptiveStage = stage;
+    if (stage === 'Pre-A0') {
+      appState.practiceLevel = 0;
+      appState.jeshreadLevel = 0;
+      appState.jeshlingoCategory = 'phonics';
+    } else if (stage === 'A0-A1') {
+      appState.practiceLevel = 1;
+      appState.jeshreadLevel = 1;
+    } else if (stage === 'A2-B1') {
+      appState.practiceLevel = 2;
+      appState.jeshreadLevel = 2;
+    } else if (stage === 'B2-C1') {
+      appState.practiceLevel = 4;
+      appState.jeshreadLevel = 4;
+      appState.jeshlingoCategory = 'interview';
+    }
   }
 
   function switchLearnerHubTab(tabName) {
     const allowed = ['chat', 'speaking', 'jeshread', 'jeshlingo'];
     const target = allowed.indexOf(tabName) !== -1 ? tabName : 'chat';
     appState.activeHubTab = target;
+    collapseOtherSecondaryCards('');
+    setStudentFocusColor('blue');
 
     document.getElementById('hubBtnChat').classList.toggle('active', target === 'chat');
     document.getElementById('hubBtnSpeaking').classList.toggle('active', target === 'speaking');
@@ -1509,9 +1740,9 @@
     document.getElementById('hubJeshreadSection').classList.toggle('hidden', target !== 'jeshread');
     document.getElementById('hubJeshlingoSection').classList.toggle('hidden', target !== 'jeshlingo');
 
-    if (target === 'speaking') renderCurrentPracticePrompt();
-    if (target === 'jeshread') renderCurrentJeshreadItem();
-    if (target === 'jeshlingo') renderCurrentJeshlingoItem();
+    if (target === 'speaking') selectPracticeLevel(appState.practiceLevel);
+    if (target === 'jeshread') selectJeshreadLevel(appState.jeshreadLevel);
+    if (target === 'jeshlingo') selectJeshlingoCategory(appState.jeshlingoCategory);
   }
 
   function openCompanionView(initialTab) {
@@ -1522,7 +1753,7 @@
     document.getElementById('companionView').classList.remove('hidden');
     document.getElementById('switchStudentBtn').classList.remove('hidden');
     document.getElementById('companionStudentTitle').innerText = 'साथी • ' + (st ? st.firstName : 'दोस्त');
-    document.getElementById('companionPersonalizedBox').classList.add('hidden');
+    collapseOtherSecondaryCards('');
     setCompanionAvatar('encouraging');
 
     const greeting = buildIstGreeting(st && st.firstName !== 'दोस्त' ? st.firstName : '');
@@ -1530,9 +1761,8 @@
     const box = document.getElementById('chatMessages');
     box.innerHTML = '';
     appendMsg('ai', greeting);
-    renderCompanionChips(['🗣️ English बोलने का अभ्यास करें', '🎯 अपने लक्ष्य पर बात करें', '🙂 आज का अनुभव साझा करें']);
+    renderCompanionChips(['🗣️ English बोलने का अभ्यास करें', '🎯 अपने लक्ष्य पर बात करें', '🤝 आज की जिम्मेदारी तय करें']);
     switchLearnerHubTab(initialTab || 'chat');
-    renderProfileWarmCard();
     loadStudentProgressMemory();
   }
 
@@ -1552,16 +1782,25 @@
       });
       if (res && res.ok && res.progress) {
         appState.studentProgress = res.progress;
-        appState.practiceLevel = Math.max(1, Math.min(4, Number(res.progress.currentLevel || 1)));
-        appState.jeshreadLevel = appState.practiceLevel;
+        if (res.nextCounsellingComment && appState.activeStudent) {
+          appState.activeStudent.nextCounsellingComment = res.nextCounsellingComment;
+        }
+        if (res.progress.adaptiveStage) {
+          applySilentAdaptiveStage(res.progress.adaptiveStage);
+        } else {
+          appState.practiceLevel = Math.max(0, Math.min(4, Number(res.progress.currentLevel || 1)));
+          appState.jeshreadLevel = appState.practiceLevel;
+        }
         if (res.profile) {
           appState.studentProfile = res.profile;
           appState.profileStatus = res.profileStatus || 'in_progress';
           appState.profileMissingFields = res.missingFields || [];
           appState.profileConfirmedOnce = Boolean(res.profile.lastConfirmedAt);
-          renderProfileWarmCard();
         }
         updateProgressMemoryUi();
+        if (appState.activeHubTab === 'speaking') selectPracticeLevel(appState.practiceLevel);
+        if (appState.activeHubTab === 'jeshread') selectJeshreadLevel(appState.jeshreadLevel);
+        if (appState.activeHubTab === 'jeshlingo') selectJeshlingoCategory(appState.jeshlingoCategory);
         if (res.found && res.progress.lastSessionSummary && appState.chatHistory.length === 1) {
           const resumeMsg = 'पिछली बार आपने यहाँ तक अभ्यास किया था: "' + res.progress.lastSessionSummary + '"। आइए आज वहीं से आगे बढ़ें!';
           appendMsg('ai', resumeMsg);
@@ -1577,7 +1816,11 @@
      GRADUAL FRIENDLY PROFILE CONFIRMATION & COLLECTION
      ========================= */
   function toggleProfileWarmCard() {
-    appState.profileCardDismissed = !appState.profileCardDismissed;
+    const nextDismissed = !appState.profileCardDismissed;
+    if (!nextDismissed) {
+      collapseOtherSecondaryCards('profileWarmCard');
+    }
+    appState.profileCardDismissed = nextDismissed;
     renderProfileWarmCard();
   }
 
@@ -1750,6 +1993,7 @@
         appState.profileStatus = res.profileStatus || 'in_progress';
         appState.profileMissingFields = res.missingFields || [];
       }
+      playGentleTone('progress');
     } catch (e) {
       enqueueOfflineAction('saveStudentProfile', payload);
     } finally {
@@ -1774,6 +2018,7 @@
     const mobRaw = (document.getElementById('editProfMob') || {}).value || '';
     const mob = mobRaw ? cleanHindiMobileClient(mobRaw) : '';
     if (mobRaw && mob.length !== 10) {
+      playGentleTone('retry');
       alert('कृपया 10 अंकों का वैध मोबाइल नंबर दर्ज करें।');
       return;
     }
@@ -1805,6 +2050,7 @@
         appState.profileStatus = res.profileStatus;
         appState.profileMissingFields = res.missingFields || [];
       }
+      playGentleTone('progress');
     } catch (e) {
       enqueueOfflineAction('saveStudentProfile', payload);
     }
@@ -1829,6 +2075,8 @@
             errEl.innerText = f.label + ' के लिए कृपया 10 अंकों का सही नंबर दर्ज करें।';
             errEl.classList.remove('hidden');
           }
+          playGentleTone('retry');
+          setStudentFocusColor('amber');
           return;
         }
         val = clean;
@@ -1838,6 +2086,8 @@
           errEl.innerText = 'कृपया ' + f.label + ' भरें।';
           errEl.classList.remove('hidden');
         }
+        playGentleTone('retry');
+        setStudentFocusColor('amber');
         return;
       }
       if (val) updates[f.key] = val;
@@ -1881,6 +2131,7 @@
         appState.profileStatus = res.profileStatus;
         appState.profileMissingFields = res.missingFields || [];
       }
+      playGentleTone('progress');
     } catch (e) {
       enqueueOfflineAction('saveStudentProfile', payload);
     } finally {
@@ -1898,7 +2149,7 @@
 
     const topicsCount = Array.isArray(pr.completedTopics) ? pr.completedTopics.length : 0;
     const phrases = Array.isArray(pr.practicedPhrases) ? pr.practicedPhrases : [];
-    summaryEl.innerText = '🔥 Streak: ' + (pr.streak || 0) + ' दिन • स्तर ' + (pr.currentLevel || appState.practiceLevel || 1) + ' • पूरे विषय: ' + topicsCount;
+    summaryEl.innerText = '🔥 Streak: ' + (pr.streak || 0) + ' दिन • पूरे विषय: ' + topicsCount;
     lastEl.innerText = pr.lastSessionSummary ? ('पिछला अभ्यास: ' + pr.lastSessionSummary) : 'नया अभ्यास शुरू करें!';
     banner.classList.remove('hidden');
 
@@ -1917,6 +2168,7 @@
       studentId: st.studentId || '',
       mobile: st.mobile || '',
       name: st.name || 'दोस्त',
+      adaptiveStage: appState.studentProgress.adaptiveStage || '',
       currentLevel: appState.practiceLevel,
       incrementStreak: true,
       newTopic: newTopic || '',
@@ -1938,7 +2190,7 @@
      AI SPEAKING PRACTICE MODE
      ========================= */
   function selectPracticeLevel(lvl, skipRender) {
-    appState.practiceLevel = Math.max(1, Math.min(4, Number(lvl) || 1));
+    appState.practiceLevel = Math.max(0, Math.min(4, Number(lvl) || 0));
     appState.practicePromptIndex = 0;
     document.querySelectorAll('#practiceLevelButtons .level-chip').forEach(btn => {
       btn.classList.toggle('active', Number(btn.getAttribute('data-lvl')) === appState.practiceLevel);
@@ -1953,7 +2205,7 @@
 
   function renderCurrentPracticePrompt() {
     const item = getCurrentPracticeItem();
-    document.getElementById('practiceTopicBadge').innerText = 'स्तर ' + appState.practiceLevel + ' • ' + item.topic;
+    document.getElementById('practiceTopicBadge').innerText = 'आज का विषय: ' + item.topic;
     document.getElementById('practicePromptHindi').innerText = item.promptHi;
     document.getElementById('practicePromptStarter').innerText = item.starter;
   }
@@ -1962,6 +2214,7 @@
     const list = SPEAKING_CURRICULUM[appState.practiceLevel] || SPEAKING_CURRICULUM[1];
     appState.practicePromptIndex = (appState.practicePromptIndex + 1) % list.length;
     document.getElementById('speakingFeedbackBox').classList.add('hidden');
+    setStudentFocusColor('blue');
     renderCurrentPracticePrompt();
   }
 
@@ -1977,22 +2230,28 @@
     if (!SpeechRec || window.isSecureContext === false) {
       hint.innerText = 'माइक इस ब्राउज़र में उपलब्ध नहीं है — कृपया नीचे ⌨️ टाइप करके "अभ्यास जाँचें" दबाएँ।';
       hint.classList.remove('hidden');
+      playGentleTone('retry');
+      setStudentFocusColor('amber');
       return;
     }
     try {
       const rec = new SpeechRec();
       rec.lang = appState.languageStyle === 'Pure English' ? 'en-IN' : 'hi-IN';
       rec.interimResults = false;
+      playGentleTone('mic_start');
       setCompanionAvatar('listening');
       rec.onresult = (e) => {
         const text = (e.results && e.results[0] && e.results[0][0]) ? e.results[0][0].transcript : '';
         if (text) {
           document.getElementById('speakingPracticeInput').value = text;
+          playGentleTone('mic_stop');
         }
         setCompanionAvatar('idle');
       };
       rec.onerror = () => {
         setCompanionAvatar('idle');
+        setStudentFocusColor('amber');
+        playGentleTone('retry');
         hint.innerText = 'आवाज़ स्पष्ट नहीं मिली — आप ⌨️ टाइप करके भी अभ्यास कर सकते हैं।';
         hint.classList.remove('hidden');
       };
@@ -2028,14 +2287,22 @@
     try {
       const res = await callBackend('chatTurn', {
         studentId: appState.activeStudent ? appState.activeStudent.studentId : '',
+        mobile: appState.activeStudent ? appState.activeStudent.mobile : '',
+        name: appState.activeStudent ? appState.activeStudent.name : 'दोस्त',
         firstName: appState.activeStudent ? appState.activeStudent.firstName : 'दोस्त',
+        nextCounsellingComment: (appState.activeStudent && appState.activeStudent.nextCounsellingComment) || '',
         latestMessage: text,
         focusMode: 'speaking_practice',
         contextType: 'speaking_practice',
         practiceLevel: appState.practiceLevel,
+        adaptiveStage: appState.studentProgress.adaptiveStage || '',
         practicePrompt: item.promptHi,
         languageStyle: appState.languageStyle
       });
+
+      if (res && res.inferredStage) {
+        appState.studentProgress.adaptiveStage = res.inferredStage;
+      }
 
       const reply = (res && res.reply) ? res.reply : 'बहुत अच्छा प्रयास! इसे नीचे से सुनकर दोहराएँ।';
       const bridge = (res && res.englishBridge && res.englishBridge.translation)
@@ -2044,11 +2311,13 @@
 
       renderSpeakingPracticeFeedback(fbBox, reply, bridge);
       setCompanionAvatar('encouraging');
+      playGentleTone('progress');
       saveStudentProgressUpdate(item.topic, bridge.translation, item.topic + ': ' + bridge.translation);
     } catch (err) {
       const fallbackBridge = { show: true, original: text, translation: item.sampleEn, meaning: 'ऑफ़लाइन अभ्यास — इसे सुनकर दोहराएँ।' };
       renderSpeakingPracticeFeedback(fbBox, 'बहुत बढ़िया कोशिश! नीचे दिए वाक्य को सुनकर बोलने का अभ्यास करें।', fallbackBridge);
       setCompanionAvatar('encouraging');
+      playGentleTone('progress');
       saveStudentProgressUpdate(item.topic, fallbackBridge.translation, item.topic + ': ' + fallbackBridge.translation);
     } finally {
       appState.inFlight = false;
@@ -2080,10 +2349,10 @@
   }
 
   /* =========================
-     JESHREAD (READ-ALOUD PRACTICE)
+     JESHREAD (PHONICS BLENDING + READ-ALOUD PRACTICE)
      ========================= */
   function selectJeshreadLevel(lvl, skipRender) {
-    appState.jeshreadLevel = Math.max(1, Math.min(4, Number(lvl) || 1));
+    appState.jeshreadLevel = Math.max(0, Math.min(4, Number(lvl) || 0));
     appState.jeshreadIndex = 0;
     document.querySelectorAll('#jeshreadLevelButtons .level-chip').forEach(btn => {
       btn.classList.toggle('active', Number(btn.getAttribute('data-lvl')) === appState.jeshreadLevel);
@@ -2098,9 +2367,50 @@
 
   function renderCurrentJeshreadItem() {
     const item = getCurrentJeshreadItem();
-    document.getElementById('jeshreadTopicBadge').innerText = '📖 JeshRead • स्तर ' + appState.jeshreadLevel + ' (' + item.topic + ')';
+    document.getElementById('jeshreadTopicBadge').innerText = '📖 JeshRead • ' + item.topic;
     document.getElementById('jeshreadTargetLine').innerText = item.en;
     document.getElementById('jeshreadHindiMeaning').innerText = '💡 हिंदी मतलब: ' + item.hi;
+
+    const phonicsPanel = document.getElementById('jeshreadPhonicsPanel');
+    const moveBtn = document.getElementById('btnJeshreadMoveToSentences');
+    const statusEl = document.getElementById('jeshreadPhonicsStatus');
+
+    if (appState.jeshreadLevel === 0 && Array.isArray(item.cards)) {
+      phonicsPanel.classList.remove('hidden');
+      moveBtn.classList.remove('hidden');
+      document.getElementById('jeshreadPhonicsPrompt').innerText = item.phonicsPrompt || 'सही ध्वनि कार्ड चुनें:';
+      statusEl.classList.add('hidden');
+      const cardsWrap = document.getElementById('jeshreadPhonicsCards');
+      cardsWrap.innerHTML = '';
+      item.cards.forEach(c => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'phonics-tile';
+        tile.innerHTML = escapeHtml(c.label) + '<span class="phonics-tile-sub">' + escapeHtml(c.sub) + '</span>';
+        tile.onclick = () => {
+          cardsWrap.querySelectorAll('.phonics-tile').forEach(t => t.classList.remove('matched', 'retry-soft'));
+          if (c.label === item.targetCard) {
+            tile.classList.add('matched');
+            statusEl.innerText = '🌟 शाबाश! "' + item.speakText + '" की ध्वनि बिल्कुल सही पकड़ी!';
+            statusEl.classList.remove('hidden');
+            playGentleTone('complete');
+            speakText(item.speakText || item.en, 'en-IN');
+            setCompanionAvatar('encouraging');
+            saveStudentProgressUpdate('Phonics: ' + item.topic, item.speakText || item.en, 'Phonics: ' + item.en);
+          } else {
+            tile.classList.add('retry-soft');
+            statusEl.innerText = 'कोई बात नहीं — ऊपर "🔊 सुनें" दबाकर एक बार फिर कोशिश करें।';
+            statusEl.classList.remove('hidden');
+            playGentleTone('retry');
+            setStudentFocusColor('amber');
+          }
+        };
+        cardsWrap.appendChild(tile);
+      });
+    } else {
+      phonicsPanel.classList.add('hidden');
+      moveBtn.classList.add('hidden');
+    }
   }
 
   function nextJeshreadItem() {
@@ -2108,12 +2418,13 @@
     appState.jeshreadIndex = (appState.jeshreadIndex + 1) % list.length;
     document.getElementById('jeshreadFeedbackBox').classList.add('hidden');
     document.getElementById('jeshreadInput').value = '';
+    setStudentFocusColor('blue');
     renderCurrentJeshreadItem();
   }
 
   function listenJeshreadLine() {
     const item = getCurrentJeshreadItem();
-    speakText(item.en, 'en-IN');
+    speakText(item.speakText || item.en, 'en-IN');
   }
 
   function captureJeshreadMic() {
@@ -2123,17 +2434,21 @@
     if (!SpeechRec || window.isSecureContext === false) {
       hint.innerText = 'माइक इस ब्राउज़र में उपलब्ध नहीं है — ऊपर "🔊 सुनें" दबाएँ और नीचे बॉक्स में टाइप करके "जाँचें" दबाएँ।';
       hint.classList.remove('hidden');
+      playGentleTone('retry');
+      setStudentFocusColor('amber');
       return;
     }
     try {
       const rec = new SpeechRec();
       rec.lang = 'en-IN';
       rec.interimResults = false;
+      playGentleTone('mic_start');
       setCompanionAvatar('listening');
       rec.onresult = (e) => {
         const heard = (e.results && e.results[0] && e.results[0][0]) ? e.results[0][0].transcript : '';
         if (heard) {
           document.getElementById('jeshreadInput').value = heard;
+          playGentleTone('mic_stop');
           setCompanionAvatar('encouraging');
           submitJeshreadAttempt();
         } else {
@@ -2142,7 +2457,9 @@
       };
       rec.onerror = () => {
         setCompanionAvatar('idle');
-        hint.innerText = 'आवाज़ स्पष्ट नहीं मिली — आप नीचे बॉक्स में पढ़ी हुई लाइन लिखकर भी जाँच सकते हैं।';
+        setStudentFocusColor('amber');
+        playGentleTone('retry');
+        hint.innerText = 'आवाज़ स्पष्ट नहीं मिली — आप नीचे बॉक्स में पढ़ा हुआ शब्द/वाक्य लिखकर भी जाँच सकते हैं।';
         hint.classList.remove('hidden');
       };
       rec.onend = () => {
@@ -2158,7 +2475,7 @@
   }
 
   function askJeshreadHelp() {
-    document.getElementById('jeshreadInput').value = 'मुझे इस वाक्य को पढ़ने और समझने में मदद चाहिए।';
+    document.getElementById('jeshreadInput').value = 'मुझे इस अभ्यास को पढ़ने और समझने में मदद चाहिए।';
     submitJeshreadAttempt();
   }
 
@@ -2168,7 +2485,8 @@
     const fbBox = document.getElementById('jeshreadFeedbackBox');
     const btn = document.getElementById('btnSubmitJeshread');
     const item = getCurrentJeshreadItem();
-    const attemptText = input.value.trim() || item.en;
+    const targetPhrase = item.speakText || item.en;
+    const attemptText = input.value.trim() || targetPhrase;
 
     input.value = '';
     appState.inFlight = true;
@@ -2181,28 +2499,38 @@
     try {
       const res = await callBackend('chatTurn', {
         studentId: appState.activeStudent ? appState.activeStudent.studentId : '',
+        mobile: appState.activeStudent ? appState.activeStudent.mobile : '',
+        name: appState.activeStudent ? appState.activeStudent.name : 'दोस्त',
         firstName: appState.activeStudent ? appState.activeStudent.firstName : 'दोस्त',
+        nextCounsellingComment: (appState.activeStudent && appState.activeStudent.nextCounsellingComment) || '',
         latestMessage: attemptText,
         practiceMode: 'jeshread',
-        practiceTargetLine: item.en,
+        practiceTargetLine: targetPhrase,
         practicePrompt: item.hi,
         practiceLevel: appState.jeshreadLevel,
+        adaptiveStage: appState.studentProgress.adaptiveStage || '',
         languageStyle: appState.languageStyle
       });
+
+      if (res && res.inferredStage) {
+        appState.studentProgress.adaptiveStage = res.inferredStage;
+      }
 
       const reply = (res && res.reply) ? res.reply : 'शाबाश! आपने बहुत अच्छी कोशिश की।';
       const bridge = (res && res.englishBridge && res.englishBridge.translation)
         ? res.englishBridge
-        : { show: true, original: attemptText, translation: item.en, meaning: item.hi };
+        : { show: true, original: attemptText, translation: targetPhrase, meaning: item.hi };
 
       renderPracticeBridgeFeedback(fbBox, reply, bridge, '📖 JeshRead फीडबैक', 'jeshread');
       setCompanionAvatar('encouraging');
-      saveStudentProgressUpdate('JeshRead: ' + item.topic, item.en, 'JeshRead: ' + item.en);
+      playGentleTone('progress');
+      saveStudentProgressUpdate('JeshRead: ' + item.topic, targetPhrase, 'JeshRead: ' + targetPhrase);
     } catch (err) {
-      const fallbackBridge = { show: true, original: attemptText, translation: item.en, meaning: item.hi };
+      const fallbackBridge = { show: true, original: attemptText, translation: targetPhrase, meaning: item.hi };
       renderPracticeBridgeFeedback(fbBox, 'शाबाश! आपने पढ़ने की बढ़िया कोशिश की — एक बार फिर से सुनकर दोहराएँ।', fallbackBridge, '📖 JeshRead फीडबैक', 'jeshread');
       setCompanionAvatar('encouraging');
-      saveStudentProgressUpdate('JeshRead: ' + item.topic, item.en, 'JeshRead: ' + item.en);
+      playGentleTone('progress');
+      saveStudentProgressUpdate('JeshRead: ' + item.topic, targetPhrase, 'JeshRead: ' + targetPhrase);
     } finally {
       appState.inFlight = false;
       btn.disabled = false;
@@ -2210,7 +2538,7 @@
   }
 
   /* =========================
-     JESHLINGO (BITE-SIZED INTERACTIVE PRACTICE)
+     JESHLINGO (PHONICS + BITE-SIZED INTERACTIVE PRACTICE)
      ========================= */
   function selectJeshlingoCategory(cat) {
     appState.jeshlingoCategory = JESHLINGO_CURRICULUM[cat] ? cat : 'routine';
@@ -2219,6 +2547,7 @@
       btn.classList.toggle('active', btn.getAttribute('data-cat') === appState.jeshlingoCategory);
     });
     document.getElementById('jeshlingoFeedbackBox').classList.add('hidden');
+    setStudentFocusColor('blue');
     renderCurrentJeshlingoItem();
   }
 
@@ -2227,24 +2556,69 @@
     return list[appState.jeshlingoIndex % list.length];
   }
 
+  function listenJeshlingoPhonicsModel() {
+    const item = getCurrentJeshlingoItem();
+    if (item && item.modelWord) speakText(item.modelWord, 'en-IN');
+  }
+
   function renderCurrentJeshlingoItem() {
     const item = getCurrentJeshlingoItem();
     document.getElementById('jeshlingoBadge').innerText = '🧩 JeshLingo • ' + item.categoryLabel;
     document.getElementById('jeshlingoPromptHi').innerText = item.situationHi;
 
-    const chipsWrap = document.getElementById('jeshlingoQuickChips');
-    chipsWrap.innerHTML = '';
-    (item.chips || []).forEach(txt => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip';
-      b.innerText = txt;
-      b.onclick = () => {
-        document.getElementById('jeshlingoInput').value = txt;
-        submitJeshlingoAnswer();
-      };
-      chipsWrap.appendChild(b);
-    });
+    const phonicsPanel = document.getElementById('jeshlingoPhonicsPanel');
+    const chipsBlock = document.getElementById('jeshlingoChipsBlock');
+    const statusEl = document.getElementById('jeshlingoPhonicsStatus');
+
+    if (appState.jeshlingoCategory === 'phonics' && Array.isArray(item.cards)) {
+      phonicsPanel.classList.remove('hidden');
+      chipsBlock.classList.add('hidden');
+      statusEl.classList.add('hidden');
+      const cardsWrap = document.getElementById('jeshlingoPhonicsCards');
+      cardsWrap.innerHTML = '';
+      item.cards.forEach(c => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'phonics-tile';
+        tile.innerHTML = escapeHtml(c.label) + '<span class="phonics-tile-sub">' + escapeHtml(c.sub) + '</span>';
+        tile.onclick = () => {
+          cardsWrap.querySelectorAll('.phonics-tile').forEach(t => t.classList.remove('matched', 'retry-soft'));
+          speakText(c.label, 'en-IN');
+          if (c.label === item.targetCard) {
+            tile.classList.add('matched');
+            statusEl.innerText = '🌟 बिल्कुल सही! "' + c.label + '" शब्द सुनकर एक बार बोलें।';
+            statusEl.classList.remove('hidden');
+            document.getElementById('jeshlingoInput').value = c.label;
+            playGentleTone('complete');
+            setCompanionAvatar('encouraging');
+            saveStudentProgressUpdate('JeshLingo Phonics', c.label, 'Phonics: ' + c.label);
+          } else {
+            tile.classList.add('retry-soft');
+            statusEl.innerText = 'यह "' + c.label + '" है — सही शब्द कार्ड फिर से चुनें!';
+            statusEl.classList.remove('hidden');
+            playGentleTone('retry');
+            setStudentFocusColor('amber');
+          }
+        };
+        cardsWrap.appendChild(tile);
+      });
+    } else {
+      phonicsPanel.classList.add('hidden');
+      chipsBlock.classList.remove('hidden');
+      const chipsWrap = document.getElementById('jeshlingoQuickChips');
+      chipsWrap.innerHTML = '';
+      (item.chips || []).forEach(txt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.innerText = txt;
+        b.onclick = () => {
+          document.getElementById('jeshlingoInput').value = txt;
+          submitJeshlingoAnswer();
+        };
+        chipsWrap.appendChild(b);
+      });
+    }
   }
 
   function nextJeshlingoItem() {
@@ -2252,6 +2626,7 @@
     appState.jeshlingoIndex = (appState.jeshlingoIndex + 1) % list.length;
     document.getElementById('jeshlingoFeedbackBox').classList.add('hidden');
     document.getElementById('jeshlingoInput').value = '';
+    setStudentFocusColor('blue');
     renderCurrentJeshlingoItem();
   }
 
@@ -2262,21 +2637,29 @@
     if (!SpeechRec || window.isSecureContext === false) {
       hint.innerText = 'माइक इस ब्राउज़र में उपलब्ध नहीं है — ऊपर के विकल्प चुनें या नीचे टाइप करें।';
       hint.classList.remove('hidden');
+      playGentleTone('retry');
+      setStudentFocusColor('amber');
       return;
     }
     try {
       const rec = new SpeechRec();
-      rec.lang = appState.languageStyle === 'Pure English' ? 'en-IN' : 'hi-IN';
+      rec.lang = (appState.jeshlingoCategory === 'phonics' || appState.languageStyle === 'Pure English') ? 'en-IN' : 'hi-IN';
       rec.interimResults = false;
+      playGentleTone('mic_start');
       setCompanionAvatar('listening');
       rec.onresult = (e) => {
         const text = (e.results && e.results[0] && e.results[0][0]) ? e.results[0][0].transcript : '';
-        if (text) document.getElementById('jeshlingoInput').value = text;
+        if (text) {
+          document.getElementById('jeshlingoInput').value = text;
+          playGentleTone('mic_stop');
+        }
         setCompanionAvatar('idle');
       };
       rec.onerror = () => {
         setCompanionAvatar('idle');
-        hint.innerText = 'आवाज़ स्पष्ट नहीं मिली — आप ऊपर से चिप चुनकर या टाइप करके भी जवाब दे सकते हैं।';
+        setStudentFocusColor('amber');
+        playGentleTone('retry');
+        hint.innerText = 'आवाज़ स्पष्ट नहीं मिली — आप ऊपर से कार्ड/चिप चुनकर या टाइप करके भी जवाब दे सकते हैं।';
         hint.classList.remove('hidden');
       };
       rec.onend = () => {
@@ -2311,28 +2694,38 @@
     try {
       const res = await callBackend('chatTurn', {
         studentId: appState.activeStudent ? appState.activeStudent.studentId : '',
+        mobile: appState.activeStudent ? appState.activeStudent.mobile : '',
+        name: appState.activeStudent ? appState.activeStudent.name : 'दोस्त',
         firstName: appState.activeStudent ? appState.activeStudent.firstName : 'दोस्त',
+        nextCounsellingComment: (appState.activeStudent && appState.activeStudent.nextCounsellingComment) || '',
         latestMessage: text,
         practiceMode: 'jeshlingo',
         focusMode: item.focusMode,
+        adaptiveStage: appState.studentProgress.adaptiveStage || '',
         practicePrompt: item.situationHi,
         languageStyle: appState.languageStyle
       });
 
+      if (res && res.inferredStage) {
+        appState.studentProgress.adaptiveStage = res.inferredStage;
+      }
+
       const reply = (res && res.reply) ? res.reply : 'बहुत बढ़िया जवाब! इसे नीचे से सुनकर दोहराएँ।';
-      const fallbackLine = (item.chips && item.chips[0]) ? item.chips[0] : 'I am learning step by step.';
+      const fallbackLine = item.modelWord || (item.chips && item.chips[0]) || 'I am learning step by step.';
       const bridge = (res && res.englishBridge && res.englishBridge.translation)
         ? res.englishBridge
         : { show: true, original: text, translation: fallbackLine, meaning: 'इसे सुनकर एक बार बोलने का अभ्यास करें।' };
 
       renderPracticeBridgeFeedback(fbBox, reply, bridge, '🧩 JeshLingo — आसान English', 'jeshlingo');
       setCompanionAvatar('encouraging');
+      playGentleTone('progress');
       saveStudentProgressUpdate('JeshLingo: ' + item.categoryLabel, bridge.translation, 'JeshLingo: ' + bridge.translation);
     } catch (err) {
-      const fallbackLine = (item.chips && item.chips[0]) ? item.chips[0] : 'I am learning step by step.';
+      const fallbackLine = item.modelWord || (item.chips && item.chips[0]) || 'I am learning step by step.';
       const fallbackBridge = { show: true, original: text, translation: fallbackLine, meaning: 'ऑफ़लाइन अभ्यास — सुनकर बोलने का अभ्यास करें।' };
       renderPracticeBridgeFeedback(fbBox, 'बहुत अच्छा प्रयास! नीचे दिए वाक्य को सुनकर दोहराएँ।', fallbackBridge, '🧩 JeshLingo — आसान English', 'jeshlingo');
       setCompanionAvatar('encouraging');
+      playGentleTone('progress');
       saveStudentProgressUpdate('JeshLingo: ' + item.categoryLabel, fallbackBridge.translation, 'JeshLingo: ' + fallbackBridge.translation);
     } finally {
       appState.inFlight = false;
@@ -2445,23 +2838,28 @@
     if (!SpeechRec || window.isSecureContext === false) {
       statusEl.innerText = 'इस ब्राउज़र में माइक उपलब्ध नहीं है — आप ज़ोर से पढ़कर अभ्यास कर सकते हैं।';
       statusEl.classList.remove('hidden');
+      playGentleTone('retry');
       return;
     }
     try {
       const rec = new SpeechRec();
       rec.lang = 'en-IN';
       rec.interimResults = false;
+      playGentleTone('mic_start');
       setCompanionAvatar('listening');
       statusEl.innerText = '🎙️ सुन रहे हैं... बोलिए: "' + targetLine + '"';
       statusEl.classList.remove('hidden');
 
       rec.onresult = (e) => {
         const heard = (e.results && e.results[0] && e.results[0][0]) ? e.results[0][0].transcript : '';
+        playGentleTone('progress');
         setCompanionAvatar('encouraging');
         statusEl.innerText = '🌟 शाबाश! आपने बोला: "' + heard + '"';
       };
       rec.onerror = () => {
         setCompanionAvatar('idle');
+        setStudentFocusColor('amber');
+        playGentleTone('retry');
         statusEl.innerText = 'आवाज़ स्पष्ट नहीं मिली — फिर से 🎙️ Speak दबाएँ या पढ़कर अभ्यास करें।';
       };
       rec.onend = () => {
@@ -2518,12 +2916,20 @@
     try {
       const res = await callBackend('chatTurn', {
         studentId: appState.activeStudent ? appState.activeStudent.studentId : '',
+        mobile: appState.activeStudent ? appState.activeStudent.mobile : '',
+        name: appState.activeStudent ? appState.activeStudent.name : 'दोस्त',
         firstName: appState.activeStudent ? appState.activeStudent.firstName : 'दोस्त',
+        nextCounsellingComment: (appState.activeStudent && appState.activeStudent.nextCounsellingComment) || '',
         latestMessage: text,
         history: appState.chatHistory.slice(-6),
         languageStyle: appState.languageStyle,
+        adaptiveStage: appState.studentProgress.adaptiveStage || '',
         studentProfile: appState.lastScreeningContext || {}
       });
+
+      if (res && res.inferredStage) {
+        applySilentAdaptiveStage(res.inferredStage);
+      }
 
       const replyText = (res && res.reply) ? res.reply : 'बहुत अच्छा! कृपया आगे बताएँ।';
       appendMsg('ai', replyText);
@@ -2531,6 +2937,7 @@
 
       if (res && res.englishBridge && res.englishBridge.show === true) {
         appendEnglishBridgeCard(res.englishBridge);
+        playGentleTone('progress');
         saveStudentProgressUpdate('आइए बात करें', res.englishBridge.translation, text.slice(0, 60));
       }
       renderCompanionChips((res && res.quickReplies) || []);
@@ -2545,6 +2952,8 @@
     } catch (err) {
       appendMsg('ai', 'कनेक्शन में अस्थायी समस्या आई है। कृपया कुछ सेकंड बाद फिर भेजें।');
       setCompanionAvatar('idle');
+      setStudentFocusColor('amber');
+      playGentleTone('retry');
     } finally {
       setChatBusy(false);
     }
@@ -2557,20 +2966,28 @@
     if (!SpeechRec || window.isSecureContext === false) {
       hint.innerText = 'वॉयस माइक इस ब्राउज़र में उपलब्ध नहीं है। कृपया नीचे टाइप करके भेजें।';
       hint.classList.remove('hidden');
+      playGentleTone('retry');
+      setStudentFocusColor('amber');
       return;
     }
     try {
       const rec = new SpeechRec();
       rec.lang = appState.languageStyle === 'Pure English' ? 'en-IN' : 'hi-IN';
       rec.interimResults = false;
+      playGentleTone('mic_start');
       setCompanionAvatar('listening');
       rec.onresult = (e) => {
         const text = (e.results && e.results[0] && e.results[0][0]) ? e.results[0][0].transcript : '';
-        if (text) document.getElementById('chatInput').value = text;
+        if (text) {
+          document.getElementById('chatInput').value = text;
+          playGentleTone('mic_stop');
+        }
         setCompanionAvatar('idle');
       };
       rec.onerror = () => {
         setCompanionAvatar('idle');
+        setStudentFocusColor('amber');
+        playGentleTone('retry');
         hint.innerText = 'माइक की आवाज़ समझ नहीं आई। आप टाइप करके बात जारी रख सकते हैं।';
         hint.classList.remove('hidden');
       };
@@ -2587,8 +3004,14 @@
   }
 
   function openCounsellingPanel() {
+    collapseOtherSecondaryCards('counsellingPanel');
     document.getElementById('counsellingPanel').classList.remove('hidden');
     document.getElementById('cnsSavedResult').classList.add('hidden');
+    setStudentFocusColor('blue');
+  }
+
+  function closeCounsellingPanel() {
+    document.getElementById('counsellingPanel').classList.add('hidden');
   }
 
   async function submitCounsellingReflection() {
@@ -2600,6 +3023,8 @@
     const nextStep = document.getElementById('cnsNextStep').value.trim();
 
     if (!beforeVal && !nextStep) {
+      playGentleTone('retry');
+      setStudentFocusColor('amber');
       alert('कृपया अपनी स्थिति या अगला छोटा कदम लिखें।');
       return;
     }
@@ -2624,6 +3049,7 @@
       resBox.className = 'confirm-card';
       resBox.innerHTML = '<b>✅ सेव हो गया (' + escapeHtml(res.referenceId || '') + ')</b><br/>' + escapeHtml(res.guidanceSummary || '');
       resBox.classList.remove('hidden');
+      playGentleTone('complete');
       setCompanionAvatar('encouraging');
       saveStudentProgressUpdate('आज का छोटा कदम', '', nextStep || afterVal);
     } catch (err) {
@@ -2631,6 +3057,7 @@
       resBox.className = 'notice-box';
       resBox.innerText = '⚠️ इंटरनेट ऑफ़लाइन है — आपका कदम Offline Queue में सहेजा गया है। ऑनलाइन होने पर Sync Now दबाएँ।';
       resBox.classList.remove('hidden');
+      playGentleTone('retry');
     } finally {
       btn.disabled = false;
       btn.innerText = '💾 सेव करें';
@@ -2650,7 +3077,10 @@
     const st = appState.activeStudent || {};
     const cnsBarrierEl = document.getElementById('cnsBarrier');
     return {
+      studentId: st.studentId || '',
+      mobile: st.mobile || '',
       name: st.name || 'दोस्त',
+      nextCounsellingComment: st.nextCounsellingComment || '',
       score: 78,
       tier: (st.riskLevel && /red|high/i.test(st.riskLevel)) ? 'RED' : ((st.riskLevel && /amber|mod/i.test(st.riskLevel)) ? 'AMBER' : 'GREEN'),
       riskFlags: st.riskLevel && st.riskLevel !== 'Low' ? [st.riskLevel] : [],
@@ -2670,7 +3100,9 @@
     const blocker = ctx.blocker || 'बोलने का आत्मविश्वास';
 
     let openingLine = '';
-    if (tier === 'RED') {
+    if (ctx.nextCounsellingComment) {
+      openingLine = 'नमस्ते ' + firstName + '! आज हम खास तौर पर "' + ctx.nextCounsellingComment + '" पर साथ मिलकर आसान कदम उठाएँगे।';
+    } else if (tier === 'RED') {
       openingLine = 'नमस्ते ' + firstName + '! ' + village + ' से FEA औंड़िहार तक जुड़ने का आपका कदम बहुत हिम्मत वाला है। हम साथ मिलकर आपके समय का आसान रास्ता निकालेंगे।';
     } else if (tier === 'AMBER') {
       openingLine = 'स्वागत है ' + firstName + '! आपका लक्ष्य ("' + goal + '") बहुत बढ़िया है — बस थोड़ी-सी नियमित योजना से आप बिना रुके आगे बढ़ सकते हैं।';
@@ -2679,6 +3111,9 @@
     }
 
     const insights = [];
+    if (ctx.nextCounsellingComment) {
+      insights.push('आज का मुख्य ध्यान: ' + ctx.nextCounsellingComment);
+    }
     if (tier === 'RED') {
       insights.push('पसंदीदा बैच समय तय कर लेने से नियमित आना बहुत आसान हो जाएगा।');
     } else if (tier === 'AMBER') {
@@ -2707,7 +3142,7 @@
       ok: true,
       source: 'local_fallback',
       openingLine: openingLine,
-      insights: insights,
+      insights: insights.slice(0, 3),
       day1Action: day1Action,
       englishPhrase: englishPhrase,
       phraseMeaning: 'मैं ' + village + ' से ' + firstName + ' हूँ, और मैं FEA में अपना आत्मविश्वास बढ़ाने के लिए तैयार हूँ।'
@@ -2716,6 +3151,9 @@
 
   async function loadPersonalizedCounselling(sourceView) {
     const isCompanion = sourceView === 'companion';
+    if (isCompanion) {
+      collapseOtherSecondaryCards('companionPersonalizedBox');
+    }
     const box = document.getElementById(isCompanion ? 'companionPersonalizedBox' : 'screeningPersonalizedBox');
     const btn = document.getElementById(isCompanion ? 'btnCompanionAiCounsel' : 'btnScreeningAiCounsel');
     const ctx = buildCounsellingContext(sourceView);
@@ -2729,7 +3167,10 @@
     let data = null;
     try {
       const res = await callBackend('generatePersonalizedCounselling', {
+        studentId: ctx.studentId || '',
+        mobile: ctx.mobile || '',
         name: ctx.name,
+        nextCounsellingComment: ctx.nextCounsellingComment || '',
         score: ctx.score,
         tier: ctx.tier,
         riskFlags: ctx.riskFlags,
@@ -2752,6 +3193,7 @@
 
     renderPersonalizedCounsellingCard(box, data, isCompanion);
     if (isCompanion) setCompanionAvatar('encouraging');
+    playGentleTone('progress');
   }
 
   function renderPersonalizedCounsellingCard(container, data, isCompanion) {
@@ -2832,11 +3274,13 @@
     if (!name) {
       errEl.innerText = 'कृपया पूरा नाम दर्ज करें।';
       errEl.classList.remove('hidden');
+      playGentleTone('retry');
       return;
     }
     if (cleanMob.length !== 10) {
       errEl.innerText = 'कृपया 10 अंकों का वैध मोबाइल नंबर दर्ज करें (हिंदी या अंग्रेज़ी अंकों में)।';
       errEl.classList.remove('hidden');
+      playGentleTone('retry');
       return;
     }
     document.getElementById('qMobile').value = cleanMob;
@@ -2845,6 +3289,7 @@
       const normalizedAge = cleanAgeClient(rawAge);
       if (normalizedAge !== '') document.getElementById('qAge').value = String(normalizedAge);
     }
+    playGentleTone('progress');
     goScreeningStep(2);
   }
 
@@ -2900,6 +3345,7 @@
     if (!name || cleanMobile.length !== 10) {
       errBox.innerText = 'कृपया चरण 1 में नाम और 10 अंकों का वैध मोबाइल नंबर भरें।';
       errBox.classList.remove('hidden');
+      playGentleTone('retry');
       return;
     }
 
@@ -2941,8 +3387,10 @@
       if (!res || !res.ok) {
         errBox.innerText = (res && res.error) ? res.error : 'जानकारी सेव नहीं हो सकी।';
         errBox.classList.remove('hidden');
+        playGentleTone('retry');
         return;
       }
+      playGentleTone('complete');
       renderScreeningResult(res, payload);
     } catch (err) {
       enqueueOfflineAction('saveAdmissionScreening', payload);
@@ -2961,14 +3409,20 @@
     const flagsArr = Array.isArray(res.riskFlags) ? res.riskFlags : [];
     appState.lastScreeningContext = {
       name: res.name || (rawPayload && rawPayload.name) || 'Learner',
+      mobile: res.mobile || (rawPayload && rawPayload.mobile) || '',
       score: Number(res.score || 0),
       tier: String(res.tier || 'GREEN').toUpperCase(),
       riskFlags: flagsArr,
       village: (rawPayload && rawPayload.village) || 'Aunrihar',
       goal: (rawPayload && rawPayload.goal) || 'Spoken English & Confidence',
       blocker: (rawPayload && rawPayload.goal) || 'बोलने का आत्मविश्वास',
+      englishComfort: (rawPayload && rawPayload.englishComfort) || '',
       suggestedSession: res.suggestedSession || 'Flexible'
     };
+
+    if (res.adaptiveStage) {
+      applySilentAdaptiveStage(res.adaptiveStage);
+    }
 
     const fullName = appState.lastScreeningContext.name;
     const nameParts = fullName.split(/\s+/);
@@ -3040,6 +3494,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(() => {
         btn.innerText = '✅ कॉपी हो गया!';
+        playGentleTone('progress');
         setTimeout(() => { btn.innerText = '📋 संदेश कॉपी करें'; }, 2000);
       });
     } else {
@@ -3048,7 +3503,7 @@
   }
 
   /* =========================
-     4. FACILITATOR / ADMIN PORTAL & HEALTH CHECK
+     4. FACILITATOR / ADMIN PORTAL (PROGRESS VIEW + NEXT-COUNSELLING COMMENT + HEALTH CHECK)
      ========================= */
   function toggleAdminView() {
     const adminView = document.getElementById('adminView');
@@ -3116,6 +3571,58 @@
     }
   }
 
+  function buildFacilitatorCommentCell(uniqueKey, sid, mob, name, currentComment, commentedAt, commentedBy) {
+    const safeVal = escapeHtml(currentComment || '');
+    const meta = commentedAt
+      ? ('<div style="font-size:10px; color:var(--muted); margin-top:3px;">Saved ' + escapeHtml(commentedAt) + (commentedBy ? (' by ' + escapeHtml(commentedBy)) : '') + '</div>')
+      : '';
+    return '<div class="admin-comment-box">' +
+      '<input class="admin-comment-input" id="fc_inp_' + uniqueKey + '" value="' + safeVal + '" placeholder="Next counselling focus..." />' +
+      '<button type="button" class="btn btn-primary btn-sm" id="fc_btn_' + uniqueKey + '" ' +
+        'data-sid="' + escapeHtml(sid || '') + '" ' +
+        'data-mob="' + escapeHtml(mob || '') + '" ' +
+        'data-name="' + escapeHtml(name || '') + '" ' +
+        'onclick="saveFacilitatorCommentRow(\'' + uniqueKey + '\', this)">💾 Save</button>' +
+      '</div>' +
+      '<div id="fc_msg_' + uniqueKey + '">' + meta + '</div>';
+  }
+
+  async function saveFacilitatorCommentRow(uniqueKey, btnEl) {
+    const inp = document.getElementById('fc_inp_' + uniqueKey);
+    const msg = document.getElementById('fc_msg_' + uniqueKey);
+    if (!inp || !btnEl) return;
+    const comment = inp.value.trim();
+    if (!comment) {
+      alert('कृपया Next Counselling Focus / Comment लिखें।');
+      return;
+    }
+
+    btnEl.disabled = true;
+    btnEl.innerText = '⏳';
+    try {
+      const res = await callBackend('saveFacilitatorComment', {
+        studentId: btnEl.getAttribute('data-sid') || '',
+        mobile: btnEl.getAttribute('data-mob') || '',
+        name: btnEl.getAttribute('data-name') || 'Learner',
+        nextCounsellingComment: comment,
+        commentedBy: 'Facilitator'
+      });
+      if (res && res.ok) {
+        if (msg) {
+          msg.innerHTML = '<div style="font-size:10px; color:#166534; font-weight:700; margin-top:3px;">✅ Saved (' + escapeHtml(res.commentedAt || '') + ')</div>';
+        }
+        playGentleTone('progress');
+      } else {
+        alert((res && res.error) || 'Comment सेव नहीं हो सका।');
+      }
+    } catch (err) {
+      alert('Error saving comment: ' + (err && err.message ? err.message : 'Network error'));
+    } finally {
+      btnEl.disabled = false;
+      btnEl.innerText = '💾 Save';
+    }
+  }
+
   async function fetchAdminRecords() {
     if (!appState.adminAuthorized) return;
     const btn = document.getElementById('btnRefreshAdmin');
@@ -3137,16 +3644,42 @@
         : 'None yet';
       document.getElementById('adminTopTopics').innerHTML = '<b>Top Topics:</b> ' + topics;
 
+      const progRows = res.studentProgressList || [];
+      const progContainer = document.getElementById('adminProgressTable');
+      if (progRows.length === 0) {
+        progContainer.innerHTML = '<p style="padding:10px; font-size:12px;">No student progress records yet.</p>';
+      } else {
+        let pHtml = '<table><thead><tr><th>Name</th><th>ID / Mobile</th><th>Streak &amp; Stage</th><th>Last Activity</th><th>Next Counselling Focus / Comment</th></tr></thead><tbody>';
+        progRows.forEach((r, idx) => {
+          const uKey = 'prog_' + idx;
+          pHtml += '<tr>' +
+            '<td><b>' + escapeHtml(r.name) + '</b></td>' +
+            '<td>' + escapeHtml([r.studentId, r.mobile].filter(Boolean).join(' / ') || '-') + '</td>' +
+            '<td>🔥 ' + escapeHtml(r.streak) + 'd • <b>' + escapeHtml(r.adaptiveStage) + '</b><br/><span style="color:var(--muted);">' + escapeHtml(r.topicsCount) + ' topics</span></td>' +
+            '<td>' + escapeHtml(r.lastSessionSummary || '-') + '<br/><span style="color:var(--muted); font-size:10px;">' + escapeHtml(r.lastUpdatedIST || '') + '</span></td>' +
+            '<td>' + buildFacilitatorCommentCell(uKey, r.studentId, r.mobile, r.name, r.nextCounsellingComment, r.commentedAt, r.commentedBy) + '</td>' +
+            '</tr>';
+        });
+        pHtml += '</tbody></table>';
+        progContainer.innerHTML = pHtml;
+      }
+
       const scrRows = res.screening || [];
       if (scrRows.length === 0) {
         document.getElementById('adminScreeningTable').innerHTML = '<p style="padding:10px; font-size:12px;">No records yet.</p>';
       } else {
-        let html = '<table><thead><tr><th>Time</th><th>Name</th><th>Mobile</th><th>Village</th><th>Score</th><th>Tier</th><th>Session</th><th>Peer Buddy</th></tr></thead><tbody>';
-        scrRows.forEach(r => {
+        let html = '<table><thead><tr><th>Time</th><th>Name</th><th>Mobile</th><th>Score / Tier</th><th>Progress</th><th>Next Counselling Focus / Comment</th></tr></thead><tbody>';
+        scrRows.forEach((r, idx) => {
           const bCls = r.tier === 'RED' ? 'badge-red' : (r.tier === 'AMBER' ? 'badge-amber' : 'badge-green');
-          html += '<tr><td>' + escapeHtml(r.timestamp) + '</td><td>' + escapeHtml(r.name) + '</td><td>' + escapeHtml(r.mobile) +
-            '</td><td>' + escapeHtml(r.village) + '</td><td>' + escapeHtml(r.score) + '</td><td><span class="badge ' + bCls + '">' +
-            escapeHtml(r.tier) + '</span></td><td>' + escapeHtml(r.suggestedSession) + '</td><td>' + escapeHtml(r.peerBuddy) + '</td></tr>';
+          const uKey = 'scr_' + idx;
+          html += '<tr>' +
+            '<td>' + escapeHtml(r.timestamp) + '</td>' +
+            '<td><b>' + escapeHtml(r.name) + '</b><br/><span style="color:var(--muted);">' + escapeHtml(r.village) + ' • ' + escapeHtml(r.suggestedSession) + '</span></td>' +
+            '<td>' + escapeHtml(r.mobile) + '</td>' +
+            '<td>' + escapeHtml(r.score) + ' <span class="badge ' + bCls + '">' + escapeHtml(r.tier) + '</span></td>' +
+            '<td>' + escapeHtml(r.progressSummary || '-') + '</td>' +
+            '<td>' + buildFacilitatorCommentCell(uKey, '', r.mobile, r.name, r.nextCounsellingComment, r.commentedAt, r.commentedBy) + '</td>' +
+            '</tr>';
         });
         html += '</tbody></table>';
         document.getElementById('adminScreeningTable').innerHTML = html;
@@ -3156,12 +3689,18 @@
       if (cnsRows.length === 0) {
         document.getElementById('adminCounsellingTable').innerHTML = '<p style="padding:10px; font-size:12px;">No records yet.</p>';
       } else {
-        let html = '<table><thead><tr><th>Time</th><th>Name</th><th>Before &rarr; After</th><th>Topics</th><th>Next Step</th><th>Outcome</th></tr></thead><tbody>';
-        cnsRows.forEach(r => {
-          html += '<tr><td>' + escapeHtml(r.timestamp) + '</td><td>' + escapeHtml(r.name) + '</td><td>' +
-            escapeHtml(r.beforeMindset) + ' &rarr; ' + escapeHtml(r.afterMindset) + '</td><td>' +
-            escapeHtml(r.counsellingTopics) + '</td><td>' + escapeHtml(r.actionStep) + '</td><td>' +
-            escapeHtml(r.readinessOutcome) + '</td></tr>';
+        let html = '<table><thead><tr><th>Time</th><th>Name</th><th>Before &rarr; After</th><th>Topics / Progress</th><th>Outcome</th><th>Next Counselling Focus / Comment</th></tr></thead><tbody>';
+        cnsRows.forEach((r, idx) => {
+          const uKey = 'cns_' + idx;
+          const isMob = /^\d{10}$/.test(String(r.identifier || ''));
+          html += '<tr>' +
+            '<td>' + escapeHtml(r.timestamp) + '</td>' +
+            '<td><b>' + escapeHtml(r.name) + '</b><br/><span style="color:var(--muted);">' + escapeHtml(r.source || '') + '</span></td>' +
+            '<td>' + escapeHtml(r.beforeMindset) + ' &rarr; ' + escapeHtml(r.afterMindset) + '<br/><span style="color:var(--muted);">Step: ' + escapeHtml(r.actionStep) + '</span></td>' +
+            '<td>' + escapeHtml(r.counsellingTopics) + '<br/><span style="color:var(--muted);">' + escapeHtml(r.progressSummary || '') + '</span></td>' +
+            '<td>' + escapeHtml(r.readinessOutcome) + '</td>' +
+            '<td>' + buildFacilitatorCommentCell(uKey, isMob ? '' : r.identifier, isMob ? r.identifier : '', r.name, r.nextCounsellingComment, r.commentedAt, r.commentedBy) + '</td>' +
+            '</tr>';
         });
         html += '</tbody></table>';
         document.getElementById('adminCounsellingTable').innerHTML = html;
