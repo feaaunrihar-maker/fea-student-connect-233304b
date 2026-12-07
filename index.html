@@ -12,10 +12,11 @@
       --primary-dark: #1e40af;
       --green: #15803d;
       --green-bg: #dcfce7;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
       --bot-bg: #eff6ff;
-      --user-bg: #1d4ed8;
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
@@ -32,19 +33,19 @@
     .brand-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .brand-title { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin: 0; }
     .brand-sub { font-size: 0.8rem; color: var(--muted); margin: 2px 0 0; }
-    .controls-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
     select, input, textarea {
-      width: 100%; padding: 12px 13px; border: 1.5px solid var(--border); border-radius: 11px;
-      font-size: 16px; background: #fff; color: var(--text); margin-top: 6px;
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 11px;
+      font-size: 16px; background: #fff; color: var(--text); margin-top: 5px;
     }
     select:focus, input:focus, textarea:focus {
       outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
-    label { display: block; font-weight: 600; font-size: 0.92rem; margin-top: 12px; color: #1e293b; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-top: 12px; color: #1e293b; }
+    .sub-lbl { font-weight: 400; color: var(--muted); font-size: 0.82rem; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 11px 15px; border: none; border-radius: 11px; font-size: 15px; font-weight: 700;
-      cursor: pointer; transition: 0.15s; text-decoration: none;
+      cursor: pointer; transition: 0.15s;
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -57,107 +58,75 @@
       padding: 8px 11px; border: 1.5px solid var(--border); background: #fff;
       border-radius: 10px; cursor: pointer; font-size: 1rem;
     }
+    .hidden { display: none !important; }
     .notice-box {
       background: var(--bot-bg); border-left: 4px solid var(--primary);
       padding: 12px 14px; border-radius: 10px; font-size: 0.92rem; margin: 10px 0 14px;
     }
-    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
 
+    /* Stepper */
+    .step-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+    .step-pill {
+      flex: 1; text-align: center; padding: 7px 4px; border-radius: 9px;
+      font-size: 0.78rem; font-weight: 700; background: #e2e8f0; color: #475569;
+    }
+    .step-pill.active { background: var(--primary); color: #fff; }
+    .step-pill.done { background: var(--green-bg); color: var(--green); }
+
+    /* Traffic Light Badges */
+    .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; }
+    .tier-GREEN { background: var(--green-bg); color: var(--green); }
+    .tier-AMBER { background: var(--amber-bg); color: var(--amber); }
+    .tier-RED { background: var(--red-bg); color: var(--red); }
+    .flag-chip {
+      display: inline-block; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      padding: 4px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; margin: 3px 4px 0 0;
+    }
+    .result-panel {
+      border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px; background: #f8fafc; margin-top: 12px;
+    }
+    .plan-item {
+      background: #fff; border-left: 3.5px solid var(--primary); padding: 9px 11px;
+      border-radius: 9px; margin-top: 8px; font-size: 0.88rem;
+    }
+    .wa-box {
+      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 11px;
+      padding: 11px; margin-top: 10px; font-size: 0.86rem; white-space: pre-line;
+    }
+
+    /* Companion Chat */
     .companion-stage {
-      display: flex; align-items: center; gap: 12px;
-      background: #f8fafc; border: 1.5px solid #dbeafe; border-radius: 14px;
-      padding: 10px 12px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 12px; background: #f8fafc;
+      border: 1.5px solid #dbeafe; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
     }
-    .svg-avatar { width: 58px; height: 58px; flex-shrink: 0; }
-    .avatar-head-wrap { transform-origin: 32px 32px; }
+    .svg-avatar { width: 54px; height: 54px; flex-shrink: 0; }
     .state-speaking .avatar-head-wrap { animation: gentleBob 0.55s ease-in-out infinite; }
-    .state-listening .avatar-head-wrap { animation: tiltListen 1.2s ease-in-out infinite; }
-    .state-encouraging .avatar-head-wrap { animation: nodCheer 0.7s ease-in-out 2; }
-    .avatar-mouth-speak { display: none; }
-    .avatar-mouth-idle { display: inline; }
-    .state-speaking .avatar-mouth-speak { display: inline; animation: talkMouth 0.28s ease-in-out infinite alternate; }
-    .state-speaking .avatar-mouth-idle { display: none; }
     @keyframes gentleBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-    @keyframes tiltListen { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(4deg); } }
-    @keyframes nodCheer { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-    @keyframes talkMouth { 0% { transform: scaleY(0.7); } 100% { transform: scaleY(1.35); } }
-
-    .mode-strip { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 3px; }
-    .mode-chip {
-      padding: 7px 11px; border-radius: 999px; border: 1.5px solid var(--border);
-      background: #fff; font-size: 0.82rem; font-weight: 700; white-space: nowrap; cursor: pointer;
-    }
-    .mode-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .chat-stream {
-      display: flex; flex-direction: column; gap: 10px;
-      max-height: 390px; overflow-y: auto; padding: 4px 2px 10px;
-    }
-    .msg-row { display: flex; flex-direction: column; max-width: 89%; }
+    .chat-stream { display: flex; flex-direction: column; gap: 9px; max-height: 360px; overflow-y: auto; padding: 4px 2px; }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
     .msg-bot { align-self: flex-start; }
     .msg-user { align-self: flex-end; }
-    .bubble {
-      padding: 11px 14px; border-radius: 16px; font-size: 0.93rem; line-height: 1.45;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    .bubble { padding: 10px 13px; border-radius: 15px; font-size: 0.92rem; }
+    .msg-bot .bubble { background: var(--bot-bg); border: 1px solid #dbeafe; border-bottom-left-radius: 4px; }
+    .msg-user .bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .inline-bridge {
+      margin-top: 7px; background: #f0fdf4; border: 1px solid #86efac;
+      border-radius: 10px; padding: 8px 10px; font-size: 0.84rem;
     }
-    .msg-bot .bubble {
-      background: var(--bot-bg); color: #0f172a; border-bottom-left-radius: 4px;
-      border: 1px solid #dbeafe;
-    }
-    .msg-user .bubble {
-      background: var(--user-bg); color: #fff; border-bottom-right-radius: 4px;
-    }
-    .bridge-card {
-      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px;
-      padding: 11px 13px; margin-top: 8px; font-size: 0.88rem;
-    }
-    .bridge-en { font-weight: 800; color: var(--primary-dark); font-size: 0.98rem; margin: 4px 0; }
-    .msg-meta { font-size: 0.72rem; color: var(--muted); margin: 3px 4px 0; }
-    .msg-user .msg-meta { text-align: right; }
-    .quick-replies { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .typing-bar { font-size: 0.83rem; color: var(--muted); padding: 6px 4px; font-style: italic; }
+    .quick-replies { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
     .qr-btn {
       border: 1.5px solid #bfdbfe; background: #fff; color: var(--primary-dark);
-      border-radius: 20px; padding: 8px 13px; font-size: 0.86rem; font-weight: 600;
-      cursor: pointer; text-align: left;
+      border-radius: 18px; padding: 7px 12px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
     }
-    .qr-btn:hover { background: #eff6ff; border-color: var(--primary); }
-    .chat-composer {
-      display: flex; gap: 8px; align-items: center; margin-top: 12px;
-      padding-top: 10px; border-top: 1px solid #e2e8f0;
-    }
+    .chat-composer { display: flex; gap: 8px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
     .chat-composer input { margin-top: 0; flex: 1; }
-    .confirm-box {
-      background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px;
-      padding: 12px; margin-top: 10px;
-    }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-    .badge-ok { background: var(--green-bg); color: var(--green); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn); }
-    .roadmap-box {
-      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 14px;
-      padding: 14px; margin-top: 12px;
-    }
-    .step-item {
-      background: #fff; border-radius: 10px; padding: 10px 12px;
-      margin-top: 8px; border-left: 3px solid var(--green); font-size: 0.89rem;
-    }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
-    .tab-btn {
-      padding: 8px 12px; border-radius: 9px; border: 1.5px solid var(--border); background: #fff;
-      font-weight: 700; font-size: 0.84rem; white-space: nowrap; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .compact-scroll-box {
-      overflow-x: auto; -webkit-overflow-scrolling: touch;
-      border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 8px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
-    th { background: #f1f5f9; font-weight: 700; }
-    .mic-box { background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 12px; padding: 12px; margin-top: 10px; }
-    .alert-banner { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .stat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-    .stat-pill { background: #fff; border: 1px solid #fde68a; border-radius: 8px; padding: 5px 9px; font-size: 0.8rem; font-weight: 700; }
+    .compact-scroll-box { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    th { background: #f1f5f9; }
   </style>
 </head>
 <body>
@@ -167,52 +136,308 @@
       <div class="brand-row">
         <div>
           <h1 class="brand-title">FEA Student Connect</h1>
-          <p class="brand-sub">Batch 233304B • औंड़िहार, ग़ाज़ीपुर • Personal Learning Companion</p>
+          <p class="brand-sub">Batch 233304B • औंड़िहार, ग़ाज़ीपुर • Admission, Retention &amp; Companion</p>
         </div>
-        <button type="button" class="btn-icon" onclick="openAdminGate()" title="Facilitator View">⚙️</button>
-      </div>
-      <div class="controls-row">
-        <select id="langSelect" onchange="changeAppLang(this.value)" style="max-width: 195px; margin-top: 0;">
-          <option value="mix">🌐 Hindi + Simple English</option>
-          <option value="hi">🇮🇳 सहज हिंदी</option>
-          <option value="en">🇬🇧 English Practice</option>
-        </select>
-        <button type="button" class="btn-icon" id="voiceToggleBtn" onclick="toggleTTS()" title="Voice On/Off">🔊</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-icon" id="voiceToggleBtn" onclick="toggleTTS()" title="Voice On/Off">🔊</button>
+          <button type="button" class="btn-icon" onclick="openAdminGate()" title="Facilitator Dashboard">⚙️</button>
+        </div>
       </div>
     </div>
 
-    <!-- VIEW 1: SIMPLE ENTRY & IDENTITY LOOKUP -->
+    <!-- VIEW 1: CLEAN HOME SCREEN -->
     <div id="viewHome">
       <div class="card">
-        <div class="notice-box" id="homeTimeGreeting">
-          नमस्ते! 😊 आइए मिलकर सहज बातचीत करें, कुछ नया समझें और धीरे-धीरे अपनी English बेहतर बनाएँ।
-        </div>
+        <div class="notice-box" id="homeTimeGreeting"></div>
 
-        <label>आपका नाम या Student ID / मोबाइल नंबर *</label>
-        <input type="text" id="entryIdentityInput" placeholder="जैसे: राहुल, 980884 या 10 अंकों का नंबर" />
+        <label>अपना नाम या Student ID / मोबाइल नंबर लिखें *</label>
+        <input type="text" id="homeUserInput" placeholder="जैसे: राहुल कुमार, 980884 या 10 अंकों का नंबर" />
 
-        <label>क्या आपका रिकॉर्ड पहले से जुड़ा है?</label>
-        <select id="entryRecordMode">
-          <option value="auto">पहले मेरा रिकॉर्ड देखें (Match Profile)</option>
-          <option value="new">मैं नया हूँ — पहले हल्का परिचय/स्क्रीनिंग करें</option>
-          <option value="guest">Guest के रूप में सीधे बातचीत शुरू करें</option>
-        </select>
-
-        <button type="button" class="btn btn-primary" id="btnStartCompanion" onclick="startUnifiedCompanion()" style="width:100%; margin-top:14px;">
+        <button type="button" class="btn btn-primary" id="btnHomeStart" onclick="startFromHome()" style="width:100%; margin-top:14px;">
           Let's Start →
         </button>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <button type="button" class="btn btn-outline" onclick="openScreeningWizard()">
+            📋 नया एडमिशन स्क्रीनिंग (27 बिंदु)
+          </button>
+          <button type="button" class="btn btn-outline" onclick="openCompanionChat()">
+            💬 सहज बातचीत व English अभ्यास
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- VIEW 2: UNIFIED PERSONAL LEARNING COMPANION -->
+    <!-- VIEW 2: 4-SECTION BILINGUAL ADMISSION & RETENTION RISK SCREENING -->
+    <div id="viewScreening" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="color:var(--primary);">📋 Admission &amp; Retention Screening</strong>
+          <button type="button" class="btn-outline" onclick="showView('viewHome')">← Home</button>
+        </div>
+
+        <div class="step-bar">
+          <div class="step-pill active" id="pillSec1">A. परिचय</div>
+          <div class="step-pill" id="pillSec2">B. लक्ष्य</div>
+          <div class="step-pill" id="pillSec3">C. बैच फिट</div>
+          <div class="step-pill" id="pillSec4">D. जोखिम व तैयारी</div>
+        </div>
+
+        <!-- SECTION A -->
+        <div id="secA">
+          <label>1. Student Name <span class="sub-lbl">(पूरा नाम) *</span></label>
+          <input type="text" id="q1_name" placeholder="जैसे: राहुल कुमार" />
+
+          <label>2. Mobile Number <span class="sub-lbl">(10 अंकों का मोबाइल / WhatsApp नंबर) *</span></label>
+          <input type="text" id="q2_mobile" placeholder="10 अंकों का नंबर (हिंदी/अंग्रेज़ी अंक अपने-आप साफ़ होंगे)" />
+
+          <label>3. Phone Ownership <span class="sub-lbl">(घर पर अभ्यास के लिए फ़ोन की उपलब्धता)</span></label>
+          <select id="q3_phone">
+            <option value="Own personal smartphone">Own personal smartphone (अपना खुद का स्मार्टफ़ोन)</option>
+            <option value="Family shared smartphone">Family shared smartphone (परिवार का साझा स्मार्टफ़ोन)</option>
+            <option value="Basic keypad phone / No phone at home">Basic keypad phone / No phone at home (साधारण फ़ोन / घर पर फ़ोन नहीं)</option>
+          </select>
+
+          <label>4. Village / Locality <span class="sub-lbl">(गाँव / मोहल्ला) *</span></label>
+          <select id="q4_village_sel" onchange="toggleOtherVillage(this.value)">
+            <option value="Aunrihar">Aunrihar (औंड़िहार)</option>
+            <option value="Khanpur">Khanpur (खानपुर)</option>
+            <option value="Saidpur">Saidpur (सैदपुर)</option>
+            <option value="Chakiya">Chakiya (चकिया)</option>
+            <option value="Ghazipur">Ghazipur (ग़ाज़ीपुर)</option>
+            <option value="Other">Other (अन्य गाँव — नीचे लिखें)</option>
+          </select>
+          <input type="text" id="q4_village_other" class="hidden" placeholder="अपने गाँव या मोहल्ले का नाम लिखें" />
+
+          <div class="grid-2">
+            <div>
+              <label>5. Age <span class="sub-lbl">(उम्र - केवल अंकों में, जैसे 18)</span></label>
+              <input type="text" id="q5_age" placeholder="जैसे: 18 या जन्म वर्ष 2008" />
+            </div>
+            <div>
+              <label>6. Highest Education <span class="sub-lbl">(अब तक की शिक्षा)</span></label>
+              <select id="q6_edu">
+                <option value="Class 10">Class 10 (10वीं पास)</option>
+                <option value="Class 12">Class 12 (12वीं पास)</option>
+                <option value="Graduate">Graduate (स्नातक)</option>
+                <option value="Postgraduate">Postgraduate (परास्नातक)</option>
+                <option value="Currently Studying">Currently Studying (अभी पढ़ाई जारी है)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="goScreenStep(2)" style="width:100%; margin-top:16px;">आगे: खंड B (लक्ष्य व सीखने का तरीका) →</button>
+        </div>
+
+        <!-- SECTION B -->
+        <div id="secB" class="hidden">
+          <label>7. Main reason for joining FEA? <span class="sub-lbl">(जुड़ने का मुख्य कारण)</span></label>
+          <select id="q7_reason">
+            <option value="Improve spoken English">Improve spoken English (अंग्रेज़ी बोलना सुधारना)</option>
+            <option value="Improve communication skills">Improve communication skills (संचार कौशल सुधारना)</option>
+            <option value="Prepare for interviews">Prepare for interviews (इंटरव्यू की तैयारी)</option>
+            <option value="Prepare for employment">Prepare for employment (नौकरी की तैयारी)</option>
+            <option value="Improve computer skills">Improve computer skills (कंप्यूटर कौशल सुधारना)</option>
+            <option value="Other">Other (अन्य)</option>
+          </select>
+
+          <label>8. Main goal for next 6–12 months? <span class="sub-lbl">(अगले 6–12 महीनों का लक्ष्य)</span></label>
+          <select id="q8_goal">
+            <option value="Better performance in college/studies">Better performance in college/studies (कॉलेज/पढ़ाई में बेहतर प्रदर्शन)</option>
+            <option value="Private sector job / interview">Private sector job / interview (प्राइवेट नौकरी / इंटरव्यू)</option>
+            <option value="Government exam preparation">Government exam preparation (सरकारी परीक्षा की तैयारी)</option>
+            <option value="Business / self-confidence">Business / self-confidence (खुद का काम / आत्मविश्वास)</option>
+          </select>
+
+          <label>9. How important is this goal to you? <span class="sub-lbl">(लक्ष्य कितना महत्वपूर्ण है)</span></label>
+          <select id="q9_importance">
+            <option value="Very important">Very important (बहुत महत्वपूर्ण)</option>
+            <option value="Important">Important (महत्वपूर्ण)</option>
+            <option value="Somewhat important">Somewhat important (ठीक-ठाक)</option>
+            <option value="Not very important">Not very important (ज़्यादा नहीं)</option>
+          </select>
+
+          <label>10. Computer learning expectation at FEA? <span class="sub-lbl">(कंप्यूटर सीखने की अपेक्षा)</span></label>
+          <select id="q10_computer">
+            <option value="Both English and computer learning">I want both English and computer learning (अंग्रेज़ी और कंप्यूटर दोनों)</option>
+            <option value="Mainly English / communication">I mainly want English / communication (मुख्य रूप से अंग्रेज़ी)</option>
+            <option value="Mainly computer learning">I mainly want computer learning (मुख्य रूप से कंप्यूटर)</option>
+            <option value="Computer learning is not important">Computer learning is not important to me (ज़रूरी नहीं)</option>
+            <option value="Not sure">I am not sure (पक्का नहीं है)</option>
+          </select>
+
+          <label>11. Comfort with learning in English? <span class="sub-lbl">(अंग्रेज़ी में सहजता)</span></label>
+          <select id="q11_comfort">
+            <option value="Not comfortable">Not comfortable (बिल्कुल शुरुआत - A0)</option>
+            <option value="Not very comfortable">Not very comfortable (थोड़ी झिझक - A1)</option>
+            <option value="Somewhat comfortable">Somewhat comfortable (छोटे वाक्य - A1–A2)</option>
+            <option value="Comfortable">Comfortable (बातचीत कर लेता हूँ - B1)</option>
+            <option value="Very comfortable">Very comfortable (काफ़ी सहज - B2)</option>
+          </select>
+
+          <label>12. What stops you most while speaking English? <span class="sub-lbl">(बोलते समय मुख्य रुकावट)</span></label>
+          <select id="q12_blocker">
+            <option value="Fear of making mistakes / hesitation">Fear of making mistakes / hesitation (गलती का डर / झिझक)</option>
+            <option value="Lack of vocabulary">Lack of vocabulary (सही शब्द याद न आना)</option>
+            <option value="Grammar confusion">Grammar confusion (व्याकरण समझ न आना)</option>
+            <option value="No environment to practice at home">No environment to practice at home (घर पर माहौल न होना)</option>
+          </select>
+
+          <label>13. How do you prefer to learn best? <span class="sub-lbl">(सीखने का पसंदीदा तरीका)</span></label>
+          <select id="q13_style">
+            <option value="Speaking practice and interactive games">Speaking practice and interactive games (बोलकर अभ्यास और गेम)</option>
+            <option value="Listening to short audio/video stories">Listening to short audio/video stories (छोटे ऑडियो/वीडियो सुनकर)</option>
+            <option value="Writing and making notes">Writing and making notes (लिखकर और नोट्स बनाकर)</option>
+            <option value="Practicing in pairs with a friend">Practicing in pairs with a friend (दोस्त के साथ जोड़ी में)</option>
+          </select>
+
+          <label>14. Comfort using a smartphone? <span class="sub-lbl">(स्मार्टफ़ोन चलाने में सहजता)</span></label>
+          <select id="q14_phone_comfort">
+            <option value="Very comfortable">Very comfortable (बहुत सहज)</option>
+            <option value="Comfortable">Comfortable (सहज)</option>
+            <option value="Somewhat comfortable">Somewhat comfortable (थोड़ा-बहुत)</option>
+            <option value="Not very comfortable">Not very comfortable (कठिन लगता है)</option>
+            <option value="Not comfortable">Not comfortable (नहीं चला पाता)</option>
+          </select>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <button type="button" class="btn btn-outline" onclick="goScreenStep(1)">← पिछला</button>
+            <button type="button" class="btn btn-primary" onclick="goScreenStep(3)">आगे: खंड C (बैच फिट) →</button>
+          </div>
+        </div>
+
+        <!-- SECTION C -->
+        <div id="secC" class="hidden">
+          <label>15. Days per week you can normally attend? <span class="sub-lbl">(सप्ताह में कितने दिन आ सकते हैं)</span></label>
+          <select id="q15_avail">
+            <option value="5-6 days">5–6 days (नियमित 5–6 दिन)</option>
+            <option value="3-4 days">3–4 days (3–4 दिन)</option>
+            <option value="2 days">2 days (केवल 2 दिन)</option>
+            <option value="1 day">1 day (केवल 1 दिन)</option>
+            <option value="Difficult to attend regularly">It is difficult to attend regularly (नियमित आना कठिन है)</option>
+          </select>
+
+          <label>16. Which session timing suits you best? <span class="sub-lbl">(सबसे सुविधाजनक बैच समय)</span></label>
+          <select id="q16_slot">
+            <option value="Morning Batch (S.1)">Morning Batch (S.1 - सुबह)</option>
+            <option value="Afternoon Batch (S.2)">Afternoon Batch (S.2 - दोपहर)</option>
+            <option value="Evening Batch (S.3)">Evening Batch (S.3 - शाम)</option>
+            <option value="Flexible">Flexible (कोई भी बैच समय चलेगा)</option>
+          </select>
+
+          <label>17. Confidence in continuing regularly? <span class="sub-lbl">(नियमित आने का आत्मविश्वास)</span></label>
+          <select id="q17_conf">
+            <option value="Very confident">Very confident (पूरा विश्वास है)</option>
+            <option value="Confident">Confident (विश्वास है)</option>
+            <option value="Somewhat confident">Somewhat confident (थोड़ा संदेह है)</option>
+            <option value="Not very confident">Not very confident (कम विश्वास)</option>
+            <option value="Not confident">Not confident (पक्का नहीं)</option>
+          </select>
+
+          <label>18. Time to reach FEA centre? <span class="sub-lbl">(सेंटर पहुँचने में लगने वाला समय)</span></label>
+          <select id="q18_travel">
+            <option value="<15 min">Less than 15 minutes (15 मिनट से कम)</option>
+            <option value="15-30 min">15–30 minutes (15–30 मिनट)</option>
+            <option value="30-45 min">30–45 minutes (30–45 मिनट)</option>
+            <option value=">60 min">More than 60 minutes (1 घंटे से ज़्यादा)</option>
+          </select>
+
+          <label>19. Mode of transport? <span class="sub-lbl">(आने-जाने का साधन)</span></label>
+          <select id="q19_transport">
+            <option value="On foot">On foot (पैदल)</option>
+            <option value="Bicycle">Bicycle (साइकिल)</option>
+            <option value="Bike or Scooty">Bike or Scooty (बाइक/स्कूटी)</option>
+            <option value="Auto, Bus or Train">Auto, Bus or Train (ऑटो, बस या ट्रेन)</option>
+          </select>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <button type="button" class="btn btn-outline" onclick="goScreenStep(2)">← पिछला</button>
+            <button type="button" class="btn btn-primary" onclick="goScreenStep(4)">आगे: खंड D (जोखिम व तैयारी) →</button>
+          </div>
+        </div>
+
+        <!-- SECTION D -->
+        <div id="secD" class="hidden">
+          <label>20. If friends stop attending FEA, what will you do? <span class="sub-lbl">(दोस्त छोड़ दें तो आप क्या करेंगे)</span></label>
+          <select id="q20_friend">
+            <option value="Will continue">I will continue attending (मैं आता रहूँगा/रहूँगी)</option>
+            <option value="Probably continue">I will probably continue (शायद जारी रखूँगा)</option>
+            <option value="Not sure">I am not sure (पक्का नहीं कह सकता)</option>
+            <option value="Probably stop">I will probably stop (शायद मैं भी रुक जाऊँ)</option>
+            <option value="May stop">I may stop (बंद कर सकता हूँ)</option>
+          </select>
+
+          <label>21. Household or family responsibilities affecting attendance? <span class="sub-lbl">(घरेलू/पारिवारिक ज़िम्मेदारी)</span></label>
+          <select id="q21_family_resp">
+            <option value="No">No (कोई रुकावट नहीं)</option>
+            <option value="Sometimes">Sometimes (कभी-कभी)</option>
+            <option value="Often">Often (अक्सर)</option>
+            <option value="Yes, significantly">Yes, significantly (काफ़ी ज़्यादा ज़िम्मेदारी है)</option>
+          </select>
+
+          <label>22. Family aware &amp; supportive of daily 1.5–2 hr, 1-year commitment? <span class="sub-lbl">(परिवार की सहमति)</span></label>
+          <select id="q22_family_support">
+            <option value="Fully aware & supportive">Yes, fully supportive (हाँ, पूरी तरह सहमत)</option>
+            <option value="Need to talk">Need to talk with them (अभी बात करनी बाकी है)</option>
+            <option value="May object">They might object later (शायद बाद में मना करें)</option>
+          </select>
+
+          <label>23. During harvesting / busy agricultural periods, likelihood of missing classes? <span class="sub-lbl">(कटाई/खेती का जोखिम)</span></label>
+          <select id="q23_harvest">
+            <option value="Very unlikely">Very unlikely (बिल्कुल नहीं छूटेगी)</option>
+            <option value="Unlikely">Unlikely (कम संभावना)</option>
+            <option value="Sometimes">Sometimes (कभी-कभी)</option>
+            <option value="Likely">Likely (काफ़ी संभावना है)</option>
+            <option value="Very likely">Very likely (पक्का काम रहेगा)</option>
+          </select>
+
+          <label>24. How will you manage FEA during examinations? <span class="sub-lbl">(परीक्षा के समय प्रबंधन)</span></label>
+          <select id="q24_exam">
+            <option value="Plan and continue">I will plan and continue attending (योजना बनाकर जारी रखूँगा)</option>
+            <option value="Miss a few but continue">I may miss a few classes but will continue (कुछ छूटेंगी पर जारी रखूँगा)</option>
+            <option value="Not sure">I am not sure (पक्का नहीं)</option>
+            <option value="Stop temporarily">I may stop temporarily (अस्थायी रूप से रुक सकता हूँ)</option>
+            <option value="May not attend">I may not be able to attend (नहीं आ पाऊँगा)</option>
+          </select>
+
+          <label>25. If you face difficulty continuing, what will you do first? <span class="sub-lbl">(कठिनाई आने पर पहला कदम)</span></label>
+          <select id="q25_support_plan">
+            <option value="Talk to the FEA team">Talk to the FEA team (FEA टीम/टीचर से बात करूँगा)</option>
+            <option value="Talk to my family">Talk to my family (परिवार से बात करूँगा)</option>
+            <option value="Talk to a friend">Talk to a friend (दोस्त से बात करूँगा)</option>
+            <option value="Try to manage myself">Try to manage myself (खुद संभालने की कोशिश करूँगा)</option>
+            <option value="I am not sure">I am not sure (पता नहीं)</option>
+          </select>
+
+          <label>26. Any personal, family, work or travel situation affecting regularity? <span class="sub-lbl">(अन्य विशेष स्थिति)</span></label>
+          <input type="text" id="q26_notes" placeholder="जैसे: BA परीक्षा, घर का काम, दूर का सफ़र, या No" />
+
+          <label>27. How ready are you to join after understanding commitment? <span class="sub-lbl">(अंतिम तैयारी)</span></label>
+          <select id="q27_readiness">
+            <option value="Very ready">Very ready (पूरी तरह तैयार हूँ)</option>
+            <option value="Ready">Ready (तैयार हूँ)</option>
+            <option value="Somewhat ready">Somewhat ready (थोड़ा तैयार हूँ)</option>
+            <option value="Not sure">Not sure (पक्का नहीं)</option>
+            <option value="Not ready">Not ready (अभी तैयार नहीं)</option>
+          </select>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <button type="button" class="btn btn-outline" onclick="goScreenStep(3)">← पिछला</button>
+            <button type="button" class="btn btn-green" id="btnSubmitScreening27" onclick="submitFullScreening()">✅ स्कोर व एक्शन प्लान देखें</button>
+          </div>
+        </div>
+
+        <!-- RESULT OUTPUT CARD -->
+        <div id="screeningResultPanel" class="result-panel hidden"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: CONVERSATIONAL COMPANION (CLEAN STATE-MANAGED) -->
     <div id="viewCompanion" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <span class="badge badge-ok" id="companionLevelBadge">Level: A0–A1 • Companion</span>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-outline" onclick="startUnifiedCompanion()" title="New Chat">↻</button>
-            <button type="button" class="btn-outline" onclick="showView('viewHome')">← Home</button>
-          </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span class="badge tier-GREEN" id="compBadge">FEA Companion • Batch 233304B</span>
+          <button type="button" class="btn-outline" onclick="showView('viewHome')">← Home</button>
         </div>
 
         <div class="companion-stage state-idle" id="companionAvatarStage">
@@ -223,97 +448,44 @@
               <path d="M15 28 C16 14, 48 14, 49 28 C44 21, 20 21, 15 28 Z" fill="#1e3a8a" />
               <circle cx="25.5" cy="32" r="2.2" fill="#0f172a" />
               <circle cx="38.5" cy="32" r="2.2" fill="#0f172a" />
-              <path class="avatar-mouth-idle" d="M26 39 Q32 44 38 39" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" />
-              <ellipse class="avatar-mouth-speak" cx="32" cy="40" rx="4" ry="3.2" fill="#dc2626" />
+              <path d="M26 39 Q32 44 38 39" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round" />
             </g>
           </svg>
           <div>
-            <strong id="avatarCompanionTitle" style="font-size:0.96rem;">FEA साथी</strong>
-            <div id="avatarStatusLabel" style="font-size:0.78rem; color:var(--muted);">शांत और सुनने के लिए तैयार</div>
+            <strong>FEA साथी</strong>
+            <div id="compSubStatus" style="font-size:0.78rem; color:var(--muted);">सहज बातचीत व English अभ्यास</div>
           </div>
         </div>
 
-        <div class="mode-strip" id="companionModeStrip">
-          <button type="button" class="mode-chip active" data-mode="talk" onclick="switchCompanionMode('talk', this)">💬 Let's Talk</button>
-          <button type="button" class="mode-chip" data-mode="english" onclick="switchCompanionMode('english', this)">🗣️ Improve My English</button>
-          <button type="button" class="mode-chip" data-mode="growth" onclick="switchCompanionMode('growth', this)">🌱 Learn &amp; Grow</button>
-          <button type="button" class="mode-chip" data-mode="future" onclick="switchCompanionMode('future', this)">🎯 My Future</button>
+        <div class="chat-stream" id="chatMessages"></div>
+        <div id="typingIndicator" class="typing-bar hidden">😊 सोच रहा हूँ...</div>
+        <div class="quick-replies" id="contextChips"></div>
+
+        <div class="chat-composer">
+          <button type="button" class="btn-icon" id="btnCompMic" onclick="toggleCompMic()">🎙️</button>
+          <input type="text" id="messageInput" placeholder="हिंदी या English में लिखें..." onkeydown="if(event.key==='Enter'){sendCompanionMessage();}" />
+          <button type="button" class="btn btn-primary" id="btnSendMsg" onclick="sendCompanionMessage()">Send</button>
         </div>
-
-        <div id="identityConfirmCard" class="confirm-box hidden">
-          <div id="identityConfirmText" style="font-size:0.9rem; font-weight:600;"></div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <button type="button" class="btn btn-green" style="flex:1; padding:8px;" onclick="confirmMatchedIdentity(true)">हाँ, मैं हूँ</button>
-            <button type="button" class="btn btn-outline" style="flex:1; padding:8px;" onclick="confirmMatchedIdentity(false)">नहीं, नया परिचय</button>
-          </div>
-        </div>
-
-        <div class="chat-stream" id="companionChatStream"></div>
-
-        <div id="englishBridgeCard" class="bridge-card hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="color:var(--green);">✨ आपकी बात, आपकी English</strong>
-            <span id="bridgeLevelTag" class="badge badge-ok">A0–A1</span>
-          </div>
-          <div id="bridgeHindiText" style="font-size:0.84rem; color:#334155; margin-top:4px;"></div>
-          <div class="bridge-en" id="bridgeEnglishText"></div>
-          <div id="bridgeVocabText" style="font-size:0.82rem; color:#0f172a;"></div>
-          <div style="display:flex; gap:7px; margin-top:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.82rem;" onclick="listenBridgeSentence()">🔊 Listen</button>
-            <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.82rem;" onclick="speakBridgeAttempt()">🎙️ Speak</button>
-            <button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:0.82rem;" onclick="skipBridgeSentence()">Skip</button>
-          </div>
-        </div>
-
-        <div class="quick-replies" id="companionQuickReplies"></div>
-
-        <div class="chat-composer" id="companionComposer">
-          <button type="button" class="btn-icon" id="btnCompanionMic" onclick="toggleCompanionMic()" title="बोलकर जवाब दें">🎙️</button>
-          <input type="text" id="companionInput" placeholder="हिंदी या English में लिखें..." onkeydown="if(event.key==='Enter'){handleCompanionUserInput();}" />
-          <button type="button" class="btn btn-primary" onclick="handleCompanionUserInput()">भेजें</button>
-        </div>
-
-        <div id="companionSummaryCard" class="roadmap-box hidden"></div>
       </div>
     </div>
 
-    <!-- VIEW 3: FACILITATOR / ADMIN PORTAL -->
+    <!-- VIEW 4: ADMIN / FACILITATOR DASHBOARD -->
     <div id="viewAdmin" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 style="margin:0; font-size:1.1rem;">🔑 Facilitator &amp; Retention View</h2>
+          <h2 style="margin:0; font-size:1.08rem;">🔑 Facilitator Retention &amp; Screening Dashboard</h2>
           <div style="display:flex; gap:6px;">
             <button type="button" class="btn-outline" onclick="lockAdminSession()">🔒 Lock</button>
             <button type="button" class="btn-outline" onclick="showView('viewHome')">← Home</button>
           </div>
         </div>
 
-        <div class="alert-banner" id="adminAlertBanner" style="margin-top:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>📢 Learner Insights Summary</strong>
-            <button type="button" class="btn-outline" id="btnCopyAlertSummary" onclick="copyAlertSummary()">📋 Copy Summary</button>
-          </div>
-          <div class="stat-pills" id="adminAlertCounters"><span class="stat-pill">Loading stats...</span></div>
-          <div id="adminAlertTopics" style="font-size:0.82rem; color:#78350f;"></div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-outline" id="btnRefreshAdmin" onclick="loadAdminDashboard()">🔄 Refresh Data</button>
         </div>
 
-        <div class="tabs">
-          <button type="button" class="tab-btn active" onclick="switchAdminTab('records', this)">🗂️ Records</button>
-          <button type="button" class="tab-btn" onclick="switchAdminTab('health', this)">🩺 System Check</button>
-        </div>
-
-        <div id="adminTabRecords">
-          <button type="button" class="btn-outline" id="btnRefreshScreeningCounselling" onclick="loadRecentScreeningAndCounselling()">🔄 Refresh Records</button>
-          <h4 style="margin:12px 0 4px;">Recent Screening &amp; Onboarding</h4>
-          <div class="compact-scroll-box" id="adminScreeningTableBox">Loading...</div>
-          <h4 style="margin:14px 0 4px;">Recent Check-Ins &amp; Next Steps</h4>
-          <div class="compact-scroll-box" id="adminCounsellingTableBox">Loading...</div>
-        </div>
-
-        <div id="adminTabHealth" class="hidden">
-          <button type="button" class="btn btn-primary" id="btnRunSystemCheck" onclick="runAdminSystemCheck()" style="width:100%;">🩺 Run Full System Check</button>
-          <div id="systemCheckResults" style="margin-top:12px;">Tap button to inspect system health.</div>
-        </div>
+        <h4 style="margin:12px 0 4px;">Recent Admission &amp; Risk Triage</h4>
+        <div class="compact-scroll-box" id="adminScreeningTableBox">Loading...</div>
       </div>
     </div>
   </div>
@@ -321,784 +493,515 @@
   <script>
     const APPS_SCRIPT_API_URL =
       "https://script.google.com/macros/s/AKfycbwHhgV_iA4S-XP6uoiRqJcWlIyCB9j0ao76h4ecK8d_rE8ionRsrCYdbf4TImPSXceA/exec";
-
-    // Admin / Facilitator access PIN (change as needed)
     const ADMIN_ACCESS_PIN = "233304";
 
-    const AppState = {
-      lang: "mix",
-      ttsEnabled: true,
+    const State = {
+      tts: true,
       adminUnlocked: false,
-      latestAlertText: ""
+      studentName: "",
+      studentLevel: "A0-A1",
+      history: []
     };
 
-    const Session = {
-      mode: "talk",
-      stage: "intro_name",
-      matchedCandidate: null,
-      profile: {
-        name: "",
-        firstName: "",
-        studentId: "",
-        mobile: "",
-        isExisting: false,
-        cefrLevel: "A0–A1",
-        village: "",
-        routineContext: "",
-        mainDifficulty: "",
-        secondaryDifficulty: "",
-        lifeSkillFocus: "",
-        careerGoal: "",
-        planB: "",
-        feelingAfter: "",
-        nextAction: "",
-        sessionSuggestion: "",
-        latestEnglishSentence: ""
-      }
-    };
-
-    function escapeHtml(val) {
-      return String(val === null || val === undefined ? "" : val)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    function esc(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
-    function getISTHour() {
+    function getISTGreeting() {
+      let hr = new Date().getHours();
       try {
-        const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false });
-        return parseInt(fmt.format(new Date()), 10);
-      } catch (_) {
-        return new Date().getHours();
-      }
-    }
-
-    function getTimeAwareOpening() {
-      const hr = getISTHour();
+        hr = parseInt(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", hour12: false }).format(new Date()), 10);
+      } catch (_) {}
       if (hr >= 5 && hr < 12) return "सुप्रभात! 😊 आज सुबह की शुरुआत कैसी चल रही है?";
       if (hr >= 12 && hr < 17) return "नमस्ते! 😊 अभी तक आपका दिन कैसा चल रहा है?";
       if (hr >= 17 && hr < 21) return "नमस्ते! 😊 आज का दिन कैसा रहा?";
-      return "नमस्ते! 😊 अभी जाग रहे हैं? थोड़ी सहज बातचीत करें?";
+      return "नमस्ते! 😊 आइए सहज बातचीत और नए प्रवेश की शुरुआत करें।";
     }
 
-    function setAvatarState(stateName, labelText) {
-      const stage = document.getElementById("companionAvatarStage");
-      const lbl = document.getElementById("avatarStatusLabel");
-      if (!stage) return;
-      stage.classList.remove("state-idle", "state-speaking", "state-listening", "state-encouraging");
-      stage.classList.add("state-" + (stateName || "idle"));
-      if (lbl && labelText) lbl.textContent = labelText;
-    }
-
-    function speakText(text, onDone) {
+    function speakText(text) {
       try {
-        if (!AppState.ttsEnabled || !("speechSynthesis" in window) || !text) {
-          if (typeof onDone === "function") onDone();
-          return;
-        }
+        if (!State.tts || !("speechSynthesis" in window) || !text) return;
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(String(text));
-        utter.lang = AppState.lang === "en" ? "en-IN" : "hi-IN";
-        utter.rate = 0.95;
-        setAvatarState("speaking", "बोल रहे हैं...");
-        utter.onend = () => {
-          setAvatarState("idle", "सुनने के लिए तैयार");
-          if (typeof onDone === "function") onDone();
-        };
-        utter.onerror = () => {
-          setAvatarState("idle", "सुनने के लिए तैयार");
-          if (typeof onDone === "function") onDone();
-        };
-        window.speechSynthesis.speak(utter);
-      } catch (_) {
-        setAvatarState("idle", "सुनने के लिए तैयार");
-        if (typeof onDone === "function") onDone();
-      }
+        const u = new SpeechSynthesisUtterance(String(text));
+        u.lang = "hi-IN";
+        u.rate = 0.96;
+        const st = document.getElementById("companionAvatarStage");
+        if (st) st.classList.add("state-speaking");
+        u.onend = () => { if (st) st.classList.remove("state-speaking"); };
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
     }
 
     function toggleTTS() {
-      AppState.ttsEnabled = !AppState.ttsEnabled;
-      document.getElementById("voiceToggleBtn").textContent = AppState.ttsEnabled ? "🔊" : "🔇";
-      if (!AppState.ttsEnabled && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        setAvatarState("idle", "Voice बंद है");
-      }
+      State.tts = !State.tts;
+      document.getElementById("voiceToggleBtn").textContent = State.tts ? "🔊" : "🔇";
+      if (!State.tts && "speechSynthesis" in window) window.speechSynthesis.cancel();
     }
 
-    function changeAppLang(val) {
-      AppState.lang = val || "mix";
-    }
-
-    function showView(viewId) {
-      ["viewHome", "viewCompanion", "viewAdmin"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", id !== viewId);
+    function showView(id) {
+      ["viewHome", "viewScreening", "viewCompanion", "viewAdmin"].forEach((v) => {
+        const el = document.getElementById(v);
+        if (el) el.classList.toggle("hidden", v !== id);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function callBackendEndpoint(actionName, payload, onSuccess, onFailure) {
-      const safePayload = payload || {};
-      if (
-        window.google &&
-        window.google.script &&
-        window.google.script.run &&
-        typeof window.google.script.run[actionName] === "function"
-      ) {
-        try {
-          window.google.script.run
-            .withSuccessHandler((res) => { if (typeof onSuccess === "function") onSuccess(res); })
-            .withFailureHandler((err) => { if (typeof onFailure === "function") onFailure((err && err.message) || "Backend error"); })[actionName](safePayload);
-          return;
-        } catch (e) {
-          if (typeof onFailure === "function") onFailure(e.message || "Script run failed");
-          return;
-        }
+    function callBackend(action, payload, onOk, onErr) {
+      if (window.google && window.google.script && window.google.script.run && typeof window.google.script.run[action] === "function") {
+        window.google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr)[action](payload || {});
+        return;
       }
-
       fetch(APPS_SCRIPT_API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: actionName, payload: safePayload })
+        body: JSON.stringify({ action, payload: payload || {} })
       })
-        .then((resp) => resp.text())
-        .then((txt) => {
-          let parsed = null;
-          try { parsed = JSON.parse(txt); } catch (_) { parsed = { status: "ok", raw: txt }; }
-          if (parsed && parsed.status === "error") {
-            if (typeof onFailure === "function") onFailure(parsed.message || "Request failed");
-            return;
-          }
-          if (typeof onSuccess === "function") onSuccess(parsed);
+        .then((r) => r.text())
+        .then((t) => {
+          let d = null;
+          try { d = JSON.parse(t); } catch (_) { d = { ok: true, raw: t }; }
+          if (d && d.status === "error") { if (onErr) onErr(d); return; }
+          if (onOk) onOk(d);
         })
-        .catch((err) => {
-          if (typeof onFailure === "function") onFailure((err && err.message) || "Network error");
-        });
+        .catch((e) => { if (onErr) onErr(e); });
     }
 
-    function appendMsg(sender, text, speakIt) {
-      const stream = document.getElementById("companionChatStream");
-      if (!stream) return;
-      const row = document.createElement("div");
-      row.className = "msg-row " + (sender === "bot" ? "msg-bot" : "msg-user");
-      row.innerHTML =
-        '<div class="bubble">' + escapeHtml(text) + "</div>" +
-        '<div class="msg-meta">' + (sender === "bot" ? "साथी" : "आप") + "</div>";
-      stream.appendChild(row);
-      stream.scrollTop = stream.scrollHeight;
-      if (sender === "bot" && speakIt) speakText(text);
-    }
-
-    function setChips(items) {
-      const wrap = document.getElementById("companionQuickReplies");
-      if (!wrap) return;
-      wrap.innerHTML = (items || [])
-        .map((it) => {
-          const label = typeof it === "string" ? it : it.label;
-          const val = typeof it === "string" ? it : it.val;
-          return '<button type="button" class="qr-btn" onclick="pickQuickOption(\'' + escapeHtml(val).replace(/'/g, "\\'") + "')\">" + escapeHtml(label) + "</button>";
-        })
-        .join("");
-    }
-
-    function pickQuickOption(val) {
-      const inp = document.getElementById("companionInput");
-      if (inp) inp.value = val;
-      handleCompanionUserInput();
-    }
-
-    function buildHindiToEnglishBridge(hindiText, level) {
-      const t = String(hindiText || "").toLowerCase();
-      let english = "I am learning English step by step.";
-      let vocab = "Step by step = धीरे-धीरे";
-
-      if (t.indexOf("शुरू") !== -1 || t.indexOf("चलिए") !== -1 || t.indexOf("ठीक है") !== -1) {
-        english = "Okay, let's get started!";
-        vocab = "Get started = शुरुआत करना • Okay = ठीक है";
-      } else if (t.indexOf("पापा") !== -1 || t.indexOf("पिता") !== -1) {
-        english = "I help my father every morning.";
-        vocab = "Every morning = हर सुबह • Help = मदद करना";
-      } else if (t.indexOf("माँ") !== -1 || t.indexOf("मम्मी") !== -1 || t.indexOf("घर") !== -1) {
-        english = "I help at home and study regularly.";
-        vocab = "Regularly = नियमित रूप से • Study = पढ़ाई करना";
-      } else if (t.indexOf("खेती") !== -1 || t.indexOf("खेत") !== -1) {
-        english = "I help with farming and practice English daily.";
-        vocab = "Farming = खेती • Practice = अभ्यास";
-      } else if (t.indexOf("डर") !== -1 || t.indexOf("झिझक") !== -1 || t.indexOf("शर्म") !== -1) {
-        english = "I want to speak English without fear.";
-        vocab = "Without fear = बिना डर के • Speak = बोलना";
-      } else if (t.indexOf("नौकरी") !== -1 || t.indexOf("जॉब") !== -1 || t.indexOf("इंटरव्यू") !== -1) {
-        english = "I want to build a good career with confidence.";
-        vocab = "Confidence = आत्मविश्वास • Career = करियर";
-      } else if (t.indexOf("गाँव") !== -1 || t.indexOf("औंड़िहार") !== -1 || t.indexOf("खानपुर") !== -1) {
-        english = "I live in a peaceful village and learn every day.";
-        vocab = "Peaceful = शांत • Every day = हर दिन";
-      }
-
-      Session.profile.latestEnglishSentence = english;
-      const card = document.getElementById("englishBridgeCard");
-      document.getElementById("bridgeLevelTag").textContent = level || Session.profile.cefrLevel || "A0–A1";
-      document.getElementById("bridgeHindiText").textContent = 'आपकी बात: "' + hindiText + '"';
-      document.getElementById("bridgeEnglishText").textContent = english;
-      document.getElementById("bridgeVocabText").textContent = "शब्द: " + vocab;
-      card.classList.remove("hidden");
-      return { english, vocab };
-    }
-
-    function listenBridgeSentence() {
-      if (!Session.profile.latestEnglishSentence) return;
-      speakText(Session.profile.latestEnglishSentence);
-    }
-
-    function speakBridgeAttempt() {
-      setAvatarState("encouraging", "शाबाश! बोलकर देखिए");
-      toggleCompanionMic();
-    }
-
-    function skipBridgeSentence() {
-      document.getElementById("englishBridgeCard").classList.add("hidden");
-      setAvatarState("idle", "कोई बात नहीं, आगे बढ़ते हैं");
-    }
-
-    function startUnifiedCompanion() {
-      const raw = (document.getElementById("entryIdentityInput").value || "").trim();
-      const mode = document.getElementById("entryRecordMode").value;
-
-      Session.mode = "talk";
-      Session.profile = {
-        name: "",
-        firstName: "",
-        studentId: "",
-        mobile: "",
-        isExisting: false,
-        cefrLevel: "A0–A1",
-        village: "",
-        routineContext: "",
-        mainDifficulty: "",
-        secondaryDifficulty: "",
-        lifeSkillFocus: "",
-        careerGoal: "",
-        planB: "",
-        feelingAfter: "",
-        nextAction: "",
-        sessionSuggestion: "",
-        latestEnglishSentence: ""
-      };
-
-      document.getElementById("companionChatStream").innerHTML = "";
-      document.getElementById("englishBridgeCard").classList.add("hidden");
-      document.getElementById("companionSummaryCard").classList.add("hidden");
-      document.getElementById("identityConfirmCard").classList.add("hidden");
-      document.getElementById("companionComposer").classList.remove("hidden");
-      document.getElementById("companionInput").value = "";
-      document.getElementById("companionLevelBadge").textContent = "Level: A0–A1 • Companion";
-      setChips([]);
-
-      showView("viewCompanion");
-      const greet = getTimeAwareOpening();
-
-      if (mode === "new") {
-        Session.stage = "screen_name";
-        appendMsg("bot", greet + " पहली बार जुड़े हैं? आइए थोड़ा परिचय करते हैं—आपका शुभ नाम क्या है?", true);
-        return;
-      }
-
-      if (mode === "guest") {
-        Session.stage = "talk_barrier";
-        Session.profile.name = raw || "Guest";
-        Session.profile.firstName = raw ? raw.split(/\s+/)[0] : "दोस्त";
-        appendMsg("bot", greet + " आज क्लास, पढ़ाई या रोज़मर्रा की किसी बात पर सहज चर्चा करते हैं। अभी किस चीज़ पर बात करना चाहेंगे?", true);
-        setChips([
-          { label: "🗣️ बोलने की झिझक", val: "इंग्लिश बोलते समय झिझक होती है" },
-          { label: "⏰ क्लास का समय/सफ़र", val: "क्लास के समय या आने-जाने में दिक्कत आती है" },
-          { label: "🏠 घर व रोज़ का रूटीन", val: "घर के काम या रूटीन के बारे में बात करनी है" },
-          { label: "🎯 आगे का लक्ष्य", val: "आगे क्या बनना है और कैसे तैयारी करें" }
-        ]);
-        return;
-      }
-
+    /* ---------------- ENTRY LOGIC ---------------- */
+    function startFromHome() {
+      const raw = (document.getElementById("homeUserInput").value || "").trim();
       if (!raw) {
-        Session.stage = "screen_name";
-        appendMsg("bot", greet + " पहले अपना नाम या Student ID बताइए, ताकि हम सहज शुरुआत कर सकें।", true);
+        openCompanionChat();
         return;
       }
+      const btn = document.getElementById("btnHomeStart");
+      btn.disabled = true;
+      btn.textContent = "जाँच हो रही है...";
 
-      if (/^\d{10}$/.test(raw)) Session.profile.mobile = raw;
-      else if (/^\d{4,8}$/.test(raw) || /^adm-/i.test(raw)) Session.profile.studentId = raw;
-      else {
-        Session.profile.name = raw;
-        Session.profile.firstName = raw.split(/\s+/)[0];
-      }
-
-      Session.stage = "checking_record";
-      setAvatarState("listening", "रिकॉर्ड देखा जा रहा है...");
-      appendMsg("bot", greet + " एक पल रुकिए, मैं आपका विवरण देख रहा हूँ...", false);
-
-      callBackendEndpoint(
+      callBackend(
         "lookupStudentByContact",
-        { query: raw, studentId: Session.profile.studentId, mobile: Session.profile.mobile },
+        { query: raw },
         (res) => {
-          if (res && res.found && res.student && res.student.name) {
-            Session.matchedCandidate = res.student;
-            Session.stage = "confirm_identity";
-            document.getElementById("identityConfirmText").textContent =
-              "क्या आपका नाम '" + res.student.name + "' है?";
-            document.getElementById("identityConfirmCard").classList.remove("hidden");
-            setChips([]);
+          btn.disabled = false;
+          btn.textContent = "Let's Start →";
+          if (res && res.found && res.student) {
+            State.studentName = res.student.name || raw;
+            State.studentLevel = res.student.cefrLevel || "A0-A1";
+            openCompanionChat(State.studentName, true);
           } else {
-            beginGentleScreening(raw);
+            State.studentName = /^\d+$/.test(raw) ? "" : raw;
+            openCompanionChat(State.studentName, false);
           }
         },
-        () => beginGentleScreening(raw)
+        () => {
+          btn.disabled = false;
+          btn.textContent = "Let's Start →";
+          State.studentName = /^\d+$/.test(raw) ? "" : raw;
+          openCompanionChat(State.studentName, false);
+        }
       );
     }
 
-    function confirmMatchedIdentity(isYes) {
-      document.getElementById("identityConfirmCard").classList.add("hidden");
-      if (isYes && Session.matchedCandidate) {
-        const st = Session.matchedCandidate;
-        Session.profile.name = st.name;
-        Session.profile.firstName = st.name.split(/\s+/)[0];
-        Session.profile.studentId = st.studentId || Session.profile.studentId;
-        Session.profile.mobile = st.mobile || Session.profile.mobile;
-        Session.profile.isExisting = true;
-        Session.profile.cefrLevel = st.cefrLevel || "A0–A1";
-        document.getElementById("companionLevelBadge").textContent =
-          "Level: " + Session.profile.cefrLevel + " • " + Session.profile.firstName;
-
-        Session.stage = "talk_barrier";
-        appendMsg(
-          "bot",
-          "बहुत बढ़िया, " + Session.profile.firstName + "! 😊 आजकल क्लास और पढ़ाई कैसी चल रही है? कोई ऐसी बात जो अभी थोड़ी अटकती हो?",
-          true
-        );
-        setChips([
-          { label: "🗣️ बोलने में हिचकिचाहट", val: "बोलते समय हिचकिचाहट होती है" },
-          { label: "⏰ समय या सफ़र की अड़चन", val: "क्लास के समय या आने-जाने में अड़चन है" },
-          { label: "🏠 घर/खेती/कॉलेज का काम", val: "घर, खेती या पढ़ाई के काम के साथ समय निकालना है" },
-          { label: "✨ सब ठीक है, आगे बढ़ें", val: "सब ठीक चल रहा है, आगे सीखना है" }
-        ]);
-      } else {
-        Session.matchedCandidate = null;
-        beginGentleScreening("");
+    /* ---------------- 4-SECTION SCREENING + LOCAL & SERVER SCORING ---------------- */
+    function openScreeningWizard() {
+      const preName = (document.getElementById("homeUserInput").value || "").trim();
+      if (preName && !/^\d+$/.test(preName)) {
+        document.getElementById("q1_name").value = preName;
       }
+      document.getElementById("screeningResultPanel").classList.add("hidden");
+      showView("viewScreening");
+      goScreenStep(1);
     }
 
-    function beginGentleScreening(seedName) {
-      Session.stage = "screen_village";
-      if (seedName && !/^\d+$/.test(seedName)) {
-        Session.profile.name = seedName;
-        Session.profile.firstName = seedName.split(/\s+/)[0];
-        appendMsg("bot", "अच्छा लगा आपसे जुड़कर, " + Session.profile.firstName + "! आप किस गाँव या क्षेत्र से आते हैं?", true);
-        setChips(["औंड़िहार", "खानपुर", "ग़ाज़ीपुर के पास", "अन्य गाँव"]);
-      } else {
-        Session.stage = "screen_name";
-        appendMsg("bot", "पहली बार जुड़े हैं? सबसे पहले आपका शुभ नाम क्या है?", true);
-      }
+    function toggleOtherVillage(val) {
+      document.getElementById("q4_village_other").classList.toggle("hidden", val !== "Other");
     }
 
-    function switchCompanionMode(modeName, btnEl) {
-      Session.mode = modeName;
-      document.querySelectorAll("#companionModeStrip .mode-chip").forEach((b) => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-
-      const nameTag = Session.profile.firstName || "दोस्त";
-      if (modeName === "english") {
-        Session.stage = "english_topic";
-        appendMsg("bot", nameTag + ", आज किस विषय पर छोटे वाक्य बोलना चाहेंगे—अपना परिचय, घर-गाँव, या रोज़ की दिनचर्या?", true);
-        setChips([
-          { label: "🙋 अपना परिचय", val: "मैं अपना परिचय देना चाहता हूँ" },
-          { label: "🏡 घर व गाँव", val: "मैं अपने घर और गाँव के बारे में बताना चाहता हूँ" },
-          { label: "🕒 डेली रूटीन", val: "मैं अपनी रोज़ की दिनचर्या बताना चाहता हूँ" }
-        ]);
-      } else if (modeName === "growth") {
-        Session.stage = "growth_ethic";
-        appendMsg("bot", nameTag + ", हर इंसान में कोई न कोई अच्छी खूबी होती है। आपको लगता है आप काम को शुरू करने में अच्छे हैं या रोज़ लगातार जारी रखने में?", true);
-        setChips([
-          { label: "💪 मेहनत व ईमानदारी से करता हूँ", val: "मैं मेहनत और ईमानदारी से काम करता हूँ" },
-          { label: "📅 रोज़ जारी रखने में सुधार चाहिए", val: "काम शुरू कर लेता हूँ पर रोज़ जारी रखने में सुधार चाहिए" },
-          { label: "🤝 अपनी गलती मान लेता हूँ", val: "गलती होने पर उसे सहजता से स्वीकार कर लेता हूँ" }
-        ]);
-      } else if (modeName === "future") {
-        Session.stage = "future_goal";
-        appendMsg("bot", nameTag + ", आगे चलकर आप किस तरह का काम या करियर बनाना चाहते हैं, और क्या आपने कोई Plan B भी सोचा है?", true);
-        setChips([
-          { label: "💻 कंप्यूटर / ऑफिस जॉब", val: "मैं कंप्यूटर या ऑफिस से जुड़ी नौकरी करना चाहता हूँ" },
-          { label: "🏛️ सरकारी नौकरी / तैयारी", val: "मैं सरकारी नौकरी की तैयारी करना चाहता हूँ" },
-          { label: "🚀 अपना काम / बिज़नेस", val: "मैं आगे चलकर अपना काम या बिज़नेस करना चाहता हूँ" }
-        ]);
-      } else {
-        Session.stage = "talk_barrier";
-        appendMsg("bot", nameTag + ", अभी रोज़मर्रा या क्लास में सबसे ज़्यादा किस चीज़ पर बात करना चाहते हैं?", true);
-        setChips([
-          { label: "🗣️ बोलने की झिझक", val: "बोलते समय झिझक होती है" },
-          { label: "⏰ क्लास टाइमिंग / सफ़र", val: "क्लास के समय या आने-जाने में दिक्कत है" },
-          { label: "🏠 घर/खेती/कॉलेज का रूटीन", val: "घर, खेती या पढ़ाई के काम का समय है" }
-        ]);
+    function goScreenStep(step) {
+      if (step > 1) {
+        const nm = (document.getElementById("q1_name").value || "").trim();
+        const mb = (document.getElementById("q2_mobile").value || "").trim();
+        if (!nm) { alert("कृपया छात्र का पूरा नाम लिखें।"); document.getElementById("q1_name").focus(); return; }
+        if (cleanMobileLocal(mb).length < 10) { alert("कृपया सही 10 अंकों का मोबाइल नंबर लिखें।"); document.getElementById("q2_mobile").focus(); return; }
       }
+      const ids = ["secA", "secB", "secC", "secD"];
+      const pills = ["pillSec1", "pillSec2", "pillSec3", "pillSec4"];
+      ids.forEach((id, idx) => {
+        document.getElementById(id).classList.toggle("hidden", idx + 1 !== step);
+        const p = document.getElementById(pills[idx]);
+        p.classList.remove("active", "done");
+        if (idx + 1 === step) p.classList.add("active");
+        else if (idx + 1 < step) p.classList.add("done");
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function handleCompanionUserInput() {
-      const inp = document.getElementById("companionInput");
-      const raw = (inp && inp.value.trim()) || "";
-      if (!raw) return;
-      inp.value = "";
-      appendMsg("user", raw, false);
+    function cleanMobileLocal(raw) {
+      const map = { "०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
+      const d = String(raw || "").replace(/[०-९]/g, (c) => map[c] || c).replace(/\D/g, "");
+      return d.length >= 10 ? d.slice(-10) : d;
+    }
 
-      const lower = raw.toLowerCase();
+    function computeLocalScreeningEvaluation(p) {
+      let score = 100;
+      const flags = [];
 
-      if (Session.stage === "screen_name") {
-        const cleaned = raw.replace(/^(मेरा नाम|नाम|मैं|i am|my name is)\s+/i, "").trim() || raw;
-        Session.profile.name = cleaned;
-        Session.profile.firstName = cleaned.split(/\s+/)[0];
-        Session.stage = "screen_village";
-        appendMsg("bot", "नमस्ते " + Session.profile.firstName + "! आप किस गाँव या क्षेत्र से आते हैं?", true);
-        setChips(["औंड़िहार", "खानपुर", "ग़ाज़ीपुर के पास", "अन्य गाँव"]);
-        return;
-      }
-
-      if (Session.stage === "screen_village") {
-        Session.profile.village = raw;
-        Session.stage = "screen_comfort";
-        appendMsg("bot", "अच्छा, " + Session.profile.village + "! अंग्रेज़ी सुनने-बोलने में अभी आपको कैसा लगता है?", true);
-        setChips([
-          { label: "🌱 अभी बिल्कुल शुरुआत (A0–A1)", val: "अभी बिल्कुल शुरुआत है, झिझक होती है" },
-          { label: "🙂 थोड़े शब्द/वाक्य समझ आते हैं", val: "थोड़े शब्द समझ आते हैं, छोटे वाक्य बोल लेता हूँ" },
-          { label: "💬 बातचीत कर लेता हूँ, सुधार चाहिए", val: "बातचीत कर लेता हूँ, और बेहतर करना है" }
-        ]);
-        return;
-      }
-
-      if (Session.stage === "screen_comfort") {
-        Session.profile.mainDifficulty = raw;
-        const isBeg = lower.indexOf("शुरुआत") !== -1 || lower.indexOf("झिझक") !== -1;
-        Session.profile.cefrLevel = isBeg ? "A0–A1" : "A1–A2";
-        document.getElementById("companionLevelBadge").textContent =
-          "Level: " + Session.profile.cefrLevel + " • " + Session.profile.firstName;
-        Session.stage = "screen_goal";
-        appendMsg("bot", "बहुत बढ़िया! यहाँ जुड़ने के पीछे आपकी मुख्य इच्छा क्या है?", true);
-        setChips([
-          { label: "🗣️ आत्मविश्वास से English बोलना", val: "आत्मविश्वास से English बोलना सीखना है" },
-          { label: "💼 नौकरी व इंटरव्यू की तैयारी", val: "नौकरी और इंटरव्यू की तैयारी करनी है" },
-          { label: "🌟 व्यक्तित्व व काम की आदतें", val: "खुद को और बेहतर व जिम्मेदार बनाना है" }
-        ]);
-        return;
-      }
-
-      if (Session.stage === "screen_goal") {
-        Session.profile.careerGoal = raw;
-        Session.stage = "talk_feeling";
-        buildHindiToEnglishBridge("मैं " + Session.profile.firstName + " हूँ और मैं इंग्लिश सीखना चाहता हूँ।", Session.profile.cefrLevel);
-        appendMsg("bot", "शाबाश " + Session.profile.firstName + "! ऊपर आपकी बात का आसान English रूप दिया है। अब बताइए, थोड़ी बात करने के बाद अभी कैसा लग रहा है?", true);
-        setChips(["अच्छा लग रहा है", "थोड़ा बेहतर", "अभी भी थोड़ा संकोच है"]);
-        return;
-      }
-
-      if (Session.stage === "english_topic") {
-        buildHindiToEnglishBridge(raw, Session.profile.cefrLevel);
-        Session.stage = "talk_feeling";
-        appendMsg("bot", "बहुत अच्छा प्रयास, " + Session.profile.firstName + "! ऊपर देखिए इसे English में कैसे कह सकते हैं। अब मन में कैसा लग रहा है?", true);
-        setChips(["अच्छा लग रहा है", "थोड़ा बेहतर", "अभी भी थोड़ा संकोच है"]);
-        return;
-      }
-
-      if (Session.stage === "growth_ethic") {
-        Session.profile.lifeSkillFocus = raw;
-        buildHindiToEnglishBridge(raw, Session.profile.cefrLevel);
-        Session.stage = "talk_next_step";
-        appendMsg("bot", "ईमानदारी और आत्म-समझ बहुत बड़ी ताकत है, " + Session.profile.firstName + "। आज के लिए एक छोटा-सा काम क्या चुनेंगे?", true);
-        setChips([
-          { label: "🗣️ 2 छोटे वाक्य बोलकर देखना", val: "आज 2 छोटे वाक्य बोलकर देखना" },
-          { label: "📲 समय/देरी की पहले सूचना देना", val: "देरी या छुट्टी की पहले सूचना देना" },
-          { label: "📝 आज की 1 अच्छी बात लिखना", val: "आज की 1 अच्छी बात कॉपी में लिखना" }
-        ]);
-        return;
-      }
-
-      if (Session.stage === "future_goal") {
-        Session.profile.careerGoal = raw;
-        Session.stage = "future_planb";
-        appendMsg("bot", "अच्छा लक्ष्य है, " + Session.profile.firstName + "! अगर किसी वजह से पहला प्लान थोड़ा देर से पूरा हो, तो क्या आपके मन में कोई दूसरा विकल्प (Plan B) भी है?", true);
-        setChips([
-          { label: "हाँ, दूसरा विकल्प भी सोचा है", val: "हाँ, मेरे मन में एक दूसरा विकल्प भी तैयार है" },
-          { label: "अभी पहले लक्ष्य पर फोकस है", val: "अभी मैं अपने मुख्य लक्ष्य पर ध्यान दे रहा हूँ" },
-          { label: "मिलकर Plan B तय करना चाहूँगा", val: "मैं Plan B को लेकर मार्गदर्शन चाहता हूँ" }
-        ]);
-        return;
-      }
-
-      if (Session.stage === "future_planb") {
-        Session.profile.planB = raw;
-        Session.stage = "talk_feeling";
-        appendMsg("bot", "दूसरा रास्ता तैयार रखना समझदारी की बात है। अब बातचीत के बाद आपको कैसा महसूस हो रहा है?", true);
-        setChips(["अच्छा लग रहा है", "थोड़ा बेहतर", "अभी भी थोड़ा संकोच है"]);
-        return;
-      }
-
-      if (Session.stage === "talk_barrier") {
-        Session.profile.mainDifficulty = raw;
-        Session.stage = "talk_context";
-        buildHindiToEnglishBridge(raw, Session.profile.cefrLevel);
-
-        if (lower.indexOf("समय") !== -1 || lower.indexOf("सफ़र") !== -1 || lower.indexOf("आने") !== -1 || lower.indexOf("अड़चन") !== -1) {
-          Session.profile.sessionSuggestion = "दूसरा सेशन समय (Facilitator से चर्चा के बाद)";
-          appendMsg("bot", "समझ सकता हूँ " + Session.profile.firstName + "। क्या आने-जाने या रोज़ के काम की वजह से कोई दूसरा सेशन समय ज़्यादा आसान रह सकता है?", true);
-          setChips([
-            { label: "हाँ, दूसरा समय आसान रहेगा", val: "हाँ, किसी दूसरे सेशन का समय ज़्यादा आसान रहेगा" },
-            { label: "अभी वाला समय ठीक है", val: "अभी वाला समय ठीक है, बस रूटीन सेट करना है" },
-            { label: "फ़ैसिलिटेटर से बात करूँगा", val: "मैं फ़ैसिलिटेटर से उपलब्ध समय पर बात करूँगा" }
-          ]);
-        } else if (lower.indexOf("घर") !== -1 || lower.indexOf("खेती") !== -1 || lower.indexOf("कॉलेज") !== -1 || lower.indexOf("रूटीन") !== -1) {
-          Session.profile.secondaryDifficulty = raw;
-          appendMsg("bot", "घर, खेती या पढ़ाई की ज़िम्मेदारियाँ भी ज़रूरी होती हैं, " + Session.profile.firstName + "। क्या यह व्यस्तता रोज़ रहती है या कभी-कभी?", true);
-          setChips([
-            { label: "कभी-कभी / मौसमी काम", val: "यह काम कभी-कभी या मौसम के हिसाब से रहता है" },
-            { label: "रोज़ का तय समय रहता है", val: "घर/पढ़ाई का समय लगभग रोज़ रहता है" },
-            { label: "अचानक काम आ जाता है", val: "कभी-कभी अचानक काम आ जाता है" }
-          ]);
-        } else {
-          appendMsg("bot", "यह बिल्कुल सामान्य है, " + Session.profile.firstName + "। आपको सबसे ज़्यादा किस चीज़ में अटकन लगती है—बोलने की शुरुआत में या सही शब्द चुनने में?", true);
-          setChips([
-            { label: "बोलने की शुरुआत करने में", val: "बोलने की शुरुआत करने में हिचकिचाहट होती है" },
-            { label: "सही शब्द/वाक्य बनाने में", val: "सही शब्द या वाक्य बनाने में समय लगता है" },
-            { label: "सबके सामने बोलने में", val: "सबके सामने बोलते समय झिझक होती है" }
-          ]);
+      const ded = (cond, pts, flag) => {
+        if (cond) {
+          score -= pts;
+          if (flag) flags.push(flag);
         }
-        return;
+      };
+
+      ded(p.weeklyAvailability === "3-4 days", 10, "Attendance availability");
+      ded(p.weeklyAvailability === "2 days", 20, "Low weekly availability");
+      ded(p.weeklyAvailability === "1 day", 25, "Low weekly availability");
+      ded(p.weeklyAvailability === "Difficult to attend regularly", 22, "Low weekly availability");
+
+      ded(p.friendDependence === "Probably continue", 4, null);
+      ded(p.friendDependence === "Not sure", 8, "Friend-dependence uncertainty");
+      ded(p.friendDependence === "May stop" || p.friendDependence === "Probably stop", 15, "Friend-dependence");
+
+      ded(p.regularityConfidence === "Confident", 3, null);
+      ded(p.regularityConfidence === "Somewhat confident", 8, "Attendance availability");
+      ded(p.regularityConfidence === "Not very confident" || p.regularityConfidence === "Not confident", 14, "Low weekly availability");
+
+      ded(p.familyResponsibility === "Sometimes", 4, null);
+      ded(p.familyResponsibility === "Often", 9, "Family responsibility");
+      ded(p.familyResponsibility === "Yes, significantly", 12, "Significant family responsibility");
+
+      ded(p.harvestingRisk === "Sometimes", 4, null);
+      ded(p.harvestingRisk === "Likely", 8, "Harvesting attendance risk");
+      ded(p.harvestingRisk === "Very likely", 12, "High harvesting attendance risk");
+
+      ded(p.examManagement === "Miss a few but continue", 3, null);
+      ded(p.examManagement === "Not sure", 8, "Exam-related uncertainty");
+      ded(p.examManagement === "Stop temporarily" || p.examManagement === "May not attend", 14, "High exam attendance risk");
+
+      ded(p.travelTime === "15-30 min", 2, null);
+      ded(p.travelTime === "30-45 min", 5, null);
+      ded(p.travelTime === ">60 min", 10, "Very long travel time");
+
+      ded(p.joiningReadiness === "Ready", 3, null);
+      ded(p.joiningReadiness === "Somewhat ready", 10, "Joining readiness uncertainty");
+      ded(p.joiningReadiness === "Not sure" || p.joiningReadiness === "Not ready", 16, "Low joining readiness");
+
+      ded(p.familySupport === "Need to talk", 6, "Family approval pending");
+      ded(p.familySupport === "May object", 14, "Family approval pending");
+
+      if (p.computerExpectation === "Mainly computer learning") flags.push("Computer-only expectation");
+      if (p.phoneOwnership !== "Own personal smartphone") flags.push("Shared phone constraint");
+      if (p.smartphoneComfort === "Not very comfortable" || p.smartphoneComfort === "Not comfortable") flags.push("Digital confidence");
+      if (p.difficultyAction === "I am not sure" || p.difficultyAction === "Try to manage myself") flags.push("Limited support plan");
+
+      score = Math.max(0, Math.min(100, score));
+      const tier = score < 60 ? "RED" : score < 80 ? "AMBER" : "GREEN";
+
+      let session = p.preferredSlot;
+      if (!session || session === "Flexible") {
+        session = (p.travelTime === ">60 min" || p.travelTime === "30-45 min" || p.familyResponsibility === "Often" || p.familyResponsibility === "Yes, significantly")
+          ? "Afternoon Batch (S.2) या Evening Batch (S.3)"
+          : "Morning Batch (S.1)";
       }
 
-      if (Session.stage === "talk_context") {
-        Session.profile.secondaryDifficulty = raw;
-        Session.stage = "talk_feeling";
-        appendMsg("bot", "धन्यवाद " + Session.profile.firstName + ", आपकी बात स्पष्ट रूप से समझ आ गई। अब बातचीत के बाद कैसा महसूस हो रहा है?", true);
-        setChips(["अच्छा लग रहा है", "थोड़ा बेहतर", "अभी भी थोड़ा संकोच है", "कुछ खास बदलाव नहीं"]);
-        return;
+      const plan = [
+        tier === "GREEN"
+          ? "Normal orientation / admission discussion."
+          : tier === "AMBER"
+            ? "Short counselling recommended. Discuss practical attendance plan."
+            : "Detailed counselling recommended before final admission decision."
+      ];
+      if (flags.includes("High harvesting attendance risk") || flags.includes("Harvesting attendance risk")) {
+        plan.push("कटाई के 10–15 दिनों में वैकल्पिक बैच समय और छूटे हुए पाठ की रिकवरी योजना पर बात करें।");
+      }
+      if (flags.includes("Computer-only expectation")) {
+        plan.push("स्पष्ट करें कि FEA में मुख्य फोकस Spoken English और Communication पर है, कंप्यूटर उसका सहायक हिस्सा है।");
+      }
+      if (flags.includes("Family approval pending")) {
+        plan.push("अभिभावकों से बात कर रोज़ाना 1.5–2 घंटे के 1-वर्षीय कोर्स की उपयोगिता समझाएँ।");
+      }
+      if (flags.includes("Shared phone constraint") || flags.includes("Digital confidence")) {
+        plan.push("घर पर साझा फ़ोन होने के कारण बिना फ़ोन वाले दैनिक अभ्यास (बोलकर/लिखकर) का रूटीन दें।");
       }
 
-      if (Session.stage === "talk_feeling") {
-        Session.profile.feelingAfter = raw;
-        Session.stage = "talk_next_step";
-        appendMsg("bot", "बहुत अच्छा, " + Session.profile.firstName + "! आज के लिए एक छोटा, आसान कदम तय करते हैं जिसे आप आराम से पूरा कर सकें।", true);
-        setChips([
-          { label: "🗣️ आज 2 छोटे वाक्य बोलना", val: "आज 2 छोटे वाक्य बोलकर अभ्यास करना" },
-          { label: "📲 देरी/छुट्टी की सूचना देना", val: "देरी या छुट्टी होने पर पहले बता देना" },
-          { label: "🤝 साथी या फ़ैसिलिटेटर से बात", val: "साथी या फ़ैसिलिटेटर से 2 मिनट बात करना" }
-        ]);
-        return;
-      }
+      const first = p.name.split(/\s+/)[0];
+      const wa =
+        "नमस्ते " + first + "! 🎉 *Freedom Employability Academy (FEA), Batch 233304B (औंड़िहार)* में आपका स्वागत है।\n" +
+        "आपका सुझाया गया सत्र: *" + session + "*\n" +
+        "पहला अभ्यास: घर पर 3 बार बोलें — _\"I am ready to learn and grow at FEA.\"_";
 
-      if (Session.stage === "talk_next_step") {
-        Session.profile.nextAction = raw;
-        Session.stage = "done";
-        setChips([]);
-        finalizeCompanionSession();
-      }
+      return {
+        score,
+        tier,
+        riskFlags: Array.from(new Set(flags)),
+        suggestedSession: session,
+        peerBuddy: tier !== "GREEN" ? "Same-village GREEN Peer Buddy से जोड़ें (" + p.village + ")" : "Standard Batch Group",
+        actionPlan: plan,
+        whatsappWelcome: wa
+      };
     }
 
-    function toggleCompanionMic() {
-      const inp = document.getElementById("companionInput");
-      const btn = document.getElementById("btnCompanionMic");
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec || !window.isSecureContext) {
-        inp.focus();
-        return;
-      }
-      try {
-        const rec = new SpeechRec();
-        rec.lang = AppState.lang === "en" ? "en-IN" : "hi-IN";
-        rec.interimResults = false;
-        rec.onstart = () => {
-          btn.textContent = "⏹️";
-          setAvatarState("listening", "सुन रहे हैं... बोलिए");
-        };
-        rec.onresult = (e) => {
-          const t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
-          if (t) {
-            inp.value = t;
-            handleCompanionUserInput();
-          }
-        };
-        rec.onend = () => {
-          btn.textContent = "🎙️";
-          if (document.getElementById("companionAvatarStage").classList.contains("state-listening")) {
-            setAvatarState("idle", "सुनने के लिए तैयार");
-          }
-        };
-        rec.onerror = () => {
-          btn.textContent = "🎙️";
-          setAvatarState("idle", "नीचे लिखकर भी बता सकते हैं");
-          inp.focus();
-        };
-        rec.start();
-      } catch (_) {
-        btn.textContent = "🎙️";
-        inp.focus();
-      }
-    }
-
-    function finalizeCompanionSession() {
-      const p = Session.profile;
-      const nameOut = p.firstName || p.name || "दोस्त";
-      const guidance =
-        nameOut + ", आज बस '" + (p.nextAction || "छोटा कदम") + "' का प्रयास करें। आप बिल्कुल कर सकते हैं!";
-
-      setAvatarState("encouraging", "बहुत बढ़िया! आगे बढ़ते रहें");
-      appendMsg("bot", "धन्यवाद " + nameOut + "! आपकी बातचीत और आज का लक्ष्य सुरक्षित दर्ज किया जा रहा है।", true);
+    function submitFullScreening() {
+      const villageSel = document.getElementById("q4_village_sel").value;
+      const village = villageSel === "Other"
+        ? (document.getElementById("q4_village_other").value.trim() || "Other")
+        : villageSel;
 
       const payload = {
-        name: p.name || nameOut,
-        studentId: p.studentId || "",
-        mobile: p.mobile || "",
-        isExistingStudent: p.isExisting,
-        cefrLevel: p.cefrLevel,
-        village: p.village,
-        beforeMindset: [p.mainDifficulty, p.secondaryDifficulty].filter(Boolean).join(" | "),
-        afterMindset: p.feelingAfter || "थोड़ा बेहतर",
-        counsellingTopics: [p.lifeSkillFocus, p.careerGoal, p.planB].filter(Boolean).join(" • ") || "Daily Check-In",
-        actionStep: p.nextAction,
-        sessionSuggestion: p.sessionSuggestion,
-        guidanceSummary: guidance,
-        source: "unified_companion",
-        timestamp: new Date().toISOString()
+        name: (document.getElementById("q1_name").value || "").trim(),
+        mobile: cleanMobileLocal(document.getElementById("q2_mobile").value),
+        phoneOwnership: document.getElementById("q3_phone").value,
+        village: village,
+        age: (document.getElementById("q5_age").value || "").trim(),
+        education: document.getElementById("q6_edu").value,
+        mainReason: document.getElementById("q7_reason").value,
+        sixMonthGoal: document.getElementById("q8_goal").value,
+        goalImportance: document.getElementById("q9_importance").value,
+        computerExpectation: document.getElementById("q10_computer").value,
+        englishComfort: document.getElementById("q11_comfort").value,
+        speakingBlocker: document.getElementById("q12_blocker").value,
+        learningStyle: document.getElementById("q13_style").value,
+        smartphoneComfort: document.getElementById("q14_phone_comfort").value,
+        weeklyAvailability: document.getElementById("q15_avail").value,
+        preferredSlot: document.getElementById("q16_slot").value,
+        regularityConfidence: document.getElementById("q17_conf").value,
+        travelTime: document.getElementById("q18_travel").value,
+        transportMode: document.getElementById("q19_transport").value,
+        friendDependence: document.getElementById("q20_friend").value,
+        familyResponsibility: document.getElementById("q21_family_resp").value,
+        familySupport: document.getElementById("q22_family_support").value,
+        harvestingRisk: document.getElementById("q23_harvest").value,
+        examManagement: document.getElementById("q24_exam").value,
+        difficultyAction: document.getElementById("q25_support_plan").value,
+        specialNotes: (document.getElementById("q26_notes").value || "").trim(),
+        joiningReadiness: document.getElementById("q27_readiness").value
       };
 
-      const actionName = p.isExisting || p.nextAction ? "saveDedicatedCounselling" : "saveAdmissionScreening";
+      const btn = document.getElementById("btnSubmitScreening27");
+      btn.disabled = true;
+      btn.textContent = "स्कोर व एक्शन प्लान बन रहा है...";
 
-      const renderSummary = () => {
-        document.getElementById("companionComposer").classList.add("hidden");
-        const box = document.getElementById("companionSummaryCard");
-        box.classList.remove("hidden");
-        box.innerHTML =
-          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-          "<strong>✅ " + escapeHtml(nameOut) + ", आज की बातचीत पूरी हुई</strong>" +
-          '<span class="badge badge-ok">' + escapeHtml(p.cefrLevel) + "</span>" +
+      const localEval = computeLocalScreeningEvaluation(payload);
+
+      const renderResult = (res) => {
+        btn.disabled = false;
+        btn.textContent = "✅ स्कोर व एक्शन प्लान देखें";
+        const r = (res && res.score != null) ? res : localEval;
+        const panel = document.getElementById("screeningResultPanel");
+        panel.classList.remove("hidden");
+
+        const flagsHtml = (r.riskFlags && r.riskFlags.length)
+          ? r.riskFlags.map((f) => '<span class="flag-chip">⚠️ ' + esc(f) + "</span>").join("")
+          : '<span class="badge tier-GREEN">No Major Risk Flags</span>';
+
+        const planHtml = (r.actionPlan || []).map((step) => '<div class="plan-item">' + esc(step) + "</div>").join("");
+
+        panel.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">' +
+          '<div><strong style="font-size:1.05rem;">' + esc(payload.name) + '</strong> • Score: <b>' + esc(r.score) + '/100</b></div>' +
+          '<span class="badge tier-' + esc(r.tier) + '">' + esc(r.tier) + "</span>" +
           "</div>" +
-          (p.village ? '<div style="font-size:0.85rem; margin-top:6px;"><b>क्षेत्र:</b> ' + escapeHtml(p.village) + "</div>" : "") +
-          (p.mainDifficulty ? '<div style="font-size:0.85rem; margin-top:4px;"><b>मुख्य बात:</b> ' + escapeHtml(p.mainDifficulty) + "</div>" : "") +
-          (p.feelingAfter ? '<div style="font-size:0.85rem; margin-top:4px;"><b>अभी का भाव:</b> ' + escapeHtml(p.feelingAfter) + "</div>" : "") +
-          '<div class="step-item"><b>आज का छोटा कदम:</b> ' + escapeHtml(p.nextAction || guidance) + "</div>" +
-          (p.sessionSuggestion ? '<div class="step-item"><b>सेशन सुझाव:</b> ' + escapeHtml(p.sessionSuggestion) + "</div>" : "") +
-          '<div style="display:flex; gap:8px; margin-top:10px;">' +
-          '<button type="button" class="btn btn-outline" style="flex:1;" onclick="startUnifiedCompanion()">फिर बात करें</button>' +
-          '<button type="button" class="btn btn-primary" style="flex:1;" onclick="showView(\'viewHome\')">Home जाएँ</button>' +
+          (res && res.isDuplicateMobile ? '<div style="color:#b45309; font-size:0.82rem; margin-top:4px;">⚠️ यह मोबाइल नंबर पहले से शीट में दर्ज है।</div>' : "") +
+          '<div style="margin-top:8px; font-size:0.86rem;"><b>सुझाया गया बैच (Session Fit):</b> ' + esc(r.suggestedSession) + "</div>" +
+          '<div style="margin-top:4px; font-size:0.86rem;"><b>Peer Buddy:</b> ' + esc(r.peerBuddy) + "</div>" +
+          '<div style="margin-top:8px;"><b>Detected Risk Flags:</b><br>' + flagsHtml + "</div>" +
+          '<div style="margin-top:10px;"><b>Personalised Action Plan:</b>' + planHtml + "</div>" +
+          '<div class="wa-box" id="waWelcomeText">' + esc(r.whatsappWelcome) + "</div>" +
+          '<div class="grid-2" style="margin-top:10px;">' +
+          '<button type="button" class="btn btn-outline" onclick="copyWhatsAppWelcome()">📋 Copy WhatsApp Welcome</button>' +
+          '<button type="button" class="btn btn-primary" onclick="openCompanionChat(\'' + esc(payload.name).replace(/'/g, "\\'") + '\', true)">💬 English अभ्यास शुरू करें →</button>' +
           "</div>";
+
+        panel.scrollIntoView({ behavior: "smooth" });
       };
 
-      callBackendEndpoint(actionName, payload, renderSummary, renderSummary);
+      callBackend("saveAdmissionScreening", payload, renderResult, () => renderResult(localEval));
     }
 
-    /* ---------------- ADMIN / FACILITATOR PORTAL WITH PASSWORD LOCK ---------------- */
+    function copyWhatsAppWelcome() {
+      const el = document.getElementById("waWelcomeText");
+      if (!el) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.textContent).then(() => alert("WhatsApp स्वागत संदेश कॉपी हो गया!"));
+      }
+    }
+
+    /* ---------------- CLEAN CONVERSATION STATE MANAGER ---------------- */
+    function openCompanionChat(knownName, isExisting) {
+      if (knownName) State.studentName = knownName;
+      State.history = [];
+      document.getElementById("chatMessages").innerHTML = "";
+      document.getElementById("contextChips").innerHTML = "";
+      document.getElementById("typingIndicator").classList.add("hidden");
+      showView("viewCompanion");
+
+      const first = State.studentName ? State.studentName.split(/\s+/)[0] : "";
+      const greeting = isExisting && first
+        ? "नमस्ते " + first + "! 😊 आज कैसे हैं? किस विषय पर थोड़ी बातचीत या English अभ्यास करना चाहेंगे?"
+        : getISTGreeting() + (first ? " " + first + ", " : " ") + "आज आप किस विषय से शुरुआत करना चाहेंगे?";
+
+      addAssistantBubble(greeting, null, [
+        "मैं अपना परिचय English में बोलना चाहता हूँ",
+        "मुझे English बोलने में झिझक होती है",
+        "मुझे नौकरी और इंटरव्यू की तैयारी करनी है"
+      ]);
+    }
+
+    function addUserBubble(text) {
+      const box = document.getElementById("chatMessages");
+      const row = document.createElement("div");
+      row.className = "msg-row msg-user";
+      row.innerHTML = '<div class="bubble">' + esc(text) + "</div>";
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+      State.history.push({ role: "user", text });
+    }
+
+    function addAssistantBubble(replyText, bridge, chips) {
+      const box = document.getElementById("chatMessages");
+      const row = document.createElement("div");
+      row.className = "msg-row msg-bot";
+
+      let bridgeHtml = "";
+      if (bridge && bridge.show && bridge.translation) {
+        const safeEn = esc(bridge.translation).replace(/'/g, "\\'");
+        bridgeHtml =
+          '<div class="inline-bridge">' +
+          '<div style="font-size:0.78rem; color:#15803d; font-weight:700;">✨ आपकी बात, आपकी English:</div>' +
+          '<div style="font-weight:800; color:#1e40af; margin:3px 0;">' + esc(bridge.translation) + "</div>" +
+          (bridge.meaning ? '<div style="font-size:0.8rem; color:#334155;">' + esc(bridge.meaning) + "</div>" : "") +
+          '<button type="button" class="btn-outline" style="margin-top:6px; padding:4px 9px; font-size:0.78rem;" onclick="speakText(\'' + safeEn + '\')">🔊 Listen</button>' +
+          "</div>";
+      }
+
+      row.innerHTML = '<div class="bubble">' + esc(replyText) + bridgeHtml + "</div>";
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+      State.history.push({ role: "assistant", text: replyText });
+      speakText(replyText);
+
+      const chipWrap = document.getElementById("contextChips");
+      chipWrap.innerHTML = (chips || [])
+        .map((c) => '<button type="button" class="qr-btn" onclick="pickContextChip(\'' + esc(c).replace(/'/g, "\\'") + "')\">" + esc(c) + "</button>")
+        .join("");
+    }
+
+    function pickContextChip(txt) {
+      document.getElementById("messageInput").value = txt;
+      sendCompanionMessage();
+    }
+
+    function sendCompanionMessage() {
+      const inp = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("btnSendMsg");
+      const typing = document.getElementById("typingIndicator");
+      const msg = (inp.value || "").trim();
+      if (!msg) return;
+
+      inp.value = "";
+      document.getElementById("contextChips").innerHTML = "";
+      addUserBubble(msg);
+
+      typing.classList.remove("hidden");
+      sendBtn.disabled = true;
+
+      callBackend(
+        "chatTurn",
+        {
+          message: msg,
+          studentName: State.studentName || "Learner",
+          studentLevel: State.studentLevel,
+          conversationHistory: State.history
+        },
+        (res) => {
+          typing.classList.add("hidden");
+          sendBtn.disabled = false;
+          if (res && res.reply) {
+            addAssistantBubble(res.reply, res.englishBridge, res.quickReplies);
+          } else {
+            addAssistantBubble("आपकी बात समझ आ गई। कृपया थोड़ा और बताइए ताकि हम उसी पर आगे बढ़ें।", null, []);
+          }
+        },
+        () => {
+          typing.classList.add("hidden");
+          sendBtn.disabled = false;
+          addAssistantBubble(
+            "अभी AI से कनेक्शन नहीं हो पा रहा है। आपकी बात सुरक्षित है—थोड़ी देर बाद फिर कोशिश करें या नीचे से अभ्यास चुनें।",
+            null,
+            ["My name is " + (State.studentName || "Rahul") + ".", "I live in Aunrihar."]
+          );
+        }
+      );
+    }
+
+    function toggleCompMic() {
+      const inp = document.getElementById("messageInput");
+      const btn = document.getElementById("btnCompMic");
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR || !window.isSecureContext) { inp.focus(); return; }
+      try {
+        const rec = new SR();
+        rec.lang = "hi-IN";
+        btn.textContent = "⏹️";
+        rec.onresult = (e) => {
+          const t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+          if (t) { inp.value = t; sendCompanionMessage(); }
+        };
+        rec.onend = () => { btn.textContent = "🎙️"; };
+        rec.onerror = () => { btn.textContent = "🎙️"; inp.focus(); };
+        rec.start();
+      } catch (_) { btn.textContent = "🎙️"; inp.focus(); }
+    }
+
+    /* ---------------- ADMIN PORTAL ---------------- */
     function openAdminGate() {
-      if (!AppState.adminUnlocked) {
-        const entered = window.prompt("Admin / Facilitator Password / PIN दर्ज करें:");
-        if (entered === null) return;
-        if (String(entered).trim() !== ADMIN_ACCESS_PIN) {
-          alert("गलत पासवर्ड/PIN। कृपया सही Admin PIN दर्ज करें।");
+      if (!State.adminUnlocked) {
+        const pin = window.prompt("Facilitator / Admin PIN दर्ज करें:");
+        if (pin === null) return;
+        if (String(pin).trim() !== ADMIN_ACCESS_PIN) {
+          alert("गलत PIN।");
           return;
         }
-        AppState.adminUnlocked = true;
+        State.adminUnlocked = true;
       }
       showView("viewAdmin");
-      loadRecentScreeningAndCounselling();
+      loadAdminDashboard();
     }
 
     function lockAdminSession() {
-      AppState.adminUnlocked = false;
+      State.adminUnlocked = false;
       showView("viewHome");
     }
 
-    function switchAdminTab(tabName, btnEl) {
-      document.getElementById("adminTabRecords").classList.toggle("hidden", tabName !== "records");
-      document.getElementById("adminTabHealth").classList.toggle("hidden", tabName !== "health");
-      if (btnEl && btnEl.parentElement) {
-        btnEl.parentElement.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btnEl.classList.add("active");
-      }
-      if (tabName === "health") runAdminSystemCheck();
-      else loadRecentScreeningAndCounselling();
-    }
-
-    function loadRecentScreeningAndCounselling() {
-      const btn = document.getElementById("btnRefreshScreeningCounselling");
-      const scrBox = document.getElementById("adminScreeningTableBox");
-      const couBox = document.getElementById("adminCounsellingTableBox");
-      if (btn) btn.disabled = true;
-
-      const renderData = (data) => {
-        if (btn) btn.disabled = false;
-        const d = data || {};
-        const screening = Array.isArray(d.screening) ? d.screening : [];
-        const counselling = Array.isArray(d.counselling) ? d.counselling : [];
-        const alert = d.alertSummary || {};
-        const totalScr = alert.totalScreening != null ? alert.totalScreening : screening.length;
-        const totalCou = alert.totalCounselling != null ? alert.totalCounselling : counselling.length;
-
-        AppState.latestAlertText = "FEA Batch 233304B Summary: Onboarding=" + totalScr + ", Check-Ins=" + totalCou;
-        document.getElementById("adminAlertCounters").innerHTML =
-          '<span class="stat-pill">📋 Onboarding: ' + escapeHtml(totalScr) + "</span>" +
-          '<span class="stat-pill">💬 Check-Ins: ' + escapeHtml(totalCou) + "</span>";
-        document.getElementById("adminAlertTopics").textContent = "Focus: Retention, Bilingual Speaking & Life Skills";
-
-        scrBox.innerHTML = screening.length
-          ? "<table><thead><tr><th>Time</th><th>Name</th><th>Mobile</th><th>Level/Status</th></tr></thead><tbody>" +
-            screening.map((r) => "<tr><td>" + escapeHtml(r.timestamp || "") + "</td><td>" + escapeHtml(r.name || "") + "</td><td>" + escapeHtml(r.mobile || "") + "</td><td>" + escapeHtml(r.readinessStatus || "") + "</td></tr>").join("") +
-            "</tbody></table>"
-          : "<div style='padding:10px;'>No screening records yet.</div>";
-
-        couBox.innerHTML = counselling.length
-          ? "<table><thead><tr><th>Time</th><th>Name</th><th>Context → After</th><th>Next Action</th></tr></thead><tbody>" +
-            counselling.map((c) => "<tr><td>" + escapeHtml(c.timestamp || "") + "</td><td>" + escapeHtml(c.name || "") + "</td><td>" + escapeHtml((c.beforeMindset || "") + " → " + (c.afterMindset || "")) + "</td><td>" + escapeHtml(c.actionStep || "") + "</td></tr>").join("") +
-            "</tbody></table>"
-          : "<div style='padding:10px;'>No check-in records yet.</div>";
-      };
-
-      callBackendEndpoint("getRecentScreeningAndCounselling", { limit: 20 }, renderData, () => renderData({ screening: [], counselling: [] }));
-    }
-
-    function copyAlertSummary() {
-      if (!AppState.latestAlertText) return;
-      const btn = document.getElementById("btnCopyAlertSummary");
-      const done = () => {
-        if (!btn) return;
-        const old = btn.textContent;
-        btn.textContent = "✅ Copied!";
-        setTimeout(() => { btn.textContent = old; }, 1800);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(AppState.latestAlertText).then(done).catch(done);
-      } else {
-        done();
-      }
-    }
-
-    function runAdminSystemCheck() {
-      const btn = document.getElementById("btnRunSystemCheck");
-      const box = document.getElementById("systemCheckResults");
-      if (btn) btn.disabled = true;
-      const localChecks = [
-        { label: "Admin PIN Lock & Companion UI", state: "OK", detail: "Admin PIN सुरक्षा चालू है और Companion फ़्लो सक्रिय है।" },
-        { label: "Voice & Text Comfort Input", state: (window.SpeechRecognition || window.webkitSpeechRecognition) ? "OK" : "WARN", detail: (window.SpeechRecognition || window.webkitSpeechRecognition) ? "Speech recognition व text/quick-reply दोनों उपलब्ध हैं।" : "Text व quick-reply फ़ॉलबैक सक्रिय है।" }
-      ];
-      const render = (res) => {
-        if (btn) btn.disabled = false;
-        const all = localChecks.concat((res && Array.isArray(res.checks)) ? res.checks : []);
-        box.innerHTML = all.map((item) => {
-          const ok = String(item.state || "").toUpperCase() === "OK";
-          return '<div class="step-item" style="border-left-color:' + (ok ? "#15803d" : "#b45309") + ';">' +
-            '<div style="display:flex; justify-content:space-between;"><b>' + escapeHtml(item.label) + '</b><span class="badge ' + (ok ? "badge-ok" : "badge-warn") + '">' + escapeHtml(item.state) + "</span></div>" +
-            '<div style="font-size:0.82rem; color:#475569; margin-top:4px;">' + escapeHtml(item.detail) + "</div></div>";
-        }).join("");
-      };
-      callBackendEndpoint("runFullSystemCheck", {}, render, () => render({ checks: [{ label: "Apps Script Backend", state: "WARN", detail: "बैकएंड उत्तर की प्रतीक्षा है — /exec एक्सेस जांचें।" }] }));
+    function loadAdminDashboard() {
+      const box = document.getElementById("adminScreeningTableBox");
+      box.innerHTML = "<div style='padding:10px;'>Loading...</div>";
+      callBackend(
+        "getRecentScreeningAndCounselling",
+        { limit: 25 },
+        (d) => {
+          const rows = (d && Array.isArray(d.screening)) ? d.screening : [];
+          if (!rows.length) {
+            box.innerHTML = "<div style='padding:10px;'>No screening records yet.</div>";
+            return;
+          }
+          box.innerHTML =
+            "<table><thead><tr><th>Time</th><th>Name</th><th>Mobile</th><th>Village</th><th>Score</th><th>Result</th><th>Session</th></tr></thead><tbody>" +
+            rows.map((r) =>
+              "<tr><td>" + esc(r.timestamp || "") + "</td><td>" + esc(r.name || "") + "</td><td>" + esc(r.mobile || "") +
+              "</td><td>" + esc(r.village || "") + "</td><td>" + esc(r.score || "") + "</td><td>" + esc(r.result || r.readinessStatus || "") +
+              "</td><td>" + esc(r.suggestedSession || "") + "</td></tr>"
+            ).join("") +
+            "</tbody></table>";
+        },
+        () => { box.innerHTML = "<div style='padding:10px;'>Unable to load records right now.</div>"; }
+      );
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      const el = document.getElementById("homeTimeGreeting");
-      if (el) {
-        el.innerHTML = "<b>" + escapeHtml(getTimeAwareOpening()) + "</b><br>यहाँ हम सहज बातचीत करेंगे, आपकी बात का आसान English रूप सीखेंगे और आगे बढ़ने के लिए छोटे कदम तय करेंगे।";
-      }
+      document.getElementById("homeTimeGreeting").innerHTML =
+        "<b>" + esc(getISTGreeting()) + "</b><br>अपना नाम या मोबाइल नंबर डालकर शुरू करें, या नया एडमिशन स्क्रीनिंग खोलें।";
     });
   </script>
 </body>
