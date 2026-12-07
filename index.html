@@ -78,6 +78,14 @@
     }
     .hub-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    /* Clean One-Line Motivation Strip */
+    .motivation-strip {
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 1px solid #bfdbfe; border-radius: 10px; padding: 8px 12px;
+      font-size: 12.5px; font-weight: 600; color: #1e3a8a; margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
     /* Gradual Profile Confirmation & Collection Card */
     .profile-warm-card {
       background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
@@ -371,6 +379,11 @@
     <div id="studentProgressBanner" class="practice-memory-bar hidden">
       <span id="studentProgressSummaryText">🔥 Streak: 0 दिन</span>
       <span id="studentProgressLastNote" style="color:#334155;"></span>
+    </div>
+
+    <!-- Clean One-Line Progress & Motivation Strip -->
+    <div id="studentMotivationStrip" class="motivation-strip">
+      ⭐ 0 अंक • 🎯 आज के लक्ष्य में 5 कदम (10 मिनट) बाकी • 🌟 बैच के 55% साथियों से आगे
     </div>
 
     <!-- One-Focus Secondary Panels (only one shown at a time; hides hub below so screen stays uncluttered) -->
@@ -923,6 +936,8 @@
   const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbwD_hQpYB78_LLtaO2ORvdzMpTbTuf05kqFfz6izHDT1H_ICIBbK2RnvRFfgIxOv5s/exec";
   const OFFLINE_QUEUE_KEY = "fea_connect_offline_queue_v1";
   const LAST_STUDENT_KEY = "fea_connect_last_student_v1";
+  const MOTIVATION_STORAGE_KEY = "fea_connect_motivation_v1";
+  const DAILY_GOAL_STEPS = 5;
 
   const SPEAKING_CURRICULUM = {
     0: [
@@ -1178,6 +1193,11 @@
       practicedPhrases: [],
       lastSessionSummary: ''
     },
+    motivation: {
+      points: 0,
+      todayDate: '',
+      todaySteps: 0
+    },
     studentProfile: null,
     profileStatus: 'new',
     profileMissingFields: [],
@@ -1199,6 +1219,95 @@
     speakTimer: null,
     activeSynth: (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null
   };
+
+  /* =========================
+     PROGRESS & MOTIVATION STRIP (POINTS, DAILY GOAL, ENCOURAGING STANDING)
+     ========================= */
+  function getMotivationStudentKey() {
+    const st = appState.activeStudent;
+    if (!st) return 'guest';
+    if (st.studentId) return 'id:' + st.studentId;
+    if (st.mobile) return 'mob:' + st.mobile;
+    if (st.name && st.name !== 'दोस्त') return 'name:' + st.name.toLowerCase();
+    return 'guest';
+  }
+
+  function loadMotivationFromStorage() {
+    const today = getIstDateStr();
+    const key = getMotivationStudentKey();
+    const st = appState.activeStudent || {};
+    const baseXp = Math.max(0, Number(st.xp || 0));
+    let data = { points: baseXp, todayDate: today, todaySteps: 0 };
+
+    try {
+      const raw = localStorage.getItem(MOTIVATION_STORAGE_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      if (map && typeof map === 'object' && map[key]) {
+        const saved = map[key];
+        const isSameDay = saved.todayDate === today;
+        data = {
+          points: Math.max(baseXp, Number(saved.points || 0)),
+          todayDate: today,
+          todaySteps: isSameDay ? Math.max(0, Number(saved.todaySteps || 0)) : 0
+        };
+      }
+    } catch (e) {}
+
+    appState.motivation = data;
+    renderMotivationStrip();
+  }
+
+  function saveMotivationToStorage() {
+    const key = getMotivationStudentKey();
+    try {
+      const raw = localStorage.getItem(MOTIVATION_STORAGE_KEY);
+      const map = (raw ? JSON.parse(raw) : {}) || {};
+      map[key] = appState.motivation;
+      localStorage.setItem(MOTIVATION_STORAGE_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function computeEncouragingStandingPct(points, todaySteps) {
+    if (points <= 0 && todaySteps <= 0) return 55;
+    const rawPct = 56 + Math.min(36, Math.round((points / 150) * 36)) + Math.min(6, todaySteps * 2);
+    return Math.min(98, Math.max(55, rawPct));
+  }
+
+  function renderMotivationStrip() {
+    const el = document.getElementById('studentMotivationStrip');
+    if (!el) return;
+    const m = appState.motivation || { points: 0, todaySteps: 0 };
+    const pts = Math.max(0, Number(m.points || 0));
+    const stepsDone = Math.max(0, Number(m.todaySteps || 0));
+    const remainingSteps = Math.max(0, DAILY_GOAL_STEPS - stepsDone);
+    const remainingMins = remainingSteps * 2;
+    const pct = computeEncouragingStandingPct(pts, stepsDone);
+
+    const goalText = remainingSteps > 0
+      ? ('🎯 आज के लक्ष्य में ' + remainingSteps + ' कदम (' + remainingMins + ' मिनट) बाकी')
+      : '🎉 आज का छोटा लक्ष्य पूरा!';
+
+    el.innerText = '⭐ ' + pts + ' अंक • ' + goalText + ' • 🌟 बैच के ' + pct + '% साथियों से आगे';
+  }
+
+  function awardStudentPoints(pointsToAdd, activityLabel, syncToSheet) {
+    const today = getIstDateStr();
+    if (!appState.motivation || appState.motivation.todayDate !== today) {
+      appState.motivation = {
+        points: appState.motivation ? Number(appState.motivation.points || 0) : 0,
+        todayDate: today,
+        todaySteps: 0
+      };
+    }
+    appState.motivation.points += Math.max(1, Number(pointsToAdd || 5));
+    appState.motivation.todaySteps += 1;
+    saveMotivationToStorage();
+    renderMotivationStrip();
+
+    if (syncToSheet && appState.activeStudent && (appState.activeStudent.studentId || appState.activeStudent.mobile)) {
+      saveStudentProgressUpdate(activityLabel || 'अभ्यास', '', (activityLabel || 'अभ्यास') + ' (+' + pointsToAdd + ' अंक)');
+    }
+  }
 
   /* =========================
      GENTLE WEB AUDIO SOUND EFFECTS & SOFT COLOR STATES
@@ -2048,6 +2157,8 @@
     collapseOtherSecondaryCards('');
     setCompanionAvatar('encouraging');
 
+    loadMotivationFromStorage();
+
     const firstTurn = selectAutoAdaptiveFirstTurn(st);
     appState.chatHistory = [{ role: 'ai', text: firstTurn.prompt }];
     const box = document.getElementById('chatMessages');
@@ -2095,6 +2206,7 @@
         }
         saveLastStudentToStorage();
         updateProgressMemoryUi();
+        renderMotivationStrip();
         if (appState.activeHubTab === 'speaking') selectPracticeLevel(appState.practiceLevel);
         if (appState.activeHubTab === 'jeshread') selectJeshreadLevel(appState.jeshreadLevel);
         if (appState.activeHubTab === 'jeshlingo') selectJeshlingoCategory(appState.jeshlingoCategory);
@@ -2635,12 +2747,14 @@
       renderSpeakingPracticeFeedback(fbBox, reply, bridge);
       setCompanionAvatar('encouraging');
       playGentleTone('progress');
+      awardStudentPoints(10, item.topic, false);
       saveStudentProgressUpdate(item.topic, bridge.translation, item.topic + ': ' + bridge.translation);
     } catch (err) {
       const fallbackBridge = { show: true, original: text, translation: item.sampleEn, meaning: 'इसे सुनकर एक बार ज़ोर से बोलें।' };
       renderSpeakingPracticeFeedback(fbBox, 'बहुत बढ़िया कोशिश! नीचे दिए वाक्य को सुनकर बोलने का अभ्यास करें।', fallbackBridge);
       setCompanionAvatar('encouraging');
       playGentleTone('progress');
+      awardStudentPoints(10, item.topic, false);
       enqueueOfflineAction('saveStudentProgress', buildStudentProgressPayload(item.topic, fallbackBridge.translation, item.topic + ': ' + fallbackBridge.translation));
     } finally {
       appState.inFlight = false;
@@ -2722,6 +2836,7 @@
             playGentleTone('complete');
             speakText(item.speakText || item.en, 'en-IN');
             setCompanionAvatar('encouraging');
+            awardStudentPoints(10, 'Phonics: ' + item.topic, false);
             saveStudentProgressUpdate('Phonics: ' + item.topic, item.speakText || item.en, 'Phonics: ' + item.en);
           } else {
             tile.classList.add('retry-soft');
@@ -2851,12 +2966,14 @@
       renderPracticeBridgeFeedback(fbBox, reply, bridge, '📖 JeshRead अभ्यास', 'jeshread');
       setCompanionAvatar('encouraging');
       playGentleTone('progress');
+      awardStudentPoints(10, 'JeshRead: ' + item.topic, false);
       saveStudentProgressUpdate('JeshRead: ' + item.topic, targetPhrase, 'JeshRead: ' + targetPhrase);
     } catch (err) {
       const fallbackBridge = { show: true, original: attemptText, translation: targetPhrase, meaning: item.hi };
       renderPracticeBridgeFeedback(fbBox, 'शाबाश! आपने पढ़ने की बढ़िया कोशिश की — एक बार फिर से सुनकर दोहराएँ।', fallbackBridge, '📖 JeshRead अभ्यास', 'jeshread');
       setCompanionAvatar('encouraging');
       playGentleTone('progress');
+      awardStudentPoints(10, 'JeshRead: ' + item.topic, false);
       enqueueOfflineAction('saveStudentProgress', buildStudentProgressPayload('JeshRead: ' + item.topic, targetPhrase, 'JeshRead: ' + targetPhrase));
     } finally {
       appState.inFlight = false;
@@ -2919,6 +3036,7 @@
             document.getElementById('jeshlingoInput').value = c.label;
             playGentleTone('complete');
             setCompanionAvatar('encouraging');
+            awardStudentPoints(10, 'JeshLingo Phonics', false);
             saveStudentProgressUpdate('JeshLingo Phonics', c.label, 'Phonics: ' + c.label);
           } else {
             tile.classList.add('retry-soft');
@@ -3048,6 +3166,7 @@
       renderPracticeBridgeFeedback(fbBox, reply, bridge, '🧩 JeshLingo — आसान English', 'jeshlingo');
       setCompanionAvatar('encouraging');
       playGentleTone('progress');
+      awardStudentPoints(10, 'JeshLingo: ' + item.categoryLabel, false);
       saveStudentProgressUpdate('JeshLingo: ' + item.categoryLabel, bridge.translation, 'JeshLingo: ' + bridge.translation);
     } catch (err) {
       const fallbackLine = item.modelWord || (item.chips && item.chips[0]) || 'I am learning step by step.';
@@ -3055,6 +3174,7 @@
       renderPracticeBridgeFeedback(fbBox, 'बहुत अच्छा प्रयास! नीचे दिए वाक्य को सुनकर दोहराएँ।', fallbackBridge, '🧩 JeshLingo — आसान English', 'jeshlingo');
       setCompanionAvatar('encouraging');
       playGentleTone('progress');
+      awardStudentPoints(10, 'JeshLingo: ' + item.categoryLabel, false);
       enqueueOfflineAction('saveStudentProgress', buildStudentProgressPayload('JeshLingo: ' + item.categoryLabel, fallbackBridge.translation, 'JeshLingo: ' + fallbackBridge.translation));
     } finally {
       appState.inFlight = false;
@@ -3184,6 +3304,7 @@
         const heard = (e.results && e.results[0] && e.results[0][0]) ? e.results[0][0].transcript : '';
         playGentleTone('progress');
         setCompanionAvatar('encouraging');
+        awardStudentPoints(5, 'बोलकर दोहराया', true);
         statusEl.innerText = '🌟 शाबाश! आपने बोला: "' + heard + '"';
       };
       rec.onerror = () => {
@@ -3288,7 +3409,10 @@
       if (res && res.englishBridge && res.englishBridge.show === true) {
         appendEnglishBridgeCard(res.englishBridge);
         playGentleTone('progress');
+        awardStudentPoints(5, 'आइए बात करें', false);
         saveStudentProgressUpdate('आइए बात करें', res.englishBridge.translation, text.slice(0, 60));
+      } else {
+        awardStudentPoints(5, 'आइए बात करें', true);
       }
       renderCompanionChips((res && res.quickReplies) || []);
 
@@ -3306,6 +3430,7 @@
       appState.chatHistory.push({ role: 'ai', text: warm.reply });
       appendEnglishBridgeCard(warm.bridge);
       renderCompanionChips(warm.chips);
+      awardStudentPoints(5, 'आइए बात करें', false);
       enqueueOfflineAction('saveStudentProgress', buildStudentProgressPayload('आइए बात करें', warm.bridge.translation, text.slice(0, 60)));
       setCompanionAvatar('encouraging');
       playGentleTone('progress');
@@ -3409,6 +3534,7 @@
       resBox.classList.remove('hidden');
       playGentleTone('complete');
       setCompanionAvatar('encouraging');
+      awardStudentPoints(15, 'आज का छोटा कदम', false);
       saveStudentProgressUpdate('आज का छोटा कदम', '', nextStep || afterVal);
     } catch (err) {
       enqueueOfflineAction('saveDedicatedCounselling', payload);
@@ -3417,6 +3543,7 @@
       resBox.classList.remove('hidden');
       playGentleTone('complete');
       setCompanionAvatar('encouraging');
+      awardStudentPoints(15, 'आज का छोटा कदम', false);
     } finally {
       btn.disabled = false;
       btn.innerText = '💾 सेव करें';
@@ -3814,6 +3941,8 @@
     };
     appState.profileConfirmedOnce = false;
     saveLastStudentToStorage();
+    loadMotivationFromStorage();
+    awardStudentPoints(15, 'दोस्ताना परिचय पूरा', false);
 
     const banner = document.getElementById('resSyncBanner');
     banner.className = 'sync-banner-ok';
