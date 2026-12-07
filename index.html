@@ -63,6 +63,8 @@
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
     .btn-outline:hover { border-color: var(--primary); background: #f8fafc; }
     .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12px; }
+    .btn-icon-label { flex-direction: column; gap: 2px; line-height: 1.1; padding: 5px 10px; min-height: 42px; }
+    .btn-icon-label .icon-lbl { font-size: 10px; font-weight: 600; color: var(--muted); }
 
     .bubble { background: #eff6ff; border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }
     .notice-box { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
@@ -312,9 +314,9 @@
         <option value="Pure Hindi">🇮🇳 Pure Hindi</option>
         <option value="Pure English">🔤 Pure English</option>
       </select>
-      <button type="button" class="btn btn-outline btn-sm hidden" id="switchStudentBtn" onclick="switchReturningStudent()">🚪 Switch</button>
-      <button type="button" class="btn btn-outline btn-sm" id="soundToggleBtn" onclick="toggleSound()" title="Sound Effects On/Off">🔊</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="toggleAdminView()" title="Facilitator / Admin Portal">⚙️</button>
+      <button type="button" class="btn btn-outline btn-sm btn-icon-label hidden" id="switchStudentBtn" onclick="switchReturningStudent()"><span>🚪</span><span class="icon-lbl">बदलें</span></button>
+      <button type="button" class="btn btn-outline btn-sm btn-icon-label" id="soundToggleBtn" onclick="toggleSound()" title="Sound Effects On/Off"><span id="soundToggleIcon">🔊</span><span class="icon-lbl">आवाज़</span></button>
+      <button type="button" class="btn btn-outline btn-sm btn-icon-label" onclick="toggleAdminView()" title="Facilitator / Admin Portal"><span>⚙️</span><span class="icon-lbl">सेटिंग</span></button>
     </div>
   </div>
 
@@ -330,8 +332,8 @@
       <h3 id="returningWelcomeText">वापसी पर स्वागत है! क्या आप ही हैं?</h3>
       <div id="returningDetailsText" style="font-size:13px; color:#334155; margin-bottom:12px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-accent" style="flex:1;" onclick="confirmReturningStudent()">हाँ, मैं ही हूँ &rarr;</button>
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="switchReturningStudent()">बदलें</button>
+        <button type="button" class="btn btn-accent" style="flex:1;" onclick="confirmReturningStudent()">हाँ, मैं ही हूँ</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="switchReturningStudent()">नहीं, मैं नया हूँ</button>
       </div>
     </div>
 
@@ -346,7 +348,7 @@
     <div id="lookupFeedbackBox" class="hidden" style="margin-top:12px;"></div>
 
     <div id="identityConfirmCard" class="confirm-card hidden">
-      <h3 id="confirmQuestionText">क्या आपका नाम ... है?</h3>
+      <h3 id="confirmQuestionText">क्या यह आपकी जानकारी है?</h3>
       <div id="confirmDetailsText" style="font-size:13px; color:#334155; margin-bottom:12px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-accent" style="flex:1;" onclick="confirmStudentIdentity()">हाँ, मैं हूँ</button>
@@ -844,7 +846,7 @@
 
     <!-- FRIENDLY ONBOARDING RESULT CARD (NO CLINICAL JARGON FOR STUDENTS) -->
     <div id="screeningResultCard" class="hidden" style="margin-top:12px;">
-      <div id="resSyncBanner" class="sync-banner-ok">✅ आपकी जानकारी सुरक्षित सेव हो गई</div>
+      <div id="resSyncBanner" class="sync-banner-ok">✅ आपकी जानकारी सेव हो गई</div>
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <h3 style="margin:0;" id="resNameTitle">स्वागत है!</h3>
         <span class="badge badge-green" id="resTierBadge">🌟 बढ़िया शुरुआत</span>
@@ -916,14 +918,14 @@
         <h4 style="margin:16px 0 6px;">📝 Admission Screening (V2 + Legacy)</h4>
         <div class="scroll-table" id="adminScreeningTable"></div>
 
-        <h4 style="margin:16px 0 6px;">🤝 Dedicated_Counselling (Recent &amp; Silent Signals)</h4>
+        <h4 style="margin:16px 0 6px;">🤝 विशेष सलाह (Recent &amp; कौन पीछे रह रहा है)</h4>
         <div class="scroll-table" id="adminCounsellingTable"></div>
       </div>
 
       <!-- TAB 2: SYSTEM HEALTH CHECK -->
       <div id="adminHealthTab" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div style="font-size:13px; color:var(--muted);">Spreadsheet tabs, Script Properties, और AI failover की लाइव जाँच:</div>
+          <div style="font-size:13px; color:var(--muted);">सिस्टम, शीट्स और AI सेवा की लाइव जाँच:</div>
           <button type="button" class="btn btn-primary btn-sm" id="btnRunHealthCheck" onclick="executeSystemHealthCheck()">🩺 Run Health Check</button>
         </div>
         <div id="adminHealthOutput" class="health-list"></div>
@@ -1649,7 +1651,8 @@
 
   function toggleSound() {
     appState.soundMuted = !appState.soundMuted;
-    document.getElementById('soundToggleBtn').innerText = appState.soundMuted ? '🔇' : '🔊';
+    const iconEl = document.getElementById('soundToggleIcon');
+    if (iconEl) iconEl.innerText = appState.soundMuted ? '🔇' : '🔊';
     if (appState.soundMuted && appState.activeSynth) {
       try { appState.activeSynth.cancel(); } catch (e) {}
       setCompanionAvatar('idle');
@@ -1716,7 +1719,8 @@
     if (!saved || !saved.student) return;
 
     const st = saved.student;
-    const displayName = st.name || st.firstName || 'दोस्त';
+    const rawName = String(st.name || st.firstName || '').trim();
+    const displayName = (rawName && rawName !== 'दोस्त') ? rawName : '';
     const nowMs = Date.now();
     const savedAtMs = Number(saved.savedAt || 0);
     const elapsedMs = nowMs - savedAtMs;
@@ -1740,7 +1744,9 @@
     const detailsEl = document.getElementById('returningDetailsText');
     if (!card || !titleEl) return;
 
-    titleEl.innerText = 'वापसी पर स्वागत है, ' + displayName + '! क्या आप ही हैं?';
+    titleEl.innerText = displayName
+      ? ('वापसी पर स्वागत है, ' + displayName + '! क्या आप ही हैं?')
+      : 'वापसी पर स्वागत है! क्या आप ही हैं?';
     if (detailsEl) {
       const parts = [];
       if (st.studentId) parts.push('ID: ' + st.studentId);
@@ -1905,7 +1911,10 @@
       const res = await callBackend('lookupStudentByContact', { query: query });
       if (res && res.ok && res.status === 'confirm_required' && res.student) {
         appState.pendingStudent = res.student;
-        document.getElementById('confirmQuestionText').innerText = 'क्या आपका नाम ' + res.student.name + ' है?';
+        const matchedName = String(res.student.name || '').trim();
+        document.getElementById('confirmQuestionText').innerText = matchedName
+          ? ('क्या आपका नाम ' + matchedName + ' है?')
+          : 'क्या यह आपकी जानकारी है?';
         const metaParts = [];
         if (res.student.studentId) metaParts.push('ID: ' + res.student.studentId);
         if (res.student.maskedMobile) metaParts.push('मोबाइल: ' + res.student.maskedMobile);
@@ -3946,7 +3955,7 @@
 
     const banner = document.getElementById('resSyncBanner');
     banner.className = 'sync-banner-ok';
-    banner.innerText = '✅ आपकी जानकारी सुरक्षित सेव हो गई';
+    banner.innerText = '✅ आपकी जानकारी सेव हो गई';
 
     document.getElementById('resNameTitle').innerText = '🎉 स्वागत है, ' + res.name;
 
@@ -4133,7 +4142,7 @@
       appState.adminAlertText = s.alertText || '';
       document.getElementById('adminStatsRow').innerHTML =
         '<div class="stat-pill">📝 Screening: ' + (s.totalScreening || 0) + ' (🟢 ' + (s.greenCount || 0) + ' / 🟡 ' + (s.amberCount || 0) + ' / 🔴 ' + (s.redCount || 0) + ')</div>' +
-        '<div class="stat-pill">🤝 Counselling: ' + (s.totalCounselling || 0) + ' (Ready: ' + (s.counsellingMadeReadyCount || 0) + ')</div>';
+        '<div class="stat-pill">🤝 विशेष सलाह: ' + (s.totalCounselling || 0) + ' (Ready: ' + (s.counsellingMadeReadyCount || 0) + ')</div>';
 
       const topics = Array.isArray(s.topTopics) && s.topTopics.length
         ? s.topTopics.map(t => escapeHtml(t.topic) + ' (' + t.count + ')').join(', ')
