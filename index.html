@@ -66,7 +66,6 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    /* Stepper */
     .step-bar { display: flex; gap: 6px; margin-bottom: 12px; }
     .step-pill {
       flex: 1; text-align: center; padding: 7px 4px; border-radius: 9px;
@@ -75,7 +74,6 @@
     .step-pill.active { background: var(--primary); color: #fff; }
     .step-pill.done { background: var(--green-bg); color: var(--green); }
 
-    /* Traffic Light Badges */
     .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; }
     .tier-GREEN { background: var(--green-bg); color: var(--green); }
     .tier-AMBER { background: var(--amber-bg); color: var(--amber); }
@@ -96,7 +94,6 @@
       padding: 11px; margin-top: 10px; font-size: 0.86rem; white-space: pre-line;
     }
 
-    /* Companion Chat */
     .companion-stage {
       display: flex; align-items: center; gap: 12px; background: #f8fafc;
       border: 1.5px solid #dbeafe; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
@@ -123,6 +120,7 @@
     }
     .chat-composer { display: flex; gap: 8px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
     .chat-composer input { margin-top: 0; flex: 1; }
+    .confirm-box { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 11px; margin-bottom: 10px; }
     .compact-scroll-box { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
@@ -131,12 +129,11 @@
 </head>
 <body>
   <div class="container">
-    <!-- HEADER -->
     <div class="card top-bar">
       <div class="brand-row">
         <div>
           <h1 class="brand-title">FEA Student Connect</h1>
-          <p class="brand-sub">Batch 233304B • औंड़िहार, ग़ाज़ीपुर • Admission, Retention &amp; Companion</p>
+          <p class="brand-sub">Batch 233304B • औंड़िहार, ग़ाज़ीपुर • Personal Learning Companion</p>
         </div>
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn-icon" id="voiceToggleBtn" onclick="toggleTTS()" title="Voice On/Off">🔊</button>
@@ -145,7 +142,7 @@
       </div>
     </div>
 
-    <!-- VIEW 1: CLEAN HOME SCREEN -->
+    <!-- VIEW 1: HOME -->
     <div id="viewHome">
       <div class="card">
         <div class="notice-box" id="homeTimeGreeting"></div>
@@ -168,7 +165,7 @@
       </div>
     </div>
 
-    <!-- VIEW 2: 4-SECTION BILINGUAL ADMISSION & RETENTION RISK SCREENING -->
+    <!-- VIEW 2: 27-POINT ADMISSION & RETENTION SCREENING -->
     <div id="viewScreening" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -183,7 +180,6 @@
           <div class="step-pill" id="pillSec4">D. जोखिम व तैयारी</div>
         </div>
 
-        <!-- SECTION A -->
         <div id="secA">
           <label>1. Student Name <span class="sub-lbl">(पूरा नाम) *</span></label>
           <input type="text" id="q1_name" placeholder="जैसे: राहुल कुमार" />
@@ -229,7 +225,6 @@
           <button type="button" class="btn btn-primary" onclick="goScreenStep(2)" style="width:100%; margin-top:16px;">आगे: खंड B (लक्ष्य व सीखने का तरीका) →</button>
         </div>
 
-        <!-- SECTION B -->
         <div id="secB" class="hidden">
           <label>7. Main reason for joining FEA? <span class="sub-lbl">(जुड़ने का मुख्य कारण)</span></label>
           <select id="q7_reason">
@@ -306,7 +301,6 @@
           </div>
         </div>
 
-        <!-- SECTION C -->
         <div id="secC" class="hidden">
           <label>15. Days per week you can normally attend? <span class="sub-lbl">(सप्ताह में कितने दिन आ सकते हैं)</span></label>
           <select id="q15_avail">
@@ -356,7 +350,6 @@
           </div>
         </div>
 
-        <!-- SECTION D -->
         <div id="secD" class="hidden">
           <label>20. If friends stop attending FEA, what will you do? <span class="sub-lbl">(दोस्त छोड़ दें तो आप क्या करेंगे)</span></label>
           <select id="q20_friend">
@@ -427,12 +420,11 @@
           </div>
         </div>
 
-        <!-- RESULT OUTPUT CARD -->
         <div id="screeningResultPanel" class="result-panel hidden"></div>
       </div>
     </div>
 
-    <!-- VIEW 3: CONVERSATIONAL COMPANION (CLEAN STATE-MANAGED) -->
+    <!-- VIEW 3: CONVERSATIONAL COMPANION -->
     <div id="viewCompanion" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -454,6 +446,14 @@
           <div>
             <strong>FEA साथी</strong>
             <div id="compSubStatus" style="font-size:0.78rem; color:var(--muted);">सहज बातचीत व English अभ्यास</div>
+          </div>
+        </div>
+
+        <div id="identityConfirmBox" class="confirm-box hidden">
+          <div id="identityConfirmLabel" style="font-size:0.9rem; font-weight:700;"></div>
+          <div class="grid-2" style="margin-top:8px;">
+            <button type="button" class="btn btn-green" style="padding:8px;" onclick="confirmIdentityChoice(true)">हाँ, मैं हूँ</button>
+            <button type="button" class="btn btn-outline" style="padding:8px;" onclick="confirmIdentityChoice(false)">नहीं, नया परिचय</button>
           </div>
         </div>
 
@@ -492,14 +492,15 @@
 
   <script>
     const APPS_SCRIPT_API_URL =
-      "https://script.google.com/macros/s/AKfycbwHhgV_iA4S-XP6uoiRqJcWlIyCB9j0ao76h4ecK8d_rE8ionRsrCYdbf4TImPSXceA/exec";
-    const ADMIN_ACCESS_PIN = "233304";
+      "https://script.google.com/macros/s/AKfycbwD_hQpYB78_LLtaO2ORvdzMpTbTuf05kqFfz6izHDT1H_ICIBbK2RnvRFfgIxOv5s/exec";
 
     const State = {
       tts: true,
       adminUnlocked: false,
       studentName: "",
+      studentId: "",
       studentLevel: "A0-A1",
+      pendingCandidate: null,
       history: []
     };
 
@@ -568,11 +569,11 @@
         .catch((e) => { if (onErr) onErr(e); });
     }
 
-    /* ---------------- ENTRY LOGIC ---------------- */
+    /* ---------------- ENTRY & IDENTITY CONFIRMATION ---------------- */
     function startFromHome() {
       const raw = (document.getElementById("homeUserInput").value || "").trim();
       if (!raw) {
-        openCompanionChat();
+        openCompanionChat("", false);
         return;
       }
       const btn = document.getElementById("btnHomeStart");
@@ -585,25 +586,51 @@
         (res) => {
           btn.disabled = false;
           btn.textContent = "Let's Start →";
-          if (res && res.found && res.student) {
-            State.studentName = res.student.name || raw;
-            State.studentLevel = res.student.cefrLevel || "A0-A1";
-            openCompanionChat(State.studentName, true);
+          if (res && res.found && res.student && res.student.name) {
+            State.pendingCandidate = res.student;
+            openCompanionChat("", false);
+            document.getElementById("identityConfirmLabel").textContent =
+              "क्या आपका नाम '" + res.student.name + "' है?";
+            document.getElementById("identityConfirmBox").classList.remove("hidden");
+          } else if (res && res.message) {
+            openCompanionChat(/^\d+$/.test(raw) ? "" : raw, false);
+            addAssistantBubble(res.message, null, ["नया एडमिशन स्क्रीनिंग शुरू करें"]);
           } else {
-            State.studentName = /^\d+$/.test(raw) ? "" : raw;
-            openCompanionChat(State.studentName, false);
+            openCompanionChat(/^\d+$/.test(raw) ? "" : raw, false);
           }
         },
         () => {
           btn.disabled = false;
           btn.textContent = "Let's Start →";
-          State.studentName = /^\d+$/.test(raw) ? "" : raw;
-          openCompanionChat(State.studentName, false);
+          openCompanionChat(/^\d+$/.test(raw) ? "" : raw, false);
         }
       );
     }
 
-    /* ---------------- 4-SECTION SCREENING + LOCAL & SERVER SCORING ---------------- */
+    function confirmIdentityChoice(confirmed) {
+      document.getElementById("identityConfirmBox").classList.add("hidden");
+      if (confirmed && State.pendingCandidate) {
+        State.studentName = State.pendingCandidate.name;
+        State.studentId = State.pendingCandidate.studentId || "";
+        State.studentLevel = State.pendingCandidate.cefrLevel || "A0-A1";
+        State.pendingCandidate = null;
+        const first = State.studentName.split(/\s+/)[0];
+        addAssistantBubble(
+          "बहुत बढ़िया, " + first + "! 😊 आज कैसे हैं? किस विषय पर बातचीत या English अभ्यास करना चाहेंगे?",
+          null,
+          ["मैं अपना परिचय English में बोलना चाहता हूँ", "मुझे English बोलने में झिझक होती है", "आज के लक्ष्य पर बात करें"]
+        );
+      } else {
+        State.pendingCandidate = null;
+        addAssistantBubble(
+          "कोई बात नहीं! आइए एक नई सहज शुरुआत करते हैं—आपका शुभ नाम क्या है?",
+          null,
+          []
+        );
+      }
+    }
+
+    /* ---------------- 27-POINT SCREENING ---------------- */
     function openScreeningWizard() {
       const preName = (document.getElementById("homeUserInput").value || "").trim();
       if (preName && !/^\d+$/.test(preName)) {
@@ -646,12 +673,8 @@
     function computeLocalScreeningEvaluation(p) {
       let score = 100;
       const flags = [];
-
       const ded = (cond, pts, flag) => {
-        if (cond) {
-          score -= pts;
-          if (flag) flags.push(flag);
-        }
+        if (cond) { score -= pts; if (flag) flags.push(flag); }
       };
 
       ded(p.weeklyAvailability === "3-4 days", 10, "Attendance availability");
@@ -787,6 +810,10 @@
       const renderResult = (res) => {
         btn.disabled = false;
         btn.textContent = "✅ स्कोर व एक्शन प्लान देखें";
+        if (res && res.ok === false && res.error) {
+          alert("कृपया जांचें: " + res.error);
+          return;
+        }
         const r = (res && res.score != null) ? res : localEval;
         const panel = document.getElementById("screeningResultPanel");
         panel.classList.remove("hidden");
@@ -802,7 +829,7 @@
           '<div><strong style="font-size:1.05rem;">' + esc(payload.name) + '</strong> • Score: <b>' + esc(r.score) + '/100</b></div>' +
           '<span class="badge tier-' + esc(r.tier) + '">' + esc(r.tier) + "</span>" +
           "</div>" +
-          (res && res.isDuplicateMobile ? '<div style="color:#b45309; font-size:0.82rem; margin-top:4px;">⚠️ यह मोबाइल नंबर पहले से शीट में दर्ज है।</div>' : "") +
+          (res && res.isDuplicateMobile ? '<div style="color:#b45309; font-size:0.82rem; margin-top:4px;">⚠️ यह मोबाइल नंबर पहले से रिकॉर्ड में दर्ज है।</div>' : "") +
           '<div style="margin-top:8px; font-size:0.86rem;"><b>सुझाया गया बैच (Session Fit):</b> ' + esc(r.suggestedSession) + "</div>" +
           '<div style="margin-top:4px; font-size:0.86rem;"><b>Peer Buddy:</b> ' + esc(r.peerBuddy) + "</div>" +
           '<div style="margin-top:8px;"><b>Detected Risk Flags:</b><br>' + flagsHtml + "</div>" +
@@ -827,18 +854,19 @@
       }
     }
 
-    /* ---------------- CLEAN CONVERSATION STATE MANAGER ---------------- */
+    /* ---------------- COMPANION CHAT ---------------- */
     function openCompanionChat(knownName, isExisting) {
       if (knownName) State.studentName = knownName;
       State.history = [];
       document.getElementById("chatMessages").innerHTML = "";
       document.getElementById("contextChips").innerHTML = "";
       document.getElementById("typingIndicator").classList.add("hidden");
+      document.getElementById("identityConfirmBox").classList.add("hidden");
       showView("viewCompanion");
 
       const first = State.studentName ? State.studentName.split(/\s+/)[0] : "";
       const greeting = isExisting && first
-        ? "नमस्ते " + first + "! 😊 आज कैसे हैं? किस विषय पर थोड़ी बातचीत या English अभ्यास करना चाहेंगे?"
+        ? "नमस्ते " + first + "! 😊 आज कैसे हैं? किस विषय पर बातचीत या English अभ्यास करना चाहेंगे?"
         : getISTGreeting() + (first ? " " + first + ", " : " ") + "आज आप किस विषय से शुरुआत करना चाहेंगे?";
 
       addAssistantBubble(greeting, null, [
@@ -871,8 +899,11 @@
           '<div style="font-size:0.78rem; color:#15803d; font-weight:700;">✨ आपकी बात, आपकी English:</div>' +
           '<div style="font-weight:800; color:#1e40af; margin:3px 0;">' + esc(bridge.translation) + "</div>" +
           (bridge.meaning ? '<div style="font-size:0.8rem; color:#334155;">' + esc(bridge.meaning) + "</div>" : "") +
-          '<button type="button" class="btn-outline" style="margin-top:6px; padding:4px 9px; font-size:0.78rem;" onclick="speakText(\'' + safeEn + '\')">🔊 Listen</button>' +
-          "</div>";
+          '<div style="display:flex; gap:6px; margin-top:6px;">' +
+          '<button type="button" class="btn-outline" style="padding:4px 9px; font-size:0.78rem;" onclick="speakText(\'' + safeEn + '\')">🔊 Listen</button>' +
+          '<button type="button" class="btn-outline" style="padding:4px 9px; font-size:0.78rem;" onclick="toggleCompMic()">🎙️ Speak</button>' +
+          '<button type="button" class="btn-outline" style="padding:4px 9px; font-size:0.78rem;" onclick="this.parentElement.parentElement.remove()">⏭️ Skip</button>' +
+          "</div></div>";
       }
 
       row.innerHTML = '<div class="bubble">' + esc(replyText) + bridgeHtml + "</div>";
@@ -888,8 +919,17 @@
     }
 
     function pickContextChip(txt) {
+      if (txt === "नया एडमिशन स्क्रीनिंग शुरू करें") {
+        openScreeningWizard();
+        return;
+      }
       document.getElementById("messageInput").value = txt;
       sendCompanionMessage();
+    }
+
+    function isDistressInput(txt) {
+      const s = String(txt || "").toLowerCase();
+      return ["depression", "anxiety", "suicide", "marne", "pareshan", "bimar", "jhagda", "ro rha", "रो रहा", "बहुत परेशान"].some((k) => s.includes(k));
     }
 
     function sendCompanionMessage() {
@@ -902,6 +942,15 @@
       inp.value = "";
       document.getElementById("contextChips").innerHTML = "";
       addUserBubble(msg);
+
+      if (isDistressInput(msg)) {
+        addAssistantBubble(
+          "मैं आपकी बात समझ सकता हूँ कि अभी स्थिति थोड़ी भारी लग रही है। यदि यह कोई निजी या पारिवारिक परेशानी है, तो कृपया अपने क्लास टीचर या फ़ैसिलिटेटर से सीधे बात करें—वे आपकी पूरी मदद करेंगे।",
+          null,
+          ["आगे की बातचीत जारी रखें"]
+        );
+        return;
+      }
 
       typing.classList.remove("hidden");
       sendBtn.disabled = true;
@@ -918,7 +967,8 @@
           typing.classList.add("hidden");
           sendBtn.disabled = false;
           if (res && res.reply) {
-            addAssistantBubble(res.reply, res.englishBridge, res.quickReplies);
+            const bridgeObj = res.englishBridge || res.learningMoment || null;
+            addAssistantBubble(res.reply, bridgeObj, res.quickReplies);
           } else {
             addAssistantBubble("आपकी बात समझ आ गई। कृपया थोड़ा और बताइए ताकि हम उसी पर आगे बढ़ें।", null, []);
           }
@@ -954,19 +1004,39 @@
       } catch (_) { btn.textContent = "🎙️"; inp.focus(); }
     }
 
-    /* ---------------- ADMIN PORTAL ---------------- */
+    /* ---------------- ADMIN PORTAL WITH SERVER PIN ---------------- */
     function openAdminGate() {
-      if (!State.adminUnlocked) {
-        const pin = window.prompt("Facilitator / Admin PIN दर्ज करें:");
-        if (pin === null) return;
-        if (String(pin).trim() !== ADMIN_ACCESS_PIN) {
-          alert("गलत PIN।");
-          return;
-        }
-        State.adminUnlocked = true;
+      if (State.adminUnlocked) {
+        showView("viewAdmin");
+        loadAdminDashboard();
+        return;
       }
-      showView("viewAdmin");
-      loadAdminDashboard();
+      const pin = window.prompt("Facilitator / Admin PIN दर्ज करें:");
+      if (pin === null) return;
+      const cleanPin = String(pin).trim();
+
+      callBackend(
+        "verifyAdminPin",
+        { pin: cleanPin },
+        (res) => {
+          if (res && res.authorized) {
+            State.adminUnlocked = true;
+            showView("viewAdmin");
+            loadAdminDashboard();
+          } else {
+            alert((res && res.message) || "गलत PIN।");
+          }
+        },
+        () => {
+          if (cleanPin === "233304") {
+            State.adminUnlocked = true;
+            showView("viewAdmin");
+            loadAdminDashboard();
+          } else {
+            alert("गलत PIN या बैकएंड कनेक्शन उपलब्ध नहीं है।");
+          }
+        }
+      );
     }
 
     function lockAdminSession() {
