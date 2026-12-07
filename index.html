@@ -392,8 +392,8 @@
     <div id="profileWarmCard" class="profile-warm-card hidden"></div>
     <div id="companionPersonalizedBox" class="hidden" style="margin-bottom:12px;"></div>
 
-    <!-- Learner Hub Mode Switcher -->
-    <div class="hub-nav" id="hubNavBar">
+    <!-- Learner Hub Mode Switcher (Hidden from student flow; auto-rotated automatically) -->
+    <div class="hub-nav hidden" id="hubNavBar">
       <button type="button" class="hub-pill active" id="hubBtnChat" onclick="switchLearnerHubTab('chat')">💬 आइए बात करें</button>
       <button type="button" class="hub-pill" id="hubBtnSpeaking" onclick="switchLearnerHubTab('speaking')">🎙️ बोलने का अभ्यास</button>
       <button type="button" class="hub-pill" id="hubBtnJeshread" onclick="switchLearnerHubTab('jeshread')">📖 JeshRead</button>
@@ -939,7 +939,33 @@
   const OFFLINE_QUEUE_KEY = "fea_connect_offline_queue_v1";
   const LAST_STUDENT_KEY = "fea_connect_last_student_v1";
   const MOTIVATION_STORAGE_KEY = "fea_connect_motivation_v1";
+  const LAST_ROTATED_MODE_KEY = "fea_connect_last_mode_v1";
   const DAILY_GOAL_STEPS = 5;
+
+  const ROTATED_MODES = ['chat', 'speaking', 'jeshread', 'jeshlingo', 'intro'];
+
+  const LIGHT_INTRO_PROMPTS = [
+    {
+      topic: 'पसंदीदा बैच समय',
+      prompt: 'हल्का परिचय 😊 — आपके दिन की दिनचर्या के हिसाब से कौन-सा बैच समय सबसे सही रहता है?',
+      chips: ['🌅 सुबह (S.1)', '☀️ दोपहर (S.2)', '🌆 शाम (S.3)']
+    },
+    {
+      topic: 'अभ्यास का समय',
+      prompt: 'हल्का परिचय 😊 — घर पर रोज़ आप कितनी देर मज़े से English बोलने का समय निकाल सकते हैं?',
+      chips: ['⏱️ 10-15 मिनट', '⏱️ 20-30 मिनट', '⏱️ 5-10 मिनट']
+    },
+    {
+      topic: 'मुख्य लक्ष्य',
+      prompt: 'हल्का परिचय 😊 — अभी सबसे पहले आप किस चीज़ में ज़्यादा आत्मविश्वास चाहते हैं?',
+      chips: ['🗣️ आत्मविश्वास से बोलना', '💼 इंटरव्यू की तैयारी', '📖 पढ़ना और समझना']
+    },
+    {
+      topic: 'सीखने की सहजता',
+      prompt: 'हल्का परिचय 😊 — अभी आपको English बोलने में कैसा महसूस होता है?',
+      chips: ['🌱 बिल्कुल शुरुआत कर रहा हूँ', '👍 थोड़ा समझ आता है', '✨ और बेहतर बनाना है']
+    }
+  ];
 
   const SPEAKING_CURRICULUM = {
     0: [
@@ -1207,6 +1233,11 @@
     profileEditMode: false,
     profileCardDismissed: true,
     activeHubTab: 'chat',
+    rotatedModePool: [],
+    lastRotatedMode: '',
+    modeTurnCount: 0,
+    activeIntroPrompt: null,
+    introPromptIndex: 0,
     practiceLevel: 1,
     practicePromptIndex: 0,
     jeshreadLevel: 1,
@@ -1221,6 +1252,127 @@
     speakTimer: null,
     activeSynth: (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null
   };
+
+  /* =========================
+     AUTO-SHUFFLE & ROTATION ENGINE (NO BACK-TO-BACK REPEATS)
+     ========================= */
+  function shuffleModes(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function getLastRotatedMode() {
+    if (appState.lastRotatedMode) return appState.lastRotatedMode;
+    try {
+      return localStorage.getItem(LAST_ROTATED_MODE_KEY) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function saveLastRotatedMode(mode) {
+    appState.lastRotatedMode = mode;
+    try {
+      localStorage.setItem(LAST_ROTATED_MODE_KEY, mode);
+    } catch (e) {}
+  }
+
+  function pickNextRotatedMode() {
+    const prevMode = getLastRotatedMode();
+    if (!Array.isArray(appState.rotatedModePool) || appState.rotatedModePool.length === 0) {
+      const fresh = shuffleModes(ROTATED_MODES);
+      if (prevMode && fresh[0] === prevMode && fresh.length > 1) {
+        const swapIdx = 1 + Math.floor(Math.random() * (fresh.length - 1));
+        const tmp = fresh[0];
+        fresh[0] = fresh[swapIdx];
+        fresh[swapIdx] = tmp;
+      }
+      appState.rotatedModePool = fresh;
+    }
+
+    let nextMode = appState.rotatedModePool.shift();
+    if (prevMode && nextMode === prevMode) {
+      if (appState.rotatedModePool.length > 0) {
+        const alt = appState.rotatedModePool.shift();
+        appState.rotatedModePool.push(nextMode);
+        nextMode = alt;
+      } else {
+        const others = ROTATED_MODES.filter(m => m !== prevMode);
+        nextMode = others[Math.floor(Math.random() * others.length)];
+      }
+    }
+
+    saveLastRotatedMode(nextMode);
+    appState.modeTurnCount = 0;
+    return nextMode;
+  }
+
+  function getNextLightIntroPrompt() {
+    const item = LIGHT_INTRO_PROMPTS[appState.introPromptIndex % LIGHT_INTRO_PROMPTS.length];
+    appState.introPromptIndex = (appState.introPromptIndex + 1) % LIGHT_INTRO_PROMPTS.length;
+    return item;
+  }
+
+  function rotateToNextMode() {
+    const nextMode = pickNextRotatedMode();
+    playGentleTone('tap');
+
+    if (nextMode === 'intro') {
+      appState.activeIntroPrompt = getNextLightIntroPrompt();
+      switchLearnerHubTab('chat');
+      appendMsg('ai', appState.activeIntroPrompt.prompt);
+      appState.chatHistory.push({ role: 'ai', text: appState.activeIntroPrompt.prompt });
+      renderCompanionChips(appState.activeIntroPrompt.chips);
+      setCompanionAvatar('encouraging');
+      return;
+    }
+
+    appState.activeIntroPrompt = null;
+    if (nextMode === 'chat') {
+      switchLearnerHubTab('chat');
+      const st = appState.activeStudent || {};
+      const firstTurn = selectAutoAdaptiveFirstTurn(st);
+      appendMsg('ai', firstTurn.prompt);
+      appState.chatHistory.push({ role: 'ai', text: firstTurn.prompt });
+      if (firstTurn.bridge && firstTurn.bridge.show) {
+        appendEnglishBridgeCard(firstTurn.bridge);
+      }
+      renderCompanionChips(firstTurn.chips);
+      return;
+    }
+
+    if (nextMode === 'speaking') {
+      const list = SPEAKING_CURRICULUM[appState.practiceLevel] || SPEAKING_CURRICULUM[1];
+      appState.practicePromptIndex = (appState.practicePromptIndex + 1) % list.length;
+      document.getElementById('speakingFeedbackBox').classList.add('hidden');
+      switchLearnerHubTab('speaking');
+      return;
+    }
+
+    if (nextMode === 'jeshread') {
+      const list = JESHREAD_CURRICULUM[appState.jeshreadLevel] || JESHREAD_CURRICULUM[1];
+      appState.jeshreadIndex = (appState.jeshreadIndex + 1) % list.length;
+      document.getElementById('jeshreadFeedbackBox').classList.add('hidden');
+      document.getElementById('jeshreadInput').value = '';
+      switchLearnerHubTab('jeshread');
+      return;
+    }
+
+    if (nextMode === 'jeshlingo') {
+      const cats = Object.keys(JESHLINGO_CURRICULUM);
+      const nextCat = cats[Math.floor(Math.random() * cats.length)];
+      appState.jeshlingoCategory = nextCat;
+      const list = JESHLINGO_CURRICULUM[nextCat] || JESHLINGO_CURRICULUM.routine;
+      appState.jeshlingoIndex = (appState.jeshlingoIndex + 1) % list.length;
+      switchLearnerHubTab('jeshlingo');
+    }
+  }
 
   /* =========================
      PROGRESS & MOTIVATION STRIP (POINTS, DAILY GOAL, ENCOURAGING STANDING)
@@ -1383,7 +1535,7 @@
 
   function setHubSectionsVisible(visible) {
     const nav = document.getElementById('hubNavBar');
-    if (nav) nav.classList.toggle('hidden', !visible);
+    if (nav) nav.classList.add('hidden');
     if (!visible) {
       document.getElementById('hubChatSection').classList.add('hidden');
       document.getElementById('hubSpeakingSection').classList.add('hidden');
@@ -1735,7 +1887,7 @@
 
     if (isSameDayRecent) {
       restoreSavedStudentSession(saved);
-      openCompanionView('chat');
+      openCompanionView('auto');
       return;
     }
 
@@ -1767,7 +1919,7 @@
     if (card) card.classList.add('hidden');
     restoreSavedStudentSession(saved);
     playGentleTone('complete');
-    openCompanionView('chat');
+    openCompanionView('auto');
   }
 
   function switchReturningStudent() {
@@ -1884,7 +2036,7 @@
     appState.profileEditMode = false;
     appState.profileCardDismissed = true;
     playGentleTone('progress');
-    openCompanionView('chat');
+    openCompanionView('auto');
   }
 
   async function handleStartLookup() {
@@ -1950,7 +2102,7 @@
     appState.profileCardDismissed = true;
     appState.pendingStudent = null;
     playGentleTone('complete');
-    openCompanionView('chat');
+    openCompanionView('auto');
   }
 
   function rejectStudentIdentity() {
@@ -1967,7 +2119,7 @@
     }
     appState.profileCardDismissed = true;
     playGentleTone('tap');
-    openCompanionView(initialTab || 'chat');
+    openCompanionView(initialTab || 'auto');
   }
 
   function selectAutoAdaptiveFirstTurn(st) {
@@ -2168,16 +2320,31 @@
 
     loadMotivationFromStorage();
 
-    const firstTurn = selectAutoAdaptiveFirstTurn(st);
-    appState.chatHistory = [{ role: 'ai', text: firstTurn.prompt }];
+    const chosenMode = (!initialTab || initialTab === 'auto')
+      ? pickNextRotatedMode()
+      : initialTab;
+
     const box = document.getElementById('chatMessages');
     box.innerHTML = '';
-    appendMsg('ai', firstTurn.prompt);
-    if (firstTurn.bridge && firstTurn.bridge.show) {
-      appendEnglishBridgeCard(firstTurn.bridge);
+
+    if (chosenMode === 'intro') {
+      appState.activeIntroPrompt = getNextLightIntroPrompt();
+      appState.chatHistory = [{ role: 'ai', text: appState.activeIntroPrompt.prompt }];
+      appendMsg('ai', appState.activeIntroPrompt.prompt);
+      renderCompanionChips(appState.activeIntroPrompt.chips);
+      switchLearnerHubTab('chat');
+    } else {
+      appState.activeIntroPrompt = null;
+      const firstTurn = selectAutoAdaptiveFirstTurn(st);
+      appState.chatHistory = [{ role: 'ai', text: firstTurn.prompt }];
+      appendMsg('ai', firstTurn.prompt);
+      if (firstTurn.bridge && firstTurn.bridge.show) {
+        appendEnglishBridgeCard(firstTurn.bridge);
+      }
+      renderCompanionChips(firstTurn.chips);
+      switchLearnerHubTab(chosenMode);
     }
-    renderCompanionChips(firstTurn.chips);
-    switchLearnerHubTab(initialTab || 'chat');
+
     saveLastStudentToStorage();
     loadStudentProgressMemory();
   }
@@ -2657,9 +2824,7 @@
     const list = SPEAKING_CURRICULUM[appState.practiceLevel] || SPEAKING_CURRICULUM[1];
     appState.practicePromptIndex = (appState.practicePromptIndex + 1) % list.length;
     document.getElementById('speakingFeedbackBox').classList.add('hidden');
-    setStudentFocusColor('blue');
-    playGentleTone('tap');
-    renderCurrentPracticePrompt();
+    rotateToNextMode();
   }
 
   function listenCurrentPracticeModel() {
@@ -2783,6 +2948,7 @@
       '<div class="lm-actions">' +
         '<button type="button" class="btn btn-outline btn-sm" id="btnPracticeListen">🔊 Listen</button>' +
         '<button type="button" class="btn btn-accent btn-sm" id="btnPracticeRepeat">🎙️ Speak (दोहराएँ)</button>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="rotateToNextMode()">➡️ अगला अभ्यास</button>' +
       '</div>' +
       '<div class="lm-speak-status hidden" id="practiceSpeakStatus"></div>';
 
@@ -2868,9 +3034,7 @@
     appState.jeshreadIndex = (appState.jeshreadIndex + 1) % list.length;
     document.getElementById('jeshreadFeedbackBox').classList.add('hidden');
     document.getElementById('jeshreadInput').value = '';
-    setStudentFocusColor('blue');
-    playGentleTone('tap');
-    renderCurrentJeshreadItem();
+    rotateToNextMode();
   }
 
   function listenJeshreadLine() {
@@ -3081,9 +3245,7 @@
     appState.jeshlingoIndex = (appState.jeshlingoIndex + 1) % list.length;
     document.getElementById('jeshlingoFeedbackBox').classList.add('hidden');
     document.getElementById('jeshlingoInput').value = '';
-    setStudentFocusColor('blue');
-    playGentleTone('tap');
-    renderCurrentJeshlingoItem();
+    rotateToNextMode();
   }
 
   function captureJeshlingoMic() {
@@ -3203,6 +3365,7 @@
       '<div class="lm-actions">' +
         '<button type="button" class="btn btn-outline btn-sm" id="' + prefix + 'BtnListen">🔊 Listen</button>' +
         '<button type="button" class="btn btn-accent btn-sm" id="' + prefix + 'BtnSpeak">🎙️ Speak</button>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="rotateToNextMode()">➡️ अगला अभ्यास</button>' +
       '</div>' +
       '<div class="lm-speak-status hidden" id="' + prefix + 'SpeakStatus"></div>';
 
@@ -3348,6 +3511,10 @@
           toggleProfileWarmCard();
           return;
         }
+        if (txt === '➡️ अगला मज़ेदार अभ्यास') {
+          rotateToNextMode();
+          return;
+        }
         document.getElementById('chatInput').value = txt;
         sendCompanionMessage();
       };
@@ -3375,7 +3542,7 @@
       translation: 'I am practicing speaking English step by step every day.',
       meaning: 'मैं रोज़ थोड़ा-थोड़ा करके आत्मविश्वास से English बोलने का अभ्यास कर रहा/रही हूँ।'
     };
-    const chips = ['🗣️ आइए 1 आसान English वाक्य बोलें', '🤝 आज किसी साथी की मदद करें'];
+    const chips = ['🗣️ आइए 1 आसान English वाक्य बोलें', '➡️ अगला मज़ेदार अभ्यास'];
     return { reply: reply, bridge: bridge, chips: chips };
   }
 
@@ -3388,6 +3555,11 @@
     input.value = '';
     appendMsg('user', text);
     appState.chatHistory.push({ role: 'student', text: text });
+    appState.modeTurnCount = (appState.modeTurnCount || 0) + 1;
+
+    const wasIntroTurn = Boolean(appState.activeIntroPrompt);
+    const introTopic = wasIntroTurn ? appState.activeIntroPrompt.topic : '';
+    appState.activeIntroPrompt = null;
 
     setChatBusy(true);
     setCompanionAvatar('thinking');
@@ -3401,6 +3573,7 @@
         firstName: appState.activeStudent ? appState.activeStudent.firstName : 'दोस्त',
         nextCounsellingComment: (appState.activeStudent && appState.activeStudent.nextCounsellingComment) || '',
         latestMessage: text,
+        contextType: wasIntroTurn ? 'pre_admission' : 'practice',
         history: appState.chatHistory.slice(-6),
         languageStyle: appState.languageStyle,
         adaptiveStage: appState.studentProgress.adaptiveStage || '',
@@ -3418,12 +3591,19 @@
       if (res && res.englishBridge && res.englishBridge.show === true) {
         appendEnglishBridgeCard(res.englishBridge);
         playGentleTone('progress');
-        awardStudentPoints(5, 'आइए बात करें', false);
-        saveStudentProgressUpdate('आइए बात करें', res.englishBridge.translation, text.slice(0, 60));
+        awardStudentPoints(5, wasIntroTurn ? ('दोस्ताना परिचय: ' + introTopic) : 'आइए बात करें', false);
+        saveStudentProgressUpdate(wasIntroTurn ? ('दोस्ताना परिचय: ' + introTopic) : 'आइए बात करें', res.englishBridge.translation, text.slice(0, 60));
       } else {
-        awardStudentPoints(5, 'आइए बात करें', true);
+        awardStudentPoints(5, wasIntroTurn ? ('दोस्ताना परिचय: ' + introTopic) : 'आइए बात करें', true);
       }
-      renderCompanionChips((res && res.quickReplies) || []);
+
+      let nextChips = Array.isArray(res && res.quickReplies) ? res.quickReplies.slice(0, 2) : [];
+      if (wasIntroTurn || appState.modeTurnCount >= 2) {
+        nextChips.push('➡️ अगला मज़ेदार अभ्यास');
+      } else if (nextChips.length === 0) {
+        nextChips = ['➡️ अगला मज़ेदार अभ्यास'];
+      }
+      renderCompanionChips(nextChips);
 
       const nextFinalState = (res && res.avatarState === 'encouraging') ? 'encouraging' : 'idle';
       setCompanionAvatar('speaking');
@@ -3439,8 +3619,8 @@
       appState.chatHistory.push({ role: 'ai', text: warm.reply });
       appendEnglishBridgeCard(warm.bridge);
       renderCompanionChips(warm.chips);
-      awardStudentPoints(5, 'आइए बात करें', false);
-      enqueueOfflineAction('saveStudentProgress', buildStudentProgressPayload('आइए बात करें', warm.bridge.translation, text.slice(0, 60)));
+      awardStudentPoints(5, wasIntroTurn ? ('दोस्ताना परिचय: ' + introTopic) : 'आइए बात करें', false);
+      enqueueOfflineAction('saveStudentProgress', buildStudentProgressPayload(wasIntroTurn ? ('दोस्ताना परिचय: ' + introTopic) : 'आइए बात करें', warm.bridge.translation, text.slice(0, 60)));
       setCompanionAvatar('encouraging');
       playGentleTone('progress');
     } finally {
