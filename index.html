@@ -486,17 +486,6 @@
       <button type="button" class="btn btn-primary" id="btnGuidedStepAction" style="width:100%;" onclick="startOrAdvanceGuidedFlow()">अभी शुरू करें &rarr;</button>
     </div>
 
-    <!-- Progress Memory Banner (No clinical level codes shown to students) -->
-    <div id="studentProgressBanner" class="practice-memory-bar hidden">
-      <span id="studentProgressSummaryText">🔥 Streak: 0 दिन</span>
-      <span id="studentProgressLastNote" style="color:#334155;"></span>
-    </div>
-
-    <!-- Clean One-Line Progress & Motivation Strip -->
-    <div id="studentMotivationStrip" class="motivation-strip">
-      ⭐ 0 अंक • 🎯 आज के लक्ष्य में 5 कदम (10 मिनट) बाकी • 🌟 आज अपना पहला कदम उठाइए!
-    </div>
-
     <!-- One-Focus Secondary Panels (only one shown at a time; hides hub below so screen stays uncluttered) -->
     <div id="profileWarmCard" class="profile-warm-card hidden"></div>
     <div id="companionPersonalizedBox" class="hidden" style="margin-bottom:12px;"></div>
@@ -510,8 +499,6 @@
         <span>साथी सोच रहा है...</span>
       </div>
 
-      <div class="chips" id="chatQuickReplies"></div>
-
       <div class="composer-row">
         <textarea id="chatInput" rows="1" placeholder="⌨️ यहाँ लिखें या 🎙️ बोलकर भेजें..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendCompanionMessage();}"></textarea>
         <button type="button" class="btn btn-outline" id="btnChatMic" onclick="captureCompanionMic()" title="बोलकर लिखें">🎙️</button>
@@ -522,14 +509,6 @@
 
     <!-- MODE B: SPEAKING PRACTICE ("🎙️ बोलने का अभ्यास") -->
     <div id="hubSpeakingSection" class="hidden">
-      <div class="practice-level-bar" id="practiceLevelButtons">
-        <button type="button" class="level-chip" data-lvl="0" onclick="selectPracticeLevel(0)">🔤 ध्वनि और शब्द</button>
-        <button type="button" class="level-chip active" data-lvl="1" onclick="selectPracticeLevel(1)">आसान परिचय</button>
-        <button type="button" class="level-chip" data-lvl="2" onclick="selectPracticeLevel(2)">परिवार और दिनचर्या</button>
-        <button type="button" class="level-chip" data-lvl="3" onclick="selectPracticeLevel(3)">जिम्मेदारी और काम</button>
-        <button type="button" class="level-chip" data-lvl="4" onclick="selectPracticeLevel(4)">प्रभावशाली संवाद और इंटरव्यू</button>
-      </div>
-
       <div class="practice-prompt-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
           <b style="font-size:13px; color:var(--primary);" id="practiceTopicBadge">आज का विषय: आसान परिचय</b>
@@ -556,14 +535,6 @@
 
     <!-- MODE C: JESHREAD (PHONICS BLENDING + READ-ALOUD PRACTICE) -->
     <div id="hubJeshreadSection" class="hidden">
-      <div class="practice-level-bar" id="jeshreadLevelButtons">
-        <button type="button" class="level-chip" data-lvl="0" onclick="selectJeshreadLevel(0)">🔤 अक्षर और ध्वनि</button>
-        <button type="button" class="level-chip active" data-lvl="1" onclick="selectJeshreadLevel(1)">आसान वाक्य</button>
-        <button type="button" class="level-chip" data-lvl="2" onclick="selectJeshreadLevel(2)">रोज़ की बातें</button>
-        <button type="button" class="level-chip" data-lvl="3" onclick="selectJeshreadLevel(3)">जिम्मेदारी और समय</button>
-        <button type="button" class="level-chip" data-lvl="4" onclick="selectJeshreadLevel(4)">प्रभावशाली संवाद</button>
-      </div>
-
       <div class="jeshread-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <b style="font-size:13px; color:#166534;" id="jeshreadTopicBadge">📖 JeshRead • आसान वाक्य</b>
@@ -597,13 +568,6 @@
 
     <!-- MODE D: JESHLINGO (PHONICS + BITE-SIZED INTERACTIVE MISSIONS) -->
     <div id="hubJeshlingoSection" class="hidden">
-      <div class="practice-level-bar" id="jeshlingoCategoryButtons">
-        <button type="button" class="level-chip" data-cat="phonics" onclick="selectJeshlingoCategory('phonics')">🔤 ध्वनि और शब्द</button>
-        <button type="button" class="level-chip active" data-cat="routine" onclick="selectJeshlingoCategory('routine')">🌅 रोज़ की दिनचर्या</button>
-        <button type="button" class="level-chip" data-cat="work" onclick="selectJeshlingoCategory('work')">🤝 जिम्मेदारी और साथी</button>
-        <button type="button" class="level-chip" data-cat="interview" onclick="selectJeshlingoCategory('interview')">💼 इंटरव्यू और तर्क</button>
-      </div>
-
       <div class="jeshlingo-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
           <b style="font-size:13px; color:#92400e;" id="jeshlingoBadge">🧩 JeshLingo • रोज़ की दिनचर्या</b>
@@ -637,10 +601,46 @@
       <div id="jeshlingoFeedbackBox" class="hidden" style="margin-bottom:10px;"></div>
     </div>
 
-    <!-- Subtle "अन्य विकल्प (More)" Toggle for Secondary Tools & Tabs -->
+    <!-- Subtle "अन्य विकल्प (More)" Toggle for Stat Strips, Prompt Chips, & Secondary Tools -->
     <div class="more-toggle-wrap">
       <button type="button" class="btn-more-subtle" id="hubMoreToggleBtn" onclick="toggleHubMoreOptions()">अन्य विकल्प (More) ▾</button>
       <div id="hubMoreOptionsPanel" class="more-options-panel hidden">
+        <!-- Stat Strips (Moved under More so active screen stays focused) -->
+        <div id="studentProgressBanner" class="practice-memory-bar hidden">
+          <span id="studentProgressSummaryText">🔥 Streak: 0 दिन</span>
+          <span id="studentProgressLastNote" style="color:#334155;"></span>
+        </div>
+        <div id="studentMotivationStrip" class="motivation-strip">
+          ⭐ 0 अंक • 🎯 आज के लक्ष्य में 5 कदम (10 मिनट) बाकी • 🌟 आज अपना पहला कदम उठाइए!
+        </div>
+
+        <!-- Prompt Chips / Bubbles (Moved under More) -->
+        <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px;">त्वरित सुझाव (Quick Prompts):</div>
+        <div class="chips" id="chatQuickReplies"></div>
+
+        <!-- Level & Category Chips (Moved under More) -->
+        <div style="font-size:12px; font-weight:700; color:var(--muted); margin-top:6px; margin-bottom:4px;">स्तर / श्रेणी चुनें:</div>
+        <div class="practice-level-bar" id="practiceLevelButtons">
+          <button type="button" class="level-chip" data-lvl="0" onclick="selectPracticeLevel(0)">🔤 ध्वनि और शब्द</button>
+          <button type="button" class="level-chip active" data-lvl="1" onclick="selectPracticeLevel(1)">आसान परिचय</button>
+          <button type="button" class="level-chip" data-lvl="2" onclick="selectPracticeLevel(2)">परिवार और दिनचर्या</button>
+          <button type="button" class="level-chip" data-lvl="3" onclick="selectPracticeLevel(3)">जिम्मेदारी और काम</button>
+          <button type="button" class="level-chip" data-lvl="4" onclick="selectPracticeLevel(4)">प्रभावशाली संवाद और इंटरव्यू</button>
+        </div>
+        <div class="practice-level-bar" id="jeshreadLevelButtons">
+          <button type="button" class="level-chip" data-lvl="0" onclick="selectJeshreadLevel(0)">🔤 अक्षर और ध्वनि</button>
+          <button type="button" class="level-chip active" data-lvl="1" onclick="selectJeshreadLevel(1)">आसान वाक्य</button>
+          <button type="button" class="level-chip" data-lvl="2" onclick="selectJeshreadLevel(2)">रोज़ की बातें</button>
+          <button type="button" class="level-chip" data-lvl="3" onclick="selectJeshreadLevel(3)">जिम्मेदारी और समय</button>
+          <button type="button" class="level-chip" data-lvl="4" onclick="selectJeshreadLevel(4)">प्रभावशाली संवाद</button>
+        </div>
+        <div class="practice-level-bar" id="jeshlingoCategoryButtons">
+          <button type="button" class="level-chip" data-cat="phonics" onclick="selectJeshlingoCategory('phonics')">🔤 ध्वनि और शब्द</button>
+          <button type="button" class="level-chip active" data-cat="routine" onclick="selectJeshlingoCategory('routine')">🌅 रोज़ की दिनचर्या</button>
+          <button type="button" class="level-chip" data-cat="work" onclick="selectJeshlingoCategory('work')">🤝 जिम्मेदारी और साथी</button>
+          <button type="button" class="level-chip" data-cat="interview" onclick="selectJeshlingoCategory('interview')">💼 इंटरव्यू और तर्क</button>
+        </div>
+
         <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">अन्य अभ्यास और विकल्प:</div>
         <div class="hub-nav" id="hubNavBar" style="margin-bottom:10px;">
           <button type="button" class="hub-pill active" id="hubBtnChat" onclick="switchLearnerHubTab('chat')">💬 आइए बात करें</button>
