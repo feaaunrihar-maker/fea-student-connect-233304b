@@ -476,16 +476,13 @@
       </div>
     </div>
 
-    <!-- ONE Primary Highlighted Sequential Card at the Top -->
+    <!-- ONE Primary Highlighted Sequential Card at the Top: One Active Item, One Short Instruction, One Main Button -->
     <div id="dailyGuidedStepCard" class="first-step-card">
       <h3 class="first-step-title" id="guidedStepTitle">🎯 आज का पहला कदम</h3>
       <div class="seq-steps-row" id="guidedStepPills">
-        <span class="seq-step-pill active" data-gstep="level_check">1. Level Check</span>
-        <span class="seq-step-pill" data-gstep="teach">2. Teach</span>
-        <span class="seq-step-pill" data-gstep="practice">3. Practice / Test</span>
+        <span class="seq-step-pill active" id="guidedActiveStepBadge">1. Level Check</span>
       </div>
       <div class="first-step-desc" id="guidedStepDesc">नमस्ते! आज की शुरुआत एक छोटे सवाल से करें।</div>
-      <div class="guided-micro-tip" id="guidedMicroTip">💡 अभ्यास लाइन: "I am ready to learn today." — (मैं आज सीखने के लिए तैयार हूँ।)</div>
       <button type="button" class="btn btn-primary" id="btnGuidedStepAction" style="width:100%;" onclick="startOrAdvanceGuidedFlow()">अभी शुरू करें &rarr;</button>
     </div>
 
@@ -653,6 +650,7 @@
           <button type="button" class="hub-pill" onclick="openScreeningWizard()">🤝 दोस्ताना परिचय</button>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnListenGuidedStep" onclick="listenCurrentGuidedStepLine()">🔊 आज की लाइन सुनें (Listen)</button>
           <button type="button" class="btn btn-outline btn-sm" id="btnToggleProfileCard" onclick="toggleProfileWarmCard()">🪪 मेरी जानकारी</button>
           <button type="button" class="btn btn-primary btn-sm" id="btnCompanionAiCounsel" onclick="loadPersonalizedCounselling('companion')">✨ मेरे लिए खास सुझाव</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="openCounsellingPanel()">🤝 आज की बात सेव करें</button>
@@ -1652,25 +1650,53 @@
     return '💡 आज की लाइन: "I am ready to learn today." — (मैं आज सीखने के लिए तैयार हूँ।)';
   }
 
+  function listenCurrentGuidedStepLine() {
+    const step = appState.guidedStep || 'level_check';
+    const stage = (appState.studentProgress && appState.studentProgress.adaptiveStage) || 'A0-A1';
+    const rawTip = getGuidedMicroTip(step, stage);
+    const engMatch = rawTip.match(/"([^"]+)"/);
+    const hiMatch = rawTip.match(/\(([^)]+)\)\s*$/);
+    const engLine = engMatch ? engMatch[1].trim() : '';
+    const hiLine = hiMatch ? hiMatch[1].trim() : '';
+
+    if (engLine) {
+      speakText(engLine, 'en-IN');
+      if (hiLine && appState.languageStyle !== 'Pure English' && !appState.soundMuted && appState.activeSynth && typeof SpeechSynthesisUtterance !== 'undefined') {
+        try {
+          const uHi = new SpeechSynthesisUtterance(hiLine);
+          uHi.lang = 'hi-IN';
+          setCompanionAvatar('speaking');
+          uHi.onend = () => setCompanionAvatar('idle');
+          uHi.onerror = () => setCompanionAvatar('idle');
+          appState.activeSynth.speak(uHi);
+        } catch (e) {}
+      }
+      return;
+    }
+
+    const fallbackText = hiLine || (document.getElementById('guidedStepDesc') ? document.getElementById('guidedStepDesc').innerText : '');
+    if (fallbackText) {
+      speakText(fallbackText, 'hi-IN');
+    }
+  }
+
   function updateGuidedStepCardUI() {
     const step = appState.guidedStep || 'level_check';
     const st = appState.activeStudent || {};
     const firstName = (st.firstName && st.firstName !== 'दोस्त') ? st.firstName : '';
     const titleEl = document.getElementById('guidedStepTitle');
+    const activeBadgeEl = document.getElementById('guidedActiveStepBadge');
     const descEl = document.getElementById('guidedStepDesc');
-    const tipEl = document.getElementById('guidedMicroTip');
     const btnEl = document.getElementById('btnGuidedStepAction');
-    const pills = document.querySelectorAll('#guidedStepPills .seq-step-pill');
 
-    pills.forEach(pill => {
-      const key = pill.getAttribute('data-gstep');
-      pill.classList.remove('active', 'done');
-      if (appState.guidedCompleted[key] && key !== step) {
-        pill.classList.add('done');
-      } else if (key === step) {
-        pill.classList.add('active');
-      }
-    });
+    const stepLabels = {
+      level_check: '1. Level Check',
+      teach: '2. Teach',
+      practice: '3. Practice / Test'
+    };
+    if (activeBadgeEl) {
+      activeBadgeEl.innerText = stepLabels[step] || '1. Level Check';
+    }
 
     if (titleEl) {
       titleEl.innerText = firstName
@@ -1678,34 +1704,14 @@
         : '🎯 आज का पहला कदम';
     }
 
-    const lastNote = (appState.studentProgress && appState.studentProgress.lastSessionSummary)
-      ? appState.studentProgress.lastSessionSummary
-      : '';
-    const hasProgress = Boolean(
-      appState.guidedCompleted.level_check ||
-      appState.guidedCompleted.teach ||
-      appState.guidedCompleted.practice ||
-      lastNote
-    );
-
     if (descEl) {
-      const greet = firstName
-        ? (hasProgress ? ('शाबाश ' + firstName + '! ') : ('नमस्ते ' + firstName + '! 😊 '))
-        : (hasProgress ? 'शाबाश! ' : 'नमस्ते! 😊 ');
       if (step === 'level_check') {
-        descEl.innerText = hasProgress && lastNote
-          ? (greet + 'पिछले अभ्यास ("' + lastNote + '") से आगे बढ़ें।')
-          : (greet + 'एक आसान सवाल से शुरुआत करें — यह आपका स्तर तय करेगा।');
+        descEl.innerText = 'एक आसान सवाल से शुरुआत करें — यह आपका स्तर तय करेगा।';
       } else if (step === 'teach') {
-        descEl.innerText = greet + 'अब आज की आसान English लाइन सुनें और साथ में पढ़कर सीखें।';
+        descEl.innerText = 'आज की आसान English लाइन सुनें और साथ में पढ़कर सीखें।';
       } else {
-        descEl.innerText = greet + 'अब खुद बोलकर या चुनकर छोटा अभ्यास पूरा करें!';
+        descEl.innerText = 'अब खुद बोलकर छोटा अभ्यास पूरा करें।';
       }
-    }
-
-    if (tipEl) {
-      const stage = (appState.studentProgress && appState.studentProgress.adaptiveStage) || 'A0-A1';
-      tipEl.innerText = getGuidedMicroTip(step, stage);
     }
 
     if (btnEl) {
@@ -2166,6 +2172,12 @@
     return ascii.length >= 10 ? ascii.slice(-10) : ascii;
   }
 
+  function maskMobileNumber(raw) {
+    const clean = cleanHindiMobileClient(raw);
+    if (clean.length >= 4) return 'XXXXXX' + clean.slice(-4);
+    return clean ? 'XXXX' : '';
+  }
+
   function cleanAgeClient(raw) {
     const hindiDigits = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9' };
     const num = parseInt(String(raw || '').replace(/[०-९]/g, d => hindiDigits[d] || d).replace(/\D/g, ''), 10);
@@ -2415,7 +2427,8 @@
     if (detailsEl) {
       const parts = [];
       if (st.studentId) parts.push('ID: ' + st.studentId);
-      if (st.maskedMobile) parts.push('मोबाइल: ' + st.maskedMobile);
+      const dispMob = st.maskedMobile ? maskMobileNumber(st.maskedMobile) : (st.mobile ? maskMobileNumber(st.mobile) : '');
+      if (dispMob) parts.push('मोबाइल: ' + dispMob);
       if (saved.studentProgress && saved.studentProgress.streak) {
         parts.push('🔥 Streak: ' + saved.studentProgress.streak + ' दिन');
       }
@@ -2587,7 +2600,8 @@
           : 'क्या यह आपकी जानकारी है?';
         const metaParts = [];
         if (res.student.studentId) metaParts.push('ID: ' + res.student.studentId);
-        if (res.student.maskedMobile) metaParts.push('मोबाइल: ' + res.student.maskedMobile);
+        const dispMob = res.student.maskedMobile ? maskMobileNumber(res.student.maskedMobile) : (res.student.mobile ? maskMobileNumber(res.student.mobile) : '');
+        if (dispMob) metaParts.push('मोबाइल: ' + dispMob);
         if (res.student.session) metaParts.push(res.student.session);
         document.getElementById('confirmDetailsText').innerText = metaParts.join(' • ');
         confirmCard.classList.remove('hidden');
@@ -3007,7 +3021,7 @@
     if (knownExist && !appState.profileConfirmedOnce && !appState.profileEditMode) {
       const knownLines = [];
       if (prof.firstName || prof.lastName) knownLines.push('<b>नाम:</b> ' + escapeHtml([prof.firstName, prof.lastName].filter(Boolean).join(' ')));
-      if (prof.mobile) knownLines.push('<b>मोबाइल:</b> ' + escapeHtml(prof.mobile));
+      if (prof.mobile) knownLines.push('<b>मोबाइल:</b> ' + escapeHtml(maskMobileNumber(prof.mobile)));
       if (prof.sessionNumber) knownLines.push('<b>सेशन:</b> सेशन ' + escapeHtml(prof.sessionNumber));
       if (prof.dob) knownLines.push('<b>जन्म तिथि:</b> ' + escapeHtml(prof.dob));
       if (prof.gender) knownLines.push('<b>लिंग:</b> ' + escapeHtml(prof.gender));
@@ -3117,6 +3131,8 @@
         appState.profileStatus = res.profileStatus || 'in_progress';
         appState.profileMissingFields = res.missingFields || [];
         saveLastStudentToStorage();
+      } else {
+        enqueueOfflineAction('saveStudentProfile', payload);
       }
       playGentleTone('complete');
     } catch (e) {
@@ -3177,6 +3193,8 @@
         appState.studentProfile = res.profile;
         appState.profileStatus = res.profileStatus;
         appState.profileMissingFields = res.missingFields || [];
+      } else {
+        enqueueOfflineAction('saveStudentProfile', payload);
       }
       saveLastStudentToStorage();
       playGentleTone('complete');
@@ -3262,6 +3280,8 @@
         appState.studentProfile = res.profile;
         appState.profileStatus = res.profileStatus;
         appState.profileMissingFields = res.missingFields || [];
+      } else {
+        enqueueOfflineAction('saveStudentProfile', payload);
       }
       saveLastStudentToStorage();
       playGentleTone('progress');
@@ -3321,6 +3341,8 @@
         saveLastStudentToStorage();
         updateProgressMemoryUi();
         updateGuidedStepCardUI();
+      } else {
+        enqueueOfflineAction('saveStudentProgress', payload);
       }
     } catch (err) {
       enqueueOfflineAction('saveStudentProgress', payload);
@@ -4252,13 +4274,23 @@
     btn.innerText = 'सेव हो रहा है...';
     try {
       const res = await callBackend('saveDedicatedCounselling', payload);
-      resBox.className = 'confirm-card';
-      resBox.innerHTML = '<b>✅ बहुत बढ़िया! आपका कदम सेव हो गया</b><br/>' + escapeHtml(res.guidanceSummary || '');
-      resBox.classList.remove('hidden');
-      playGentleTone('complete');
-      setCompanionAvatar('encouraging');
-      awardStudentPoints(15, 'आज का छोटा कदम', false);
-      saveStudentProgressUpdate('आज का छोटा कदम', '', nextStep || afterVal);
+      if (res && res.ok) {
+        resBox.className = 'confirm-card';
+        resBox.innerHTML = '<b>✅ बहुत बढ़िया! आपका कदम सेव हो गया</b><br/>' + escapeHtml(res.guidanceSummary || '');
+        resBox.classList.remove('hidden');
+        playGentleTone('complete');
+        setCompanionAvatar('encouraging');
+        awardStudentPoints(15, 'आज का छोटा कदम', false);
+        saveStudentProgressUpdate('आज का छोटा कदम', '', nextStep || afterVal);
+      } else {
+        enqueueOfflineAction('saveDedicatedCounselling', payload);
+        resBox.className = 'confirm-card';
+        resBox.innerHTML = '<b>🌟 बहुत बढ़िया!</b><br/>आज का आपका छोटा कदम सुरक्षित सहेज लिया गया है।';
+        resBox.classList.remove('hidden');
+        playGentleTone('complete');
+        setCompanionAvatar('encouraging');
+        awardStudentPoints(15, 'आज का छोटा कदम', false);
+      }
     } catch (err) {
       enqueueOfflineAction('saveDedicatedCounselling', payload);
       resBox.className = 'confirm-card';
@@ -4986,7 +5018,10 @@
         return;
       }
       try {
-        await callBackend('saveDedicatedCounselling', counsellingPayload);
+        const cnsRes = await callBackend('saveDedicatedCounselling', counsellingPayload);
+        if (!cnsRes || !cnsRes.ok) {
+          enqueueOfflineAction('saveDedicatedCounselling', counsellingPayload);
+        }
       } catch (cnsErr) {
         enqueueOfflineAction('saveDedicatedCounselling', counsellingPayload);
       }
@@ -5331,6 +5366,7 @@
       const friendlyPrefix = (err && err.isTimeout)
         ? '⏱️ समय सीमा समाप्त: '
         : 'Health check त्रुटि: ';
+
       out.innerHTML =
         '<div class="error-box">' +
           '<div style="margin-bottom:8px;">' + escapeHtml(friendlyPrefix + msg) + ' कृपया दोबारा जाँचें।</div>' +
