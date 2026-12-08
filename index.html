@@ -66,6 +66,83 @@
     .btn-icon-label { flex-direction: column; gap: 2px; line-height: 1.1; padding: 5px 10px; min-height: 42px; }
     .btn-icon-label .icon-lbl { font-size: 10px; font-weight: 600; color: var(--muted); }
 
+    /* Primary First-Step Highlight Card & Subtle More Toggle */
+    .first-step-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.08);
+    }
+    .first-step-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 0 6px;
+    }
+    .first-step-desc {
+      font-size: 13.5px;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .seq-steps-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .seq-step-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .seq-step-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .seq-step-pill.done {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .more-toggle-wrap {
+      margin-top: 10px;
+      text-align: center;
+    }
+    .btn-more-subtle {
+      background: transparent;
+      border: 1px dashed #cbd5e1;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      min-height: 34px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-more-subtle:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #f8fafc;
+    }
+    .more-options-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      text-align: left;
+    }
+
     .bubble { background: #eff6ff; border-left: 4px solid var(--primary); padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }
     .notice-box { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
     .error-box { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 12px; }
@@ -327,7 +404,7 @@
     <button type="button" class="btn btn-primary btn-sm" id="btnSyncOfflineQueue" onclick="syncOfflineQueue()">🔄 अभी सेव करें</button>
   </div>
 
-  <!-- 1. HOME SCREEN (WARM GREETING + SINGLE INPUT + INVITING START BUTTON + RETURNING WELCOME CHECK) -->
+  <!-- 1. HOME SCREEN (ONE PRIMARY HIGHLIGHTED CARD + SUBTLE MORE TOGGLE) -->
   <div id="homeView" class="card focus-state-blue">
     <div id="returningStudentCard" class="confirm-card hidden" style="margin-top:0; margin-bottom:14px;">
       <h3 id="returningWelcomeText">वापसी पर स्वागत है! क्या आप ही हैं?</h3>
@@ -338,14 +415,29 @@
       </div>
     </div>
 
-    <div class="bubble" id="homeGreetingBubble">नमस्ते! 😊 आज की मज़ेदार शुरुआत करने के लिए बस अपना नाम, मोबाइल नंबर या ID लिखें या बोलें।</div>
-    <label for="inpQuery">आपका नाम / मोबाइल नंबर / ID</label>
-    <div class="input-voice-row">
-      <input id="inpQuery" placeholder="जैसे: Shital, 7309464664 या 954108" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleStartLookup();}" />
-      <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('inpQuery', 'hi-IN')" title="बोलकर भरें">🎙️</button>
+    <div class="first-step-card">
+      <h3 class="first-step-title">🎯 आज का पहला कदम</h3>
+      <div class="first-step-desc" id="homeGreetingBubble">नमस्ते! 😊 आज की मज़ेदार शुरुआत करने के लिए बस अपना नाम, मोबाइल नंबर या ID लिखें या बोलें।</div>
+      <div class="seq-steps-row" aria-label="सीखने का क्रम">
+        <span class="seq-step-pill active">1. Level Check</span>
+        <span class="seq-step-pill">2. Teach</span>
+        <span class="seq-step-pill">3. Practice / Test</span>
+      </div>
+      <label for="inpQuery">आपका नाम / मोबाइल नंबर / ID</label>
+      <div class="input-voice-row">
+        <input id="inpQuery" placeholder="जैसे: Shital, 7309464664 या 954108" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleStartLookup();}" />
+        <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('inpQuery', 'hi-IN')" title="बोलकर भरें">🎙️</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnLetsStart" style="width:100%;" onclick="handleStartLookup()">अभी शुरू करें &rarr;</button>
     </div>
-    <button type="button" class="btn btn-primary" id="btnLetsStart" style="width:100%;" onclick="handleStartLookup()">✨ चलिए शुरू करें &rarr;</button>
-    <button type="button" class="btn btn-outline" id="btnOpenFocusedAdmission" style="width:100%; margin-top:8px;" onclick="openFocusedAdmissionCounselling()">📋 Admission Screening व Counselling</button>
+
+    <div class="more-toggle-wrap">
+      <button type="button" class="btn-more-subtle" id="homeMoreToggleBtn" onclick="toggleHomeMoreOptions()">अन्य विकल्प (More) ▾</button>
+      <div id="homeMoreOptionsPanel" class="more-options-panel hidden">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">अतिरिक्त विकल्प:</div>
+        <button type="button" class="btn btn-outline" id="btnOpenFocusedAdmission" style="width:100%;" onclick="openFocusedAdmissionCounselling()">📋 Admission Screening व Counselling</button>
+      </div>
+    </div>
 
     <div id="lookupFeedbackBox" class="hidden" style="margin-top:12px;"></div>
 
@@ -359,7 +451,7 @@
     </div>
   </div>
 
-  <!-- 2. LEARNER HUB ("ONE FOCUS AT A TIME" + COLOR STATES + GENTLE SOUNDS) -->
+  <!-- 2. LEARNER HUB ("🎯 आज का पहला कदम" SEQUENTIAL FLOW + SUBTLE MORE TOGGLE) -->
   <div id="companionView" class="card focus-state-blue hidden">
     <div class="avatar-bar avatar-idle" id="companionAvatarStage">
       <div class="avatar-wrap" id="companionAvatarWrap">
@@ -372,12 +464,18 @@
           <button type="button" onclick="switchReturningStudent()" style="background:none; border:none; padding:0; color:var(--primary); font-size:12px; text-decoration:underline; cursor:pointer; font-weight:600;">कोई और छात्र हैं? बदलें</button>
         </div>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline btn-sm" id="btnToggleProfileCard" onclick="toggleProfileWarmCard()">🪪 मेरी जानकारी</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnCompanionAiCounsel" onclick="loadPersonalizedCounselling('companion')">✨ मेरे लिए खास सुझाव</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="openCounsellingPanel()">🤝 आज की बात सेव करें</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="openFocusedAdmissionCounselling()">📋 Admission Screening व Counselling</button>
+    </div>
+
+    <!-- ONE Primary Highlighted Sequential Card at the Top -->
+    <div id="dailyGuidedStepCard" class="first-step-card">
+      <h3 class="first-step-title">🎯 आज का पहला कदम</h3>
+      <div class="seq-steps-row" id="guidedStepPills">
+        <span class="seq-step-pill active" data-gstep="level_check">1. Level Check</span>
+        <span class="seq-step-pill" data-gstep="teach">2. Teach</span>
+        <span class="seq-step-pill" data-gstep="practice">3. Practice / Test</span>
       </div>
+      <div class="first-step-desc" id="guidedStepDesc">चरण 1: एक आसान सवाल से आज की शुरुआत करें — यह अपने आप आपका सही स्तर तय कर देगा।</div>
+      <button type="button" class="btn btn-primary" id="btnGuidedStepAction" style="width:100%;" onclick="startOrAdvanceGuidedFlow()">अभी शुरू करें &rarr;</button>
     </div>
 
     <!-- Progress Memory Banner (No clinical level codes shown to students) -->
@@ -394,15 +492,6 @@
     <!-- One-Focus Secondary Panels (only one shown at a time; hides hub below so screen stays uncluttered) -->
     <div id="profileWarmCard" class="profile-warm-card hidden"></div>
     <div id="companionPersonalizedBox" class="hidden" style="margin-bottom:12px;"></div>
-
-    <!-- Learner Hub Mode Switcher (Hidden from student flow; auto-rotated automatically) -->
-    <div class="hub-nav hidden" id="hubNavBar">
-      <button type="button" class="hub-pill active" id="hubBtnChat" onclick="switchLearnerHubTab('chat')">💬 आइए बात करें</button>
-      <button type="button" class="hub-pill" id="hubBtnSpeaking" onclick="switchLearnerHubTab('speaking')">🎙️ बोलने का अभ्यास</button>
-      <button type="button" class="hub-pill" id="hubBtnJeshread" onclick="switchLearnerHubTab('jeshread')">📖 JeshRead</button>
-      <button type="button" class="hub-pill" id="hubBtnJeshlingo" onclick="switchLearnerHubTab('jeshlingo')">🧩 JeshLingo</button>
-      <button type="button" class="hub-pill" onclick="openScreeningWizard()">🤝 दोस्ताना परिचय</button>
-    </div>
 
     <!-- MODE A: FRIENDLY CHAT ("आइए बात करें") -->
     <div id="hubChatSection">
@@ -538,6 +627,27 @@
       </div>
       <div id="jeshlingoMicHint" class="notice-box hidden"></div>
       <div id="jeshlingoFeedbackBox" class="hidden" style="margin-bottom:10px;"></div>
+    </div>
+
+    <!-- Subtle "अन्य विकल्प (More)" Toggle for Secondary Tools & Tabs -->
+    <div class="more-toggle-wrap">
+      <button type="button" class="btn-more-subtle" id="hubMoreToggleBtn" onclick="toggleHubMoreOptions()">अन्य विकल्प (More) ▾</button>
+      <div id="hubMoreOptionsPanel" class="more-options-panel hidden">
+        <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">अन्य अभ्यास और विकल्प:</div>
+        <div class="hub-nav" id="hubNavBar" style="margin-bottom:10px;">
+          <button type="button" class="hub-pill active" id="hubBtnChat" onclick="switchLearnerHubTab('chat')">💬 आइए बात करें</button>
+          <button type="button" class="hub-pill" id="hubBtnSpeaking" onclick="switchLearnerHubTab('speaking')">🎙️ बोलने का अभ्यास</button>
+          <button type="button" class="hub-pill" id="hubBtnJeshread" onclick="switchLearnerHubTab('jeshread')">📖 JeshRead</button>
+          <button type="button" class="hub-pill" id="hubBtnJeshlingo" onclick="switchLearnerHubTab('jeshlingo')">🧩 JeshLingo</button>
+          <button type="button" class="hub-pill" onclick="openScreeningWizard()">🤝 दोस्ताना परिचय</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnToggleProfileCard" onclick="toggleProfileWarmCard()">🪪 मेरी जानकारी</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnCompanionAiCounsel" onclick="loadPersonalizedCounselling('companion')">✨ मेरे लिए खास सुझाव</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openCounsellingPanel()">🤝 आज की बात सेव करें</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openFocusedAdmissionCounselling()">📋 Admission Screening व Counselling</button>
+        </div>
+      </div>
     </div>
 
     <!-- Friendly Check-In Reflection Save Panel -->
@@ -1417,6 +1527,8 @@
     profileEditMode: false,
     profileCardDismissed: true,
     activeHubTab: 'chat',
+    guidedStep: 'level_check',
+    guidedCompleted: { level_check: false, teach: false, practice: false },
     rotatedModePool: [],
     lastRotatedMode: '',
     modeTurnCount: 0,
@@ -1437,6 +1549,92 @@
     speakTimer: null,
     activeSynth: (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null
   };
+
+  /* =========================
+     SEQUENTIAL GUIDED FLOW & MORE TOGGLES
+     ========================= */
+  function toggleHomeMoreOptions() {
+    const panel = document.getElementById('homeMoreOptionsPanel');
+    const btn = document.getElementById('homeMoreToggleBtn');
+    if (!panel || !btn) return;
+    const willShow = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !willShow);
+    btn.innerText = willShow ? 'अन्य विकल्प (More) ▴' : 'अन्य विकल्प (More) ▾';
+    playGentleTone('tap');
+  }
+
+  function toggleHubMoreOptions() {
+    const panel = document.getElementById('hubMoreOptionsPanel');
+    const btn = document.getElementById('hubMoreToggleBtn');
+    if (!panel || !btn) return;
+    const willShow = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !willShow);
+    btn.innerText = willShow ? 'अन्य विकल्प (More) ▴' : 'अन्य विकल्प (More) ▾';
+    playGentleTone('tap');
+  }
+
+  function updateGuidedStepCardUI() {
+    const step = appState.guidedStep || 'level_check';
+    const descEl = document.getElementById('guidedStepDesc');
+    const btnEl = document.getElementById('btnGuidedStepAction');
+    const pills = document.querySelectorAll('#guidedStepPills .seq-step-pill');
+
+    pills.forEach(pill => {
+      const key = pill.getAttribute('data-gstep');
+      pill.classList.remove('active', 'done');
+      if (appState.guidedCompleted[key] && key !== step) {
+        pill.classList.add('done');
+      } else if (key === step) {
+        pill.classList.add('active');
+      }
+    });
+
+    if (descEl) {
+      if (step === 'level_check') {
+        descEl.innerText = 'चरण 1 (Level Check): एक छोटे और आसान सवाल से आज की शुरुआत करें — हम आपका सही स्तर सेट करेंगे।';
+      } else if (step === 'teach') {
+        descEl.innerText = 'चरण 2 (Teach): अब आज की आसान English लाइन सुनें और साथ में पढ़कर सीखें।';
+      } else {
+        descEl.innerText = 'चरण 3 (Practice / Test): अब खुद बोलकर या चुनकर छोटा अभ्यास पूरा करें!';
+      }
+    }
+
+    if (btnEl) {
+      btnEl.innerText = 'अभी शुरू करें \u2192';
+    }
+  }
+
+  function startOrAdvanceGuidedFlow() {
+    const step = appState.guidedStep || 'level_check';
+    playGentleTone('progress');
+
+    if (step === 'level_check') {
+      appState.guidedCompleted.level_check = true;
+      appState.guidedStep = 'teach';
+      switchLearnerHubTab('chat');
+      const chatSec = document.getElementById('hubChatSection');
+      if (chatSec) chatSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      updateGuidedStepCardUI();
+      return;
+    }
+
+    if (step === 'teach') {
+      appState.guidedCompleted.teach = true;
+      appState.guidedStep = 'practice';
+      switchLearnerHubTab('jeshread');
+      const readSec = document.getElementById('hubJeshreadSection');
+      if (readSec) readSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      updateGuidedStepCardUI();
+      return;
+    }
+
+    appState.guidedCompleted.practice = true;
+    appState.guidedStep = 'level_check';
+    switchLearnerHubTab('speaking');
+    const spkSec = document.getElementById('hubSpeakingSection');
+    if (spkSec) spkSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    updateGuidedStepCardUI();
+  }
 
   /* =========================
      AUTO-SHUFFLE & ROTATION ENGINE (NO BACK-TO-BACK REPEATS)
@@ -1724,8 +1922,6 @@
   }
 
   function setHubSectionsVisible(visible) {
-    const nav = document.getElementById('hubNavBar');
-    if (nav) nav.classList.add('hidden');
     if (!visible) {
       document.getElementById('hubChatSection').classList.add('hidden');
       document.getElementById('hubSpeakingSection').classList.add('hidden');
@@ -2199,6 +2395,10 @@
     document.getElementById('switchStudentBtn').classList.add('hidden');
     document.getElementById('identityConfirmCard').classList.add('hidden');
     document.getElementById('lookupFeedbackBox').classList.add('hidden');
+    const homeMore = document.getElementById('homeMoreOptionsPanel');
+    const homeMoreBtn = document.getElementById('homeMoreToggleBtn');
+    if (homeMore) homeMore.classList.add('hidden');
+    if (homeMoreBtn) homeMoreBtn.innerText = 'अन्य विकल्प (More) ▾';
     const wrap = document.getElementById('companionSwitchLinkWrap');
     if (wrap) wrap.classList.add('hidden');
     playGentleTone('tap');
@@ -2277,7 +2477,7 @@
       startAutoAdaptiveFromQuery(query);
     } finally {
       btn.disabled = false;
-      btn.innerText = "✨ चलिए शुरू करें \u2192";
+      btn.innerText = "अभी शुरू करें \u2192";
     }
   }
 
@@ -2507,13 +2707,22 @@
       switchWrap.classList.toggle('hidden', !hasIdentity);
     }
 
+    const hubMorePanel = document.getElementById('hubMoreOptionsPanel');
+    const hubMoreBtn = document.getElementById('hubMoreToggleBtn');
+    if (hubMorePanel) hubMorePanel.classList.add('hidden');
+    if (hubMoreBtn) hubMoreBtn.innerText = 'अन्य विकल्प (More) ▾';
+
+    appState.guidedStep = 'level_check';
+    appState.guidedCompleted = { level_check: false, teach: false, practice: false };
+    updateGuidedStepCardUI();
+
     collapseOtherSecondaryCards('');
     setCompanionAvatar('encouraging');
 
     loadMotivationFromStorage();
 
     const chosenMode = (!initialTab || initialTab === 'auto')
-      ? pickNextRotatedMode()
+      ? 'chat'
       : initialTab;
 
     const box = document.getElementById('chatMessages');
