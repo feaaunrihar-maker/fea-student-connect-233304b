@@ -84,7 +84,18 @@
     .first-step-desc {
       font-size: 13.5px;
       color: #334155;
+      margin-bottom: 10px;
+    }
+    .guided-micro-tip {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #1e293b;
       margin-bottom: 12px;
+      line-height: 1.45;
     }
     .seq-steps-row {
       display: flex;
@@ -100,6 +111,8 @@
       background: #ffffff;
       border: 1px solid var(--border);
       color: var(--muted);
+      cursor: default;
+      user-select: none;
     }
     .seq-step-pill.active {
       background: var(--primary);
@@ -460,21 +473,19 @@
       <div style="flex:1; min-width:160px;">
         <div style="font-size:14px; font-weight:700; color:var(--primary);" id="companionStudentTitle">आपका सीखने का साथी</div>
         <div style="font-size:12px; color:var(--muted);" id="companionAvatarStatus">● सुनने और मदद करने के लिए तैयार</div>
-        <div id="companionSwitchLinkWrap" class="hidden" style="margin-top:2px;">
-          <button type="button" onclick="switchReturningStudent()" style="background:none; border:none; padding:0; color:var(--primary); font-size:12px; text-decoration:underline; cursor:pointer; font-weight:600;">कोई और छात्र हैं? बदलें</button>
-        </div>
       </div>
     </div>
 
     <!-- ONE Primary Highlighted Sequential Card at the Top -->
     <div id="dailyGuidedStepCard" class="first-step-card">
-      <h3 class="first-step-title">🎯 आज का पहला कदम</h3>
+      <h3 class="first-step-title" id="guidedStepTitle">🎯 आज का पहला कदम</h3>
       <div class="seq-steps-row" id="guidedStepPills">
         <span class="seq-step-pill active" data-gstep="level_check">1. Level Check</span>
         <span class="seq-step-pill" data-gstep="teach">2. Teach</span>
         <span class="seq-step-pill" data-gstep="practice">3. Practice / Test</span>
       </div>
-      <div class="first-step-desc" id="guidedStepDesc">चरण 1: एक आसान सवाल से आज की शुरुआत करें — यह अपने आप आपका सही स्तर तय कर देगा।</div>
+      <div class="first-step-desc" id="guidedStepDesc">नमस्ते! आज की शुरुआत एक छोटे सवाल से करें।</div>
+      <div class="guided-micro-tip" id="guidedMicroTip">💡 अभ्यास लाइन: "I am ready to learn today." — (मैं आज सीखने के लिए तैयार हूँ।)</div>
       <button type="button" class="btn btn-primary" id="btnGuidedStepAction" style="width:100%;" onclick="startOrAdvanceGuidedFlow()">अभी शुरू करें &rarr;</button>
     </div>
 
@@ -646,6 +657,9 @@
           <button type="button" class="btn btn-primary btn-sm" id="btnCompanionAiCounsel" onclick="loadPersonalizedCounselling('companion')">✨ मेरे लिए खास सुझाव</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="openCounsellingPanel()">🤝 आज की बात सेव करें</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="openFocusedAdmissionCounselling()">📋 Admission Screening व Counselling</button>
+        </div>
+        <div id="companionSwitchLinkWrap" class="hidden" style="margin-top:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchReturningStudent()">🚪 कोई और छात्र हैं? बदलें</button>
         </div>
       </div>
     </div>
@@ -1233,6 +1247,7 @@
   const OFFLINE_QUEUE_KEY = "fea_connect_offline_queue_v1";
   const LAST_STUDENT_KEY = "fea_connect_last_student_v1";
   const MOTIVATION_STORAGE_KEY = "fea_connect_motivation_v1";
+  const GUIDED_STATE_STORAGE_KEY = "fea_connect_guided_state_v1";
   const LAST_ROTATED_MODE_KEY = "fea_connect_last_mode_v1";
   const DAILY_GOAL_STEPS = 5;
 
@@ -1573,9 +1588,77 @@
     playGentleTone('tap');
   }
 
+  function loadGuidedStateFromStorage() {
+    const today = getIstDateStr();
+    const key = getMotivationStudentKey();
+    let step = 'level_check';
+    let completed = { level_check: false, teach: false, practice: false };
+
+    try {
+      const raw = localStorage.getItem(GUIDED_STATE_STORAGE_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      if (map && typeof map === 'object' && map[key] && map[key].date === today) {
+        const saved = map[key];
+        if (['level_check', 'teach', 'practice'].indexOf(saved.step) !== -1) {
+          step = saved.step;
+        }
+        if (saved.completed && typeof saved.completed === 'object') {
+          completed = {
+            level_check: Boolean(saved.completed.level_check),
+            teach: Boolean(saved.completed.teach),
+            practice: Boolean(saved.completed.practice)
+          };
+        }
+      }
+    } catch (e) {}
+
+    appState.guidedStep = step;
+    appState.guidedCompleted = completed;
+  }
+
+  function saveGuidedStateToStorage() {
+    const today = getIstDateStr();
+    const key = getMotivationStudentKey();
+    try {
+      const raw = localStorage.getItem(GUIDED_STATE_STORAGE_KEY);
+      const map = (raw ? JSON.parse(raw) : {}) || {};
+      map[key] = {
+        date: today,
+        step: appState.guidedStep || 'level_check',
+        completed: appState.guidedCompleted || { level_check: false, teach: false, practice: false }
+      };
+      localStorage.setItem(GUIDED_STATE_STORAGE_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function getGuidedMicroTip(step, stage) {
+    const s = String(stage || 'A0-A1');
+    if (s === 'Pre-A0') {
+      if (step === 'teach') return '💡 बोलकर देखें: "Please help me." — (कृपया मेरी मदद करें।)';
+      if (step === 'practice') return '💡 अभ्यास टिप: "Good morning! I am on time." — (सुप्रभात! मैं समय पर हूँ।)';
+      return '💡 आज की लाइन: "Hello! My name is..." — (नमस्ते! मेरा नाम ... है।)';
+    }
+    if (s === 'B2-C1') {
+      if (step === 'teach') return '💡 बोलकर देखें: "First, I prioritize my daily tasks." — (सबसे पहले, मैं अपने दैनिक कामों को प्राथमिकता देता/देती हूँ।)';
+      if (step === 'practice') return '💡 अभ्यास टिप: "I take ownership of my progress." — (मैं अपनी प्रगति की जिम्मेदारी लेता/लेती हूँ।)';
+      return '💡 आज की लाइन: "I am ready to communicate clearly." — (मैं स्पष्ट संवाद करने के लिए तैयार हूँ।)';
+    }
+    if (step === 'teach') {
+      return '💡 बोलकर देखें: "Good morning! How are you today?" — (सुप्रभात! आज आप कैसे हैं?)';
+    }
+    if (step === 'practice') {
+      return '💡 अभ्यास टिप: "I practice speaking English every day." — (मैं रोज़ English बोलने का अभ्यास करता/करती हूँ।)';
+    }
+    return '💡 आज की लाइन: "I am ready to learn today." — (मैं आज सीखने के लिए तैयार हूँ।)';
+  }
+
   function updateGuidedStepCardUI() {
     const step = appState.guidedStep || 'level_check';
+    const st = appState.activeStudent || {};
+    const firstName = (st.firstName && st.firstName !== 'दोस्त') ? st.firstName : '';
+    const titleEl = document.getElementById('guidedStepTitle');
     const descEl = document.getElementById('guidedStepDesc');
+    const tipEl = document.getElementById('guidedMicroTip');
     const btnEl = document.getElementById('btnGuidedStepAction');
     const pills = document.querySelectorAll('#guidedStepPills .seq-step-pill');
 
@@ -1589,14 +1672,40 @@
       }
     });
 
+    if (titleEl) {
+      titleEl.innerText = firstName
+        ? ('🎯 ' + firstName + ', आज का पहला कदम')
+        : '🎯 आज का पहला कदम';
+    }
+
+    const lastNote = (appState.studentProgress && appState.studentProgress.lastSessionSummary)
+      ? appState.studentProgress.lastSessionSummary
+      : '';
+    const hasProgress = Boolean(
+      appState.guidedCompleted.level_check ||
+      appState.guidedCompleted.teach ||
+      appState.guidedCompleted.practice ||
+      lastNote
+    );
+
     if (descEl) {
+      const greet = firstName
+        ? (hasProgress ? ('शाबाश ' + firstName + '! ') : ('नमस्ते ' + firstName + '! 😊 '))
+        : (hasProgress ? 'शाबाश! ' : 'नमस्ते! 😊 ');
       if (step === 'level_check') {
-        descEl.innerText = 'चरण 1 (Level Check): एक छोटे और आसान सवाल से आज की शुरुआत करें — हम आपका सही स्तर सेट करेंगे।';
+        descEl.innerText = hasProgress && lastNote
+          ? (greet + 'पिछले अभ्यास ("' + lastNote + '") से आगे बढ़ें।')
+          : (greet + 'एक आसान सवाल से शुरुआत करें — यह आपका स्तर तय करेगा।');
       } else if (step === 'teach') {
-        descEl.innerText = 'चरण 2 (Teach): अब आज की आसान English लाइन सुनें और साथ में पढ़कर सीखें।';
+        descEl.innerText = greet + 'अब आज की आसान English लाइन सुनें और साथ में पढ़कर सीखें।';
       } else {
-        descEl.innerText = 'चरण 3 (Practice / Test): अब खुद बोलकर या चुनकर छोटा अभ्यास पूरा करें!';
+        descEl.innerText = greet + 'अब खुद बोलकर या चुनकर छोटा अभ्यास पूरा करें!';
       }
+    }
+
+    if (tipEl) {
+      const stage = (appState.studentProgress && appState.studentProgress.adaptiveStage) || 'A0-A1';
+      tipEl.innerText = getGuidedMicroTip(step, stage);
     }
 
     if (btnEl) {
@@ -1611,6 +1720,8 @@
     if (step === 'level_check') {
       appState.guidedCompleted.level_check = true;
       appState.guidedStep = 'teach';
+      saveGuidedStateToStorage();
+      saveLastStudentToStorage();
       switchLearnerHubTab('chat');
       const chatSec = document.getElementById('hubChatSection');
       if (chatSec) chatSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1621,6 +1732,8 @@
     if (step === 'teach') {
       appState.guidedCompleted.teach = true;
       appState.guidedStep = 'practice';
+      saveGuidedStateToStorage();
+      saveLastStudentToStorage();
       switchLearnerHubTab('jeshread');
       const readSec = document.getElementById('hubJeshreadSection');
       if (readSec) readSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1630,6 +1743,8 @@
 
     appState.guidedCompleted.practice = true;
     appState.guidedStep = 'level_check';
+    saveGuidedStateToStorage();
+    saveLastStudentToStorage();
     switchLearnerHubTab('speaking');
     const spkSec = document.getElementById('hubSpeakingSection');
     if (spkSec) spkSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2224,6 +2339,8 @@
         student: st,
         studentProgress: appState.studentProgress || null,
         studentProfile: appState.studentProfile || null,
+        guidedStep: appState.guidedStep || 'level_check',
+        guidedCompleted: appState.guidedCompleted || { level_check: false, teach: false, practice: false },
         savedAt: Date.now()
       };
       localStorage.setItem(LAST_STUDENT_KEY, JSON.stringify(payload));
@@ -2249,6 +2366,16 @@
     if (saved.studentProfile) {
       appState.studentProfile = saved.studentProfile;
       appState.profileConfirmedOnce = Boolean(saved.studentProfile.lastConfirmedAt);
+    }
+    if (saved.guidedStep && ['level_check', 'teach', 'practice'].indexOf(saved.guidedStep) !== -1) {
+      appState.guidedStep = saved.guidedStep;
+    }
+    if (saved.guidedCompleted && typeof saved.guidedCompleted === 'object') {
+      appState.guidedCompleted = {
+        level_check: Boolean(saved.guidedCompleted.level_check),
+        teach: Boolean(saved.guidedCompleted.teach),
+        practice: Boolean(saved.guidedCompleted.practice)
+      };
     }
   }
 
@@ -2712,8 +2839,7 @@
     if (hubMorePanel) hubMorePanel.classList.add('hidden');
     if (hubMoreBtn) hubMoreBtn.innerText = 'अन्य विकल्प (More) ▾';
 
-    appState.guidedStep = 'level_check';
-    appState.guidedCompleted = { level_check: false, teach: false, practice: false };
+    loadGuidedStateFromStorage();
     updateGuidedStepCardUI();
 
     collapseOtherSecondaryCards('');
@@ -2721,9 +2847,12 @@
 
     loadMotivationFromStorage();
 
-    const chosenMode = (!initialTab || initialTab === 'auto')
-      ? 'chat'
-      : initialTab;
+    let chosenMode = initialTab;
+    if (!chosenMode || chosenMode === 'auto') {
+      if (appState.guidedStep === 'teach') chosenMode = 'jeshread';
+      else if (appState.guidedStep === 'practice') chosenMode = 'speaking';
+      else chosenMode = 'chat';
+    }
 
     const box = document.getElementById('chatMessages');
     box.innerHTML = '';
@@ -2783,18 +2912,21 @@
         }
         saveLastStudentToStorage();
         updateProgressMemoryUi();
+        updateGuidedStepCardUI();
         renderMotivationStrip();
         if (appState.activeHubTab === 'speaking') selectPracticeLevel(appState.practiceLevel);
         if (appState.activeHubTab === 'jeshread') selectJeshreadLevel(appState.jeshreadLevel);
         if (appState.activeHubTab === 'jeshlingo') selectJeshlingoCategory(appState.jeshlingoCategory);
         if (res.found && res.progress.lastSessionSummary && appState.chatHistory.length === 1) {
-          const resumeMsg = 'पिछली बार आपने यहाँ तक अभ्यास किया था: "' + res.progress.lastSessionSummary + '"। आइए आज वहीं से आगे बढ़ें!';
+          const firstName = (st.firstName && st.firstName !== 'दोस्त') ? st.firstName : 'दोस्त';
+          const resumeMsg = firstName + ', पिछली बार आपने "' + res.progress.lastSessionSummary + '" तक अभ्यास किया था — आइए वहीं से आगे बढ़ें!';
           appendMsg('ai', resumeMsg);
           appState.chatHistory.push({ role: 'ai', text: resumeMsg });
         }
       }
     } catch (e) {
       updateProgressMemoryUi();
+      updateGuidedStepCardUI();
     }
   }
 
@@ -3188,6 +3320,7 @@
         appState.studentProgress = res.progress;
         saveLastStudentToStorage();
         updateProgressMemoryUi();
+        updateGuidedStepCardUI();
       }
     } catch (err) {
       enqueueOfflineAction('saveStudentProgress', payload);
@@ -5226,5 +5359,6 @@
   refreshOfflineQueueBanner();
   checkReturningStudentOnLoad();
 </script>
+
 </body>
 </html>
