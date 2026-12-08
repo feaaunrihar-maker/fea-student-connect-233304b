@@ -267,12 +267,13 @@
     @keyframes avatarWavePulse { 0%,100% { opacity: 0.35; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.08); } }
     @keyframes avatarGlow { 0%,100% { box-shadow: 0 0 10px rgba(22, 163, 74, 0.22); } 50% { box-shadow: 0 0 20px rgba(22, 163, 74, 0.42); } }
 
-    .chat-history { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
-    .msg-ai { align-self: flex-start; max-width: 88%; background: #eff6ff; border: 1px solid #bfdbfe; color: var(--text); padding: 10px 14px; border-radius: 14px 14px 14px 4px; font-size: 14px; white-space: pre-line; }
+    /* Single Duolingo-Style Active Exercise Card Container (No old scrolling chat log) */
+    .chat-history { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+    .msg-ai { align-self: flex-start; max-width: 100%; background: #eff6ff; border: 1px solid #bfdbfe; color: var(--text); padding: 10px 14px; border-radius: 12px; font-size: 14px; white-space: pre-line; }
     .msg-user { align-self: flex-end; max-width: 85%; background: var(--primary); color: #fff; padding: 10px 14px; border-radius: 14px 14px 4px 14px; font-size: 14px; }
 
     /* Inline Learning Moment Card */
-    .learning-moment-card { align-self: flex-start; max-width: 94%; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 12px; font-size: 13px; color: #14532d; }
+    .learning-moment-card { align-self: stretch; max-width: 100%; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 12px; font-size: 13px; color: #14532d; }
     .lm-title { font-weight: 800; color: #166534; font-size: 12px; margin-bottom: 4px; letter-spacing: 0.02em; }
     .lm-orig { color: #475569; font-size: 12px; margin-bottom: 4px; }
     .lm-eng { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
@@ -339,8 +340,8 @@
       background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 12px;
     }
 
-    /* Separate Typing Indicator (outside chat history) */
-    .typing-indicator { display: inline-flex; align-items: center; gap: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+    /* Separate Typing Indicator (kept hidden during guided practice) */
+    .typing-indicator { display: none !important; }
     .dot-pulse { display: inline-flex; gap: 4px; }
     .dot-pulse span { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); animation: dotBounce 1s infinite ease-in-out; }
     .dot-pulse span:nth-child(2) { animation-delay: 0.16s; }
@@ -369,12 +370,19 @@
 
     .whatsapp-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px; font-size: 13px; white-space: pre-line; margin: 10px 0; }
 
-    /* Admin Tabs & Tables */
+    /* Admin Tabs, Sub-Tabs & Compact Tables */
     .tab-bar { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
     .tab-btn { border: 1px solid var(--border); background: #f8fafc; color: var(--text); border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .subtab-bar { display: flex; gap: 6px; margin: 10px 0 8px; flex-wrap: wrap; background: #f8fafc; padding: 6px; border: 1px solid var(--border); border-radius: 10px; }
+    .subtab-btn { flex: 1; min-width: 115px; border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; transition: background 0.15s ease, color 0.15s ease; }
+    .subtab-btn:hover { background: #eff6ff; color: var(--primary); }
+    .subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .scroll-table { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 640px; }
+    .admin-compact-table { min-width: 0 !important; width: 100%; table-layout: auto; }
+    .admin-compact-table th, .admin-compact-table td { padding: 8px 8px; word-break: break-word; }
+    .admin-meta-line { color: var(--muted); font-size: 11px; margin-top: 2px; line-height: 1.35; }
     th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
     th { background: #f1f5f9; font-weight: 700; }
     .stat-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -382,12 +390,14 @@
     .health-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .health-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; font-size: 13px; }
 
-    .admin-comment-box { display: flex; gap: 6px; align-items: center; min-width: 210px; }
+    .admin-comment-box { display: flex; gap: 6px; align-items: center; min-width: 165px; }
     .admin-comment-input { min-height: 34px !important; padding: 5px 8px !important; margin: 0 !important; font-size: 12px !important; background: #fff !important; }
 
     @media (max-width: 600px) {
       .form-grid-2 { grid-template-columns: 1fr; }
       .header-actions { width: 100%; justify-content: flex-end; margin-left: 0; }
+      .admin-comment-box { flex-direction: column; align-items: stretch; min-width: 120px; }
+      .admin-compact-table th, .admin-compact-table td { padding: 6px 5px; font-size: 11px; }
     }
   </style>
 </head>
@@ -490,7 +500,7 @@
     <div id="profileWarmCard" class="profile-warm-card hidden"></div>
     <div id="companionPersonalizedBox" class="hidden" style="margin-bottom:12px;"></div>
 
-    <!-- MODE A: FRIENDLY CHAT ("आइए बात करें") -->
+    <!-- MODE A: SINGLE DUOLINGO-STYLE ACTIVE EXERCISE CARD + INPUT -->
     <div id="hubChatSection">
       <div class="chat-history" id="chatMessages"></div>
 
@@ -1213,19 +1223,28 @@
           <div class="stat-row" id="adminStatsRow" style="margin-bottom:0;"></div>
           <button type="button" class="btn btn-outline btn-sm" id="btnRefreshAdmin" onclick="fetchAdminRecords()">🔄 Refresh</button>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <div id="adminTopTopics" style="font-size:12px; color:var(--muted);"></div>
           <button type="button" class="btn btn-outline btn-sm" id="btnCopyAdminSummary" onclick="copyAdminSummary()">📋 Copy Alert Summary</button>
         </div>
 
-        <h4 style="margin:12px 0 6px;">📈 Student Progress &amp; Next-Counselling Focus</h4>
-        <div class="scroll-table" id="adminProgressTable"></div>
+        <div class="subtab-bar" id="adminRecordsSubTabs">
+          <button type="button" class="subtab-btn active" id="subTabBtnProgress" onclick="switchAdminRecordsSubTab('progress')">📈 Student Progress</button>
+          <button type="button" class="subtab-btn" id="subTabBtnScreening" onclick="switchAdminRecordsSubTab('screening')">📝 Screening</button>
+          <button type="button" class="subtab-btn" id="subTabBtnCounselling" onclick="switchAdminRecordsSubTab('counselling')">🤝 विशेष सलाह</button>
+        </div>
 
-        <h4 style="margin:16px 0 6px;">📝 Admission Screening (V2 + Legacy)</h4>
-        <div class="scroll-table" id="adminScreeningTable"></div>
+        <div id="adminProgressSection">
+          <div class="scroll-table" id="adminProgressTable"></div>
+        </div>
 
-        <h4 style="margin:16px 0 6px;">🤝 विशेष सलाह (Recent &amp; कौन पीछे रह रहा है)</h4>
-        <div class="scroll-table" id="adminCounsellingTable"></div>
+        <div id="adminScreeningSection" class="hidden">
+          <div class="scroll-table" id="adminScreeningTable"></div>
+        </div>
+
+        <div id="adminCounsellingSection" class="hidden">
+          <div class="scroll-table" id="adminCounsellingTable"></div>
+        </div>
       </div>
 
       <!-- TAB 2: SYSTEM HEALTH CHECK -->
@@ -1250,6 +1269,40 @@
   const DAILY_GOAL_STEPS = 5;
 
   const ROTATED_MODES = ['chat', 'speaking', 'jeshread', 'jeshlingo', 'intro'];
+
+  const FAST_PRACTICE_POOL = {
+    'Pre-A0': [
+      { en: 'Good morning! Please help.', hi: 'सुप्रभात! कृपया मदद करें।' },
+      { en: 'I am ready today.', hi: 'मैं आज सीखने के लिए तैयार हूँ।' },
+      { en: 'Thank you very much.', hi: 'आपका बहुत धन्यवाद।' },
+      { en: 'I come on time.', hi: 'मैं समय पर आता/आती हूँ।' },
+      { en: 'Please say it again.', hi: 'कृपया इसे फिर से बोलें।' },
+      { en: 'I like to learn.', hi: 'मुझे सीखना अच्छा लगता है।' }
+    ],
+    'A0-A1': [
+      { en: 'I practice speaking English every day.', hi: 'मैं रोज़ English बोलने का अभ्यास करता/करती हूँ।' },
+      { en: 'My name is Shital, and I am from Aunrihar.', hi: 'मेरा नाम शीतल है, और मैं औंड़िहार से हूँ।' },
+      { en: 'I wake up early and plan my day.', hi: 'मैं सुबह जल्दी उठता/उठती हूँ और अपना दिन प्लान करता/करती हूँ।' },
+      { en: 'Excuse me, may I ask a question?', hi: 'माफ़ कीजिए, क्या मैं एक सवाल पूछ सकता/सकती हूँ?' },
+      { en: 'I will inform my teacher before taking leave.', hi: 'छुट्टी लेने से पहले मैं अपने टीचर को सूचित करूँगा/करूँगी।' },
+      { en: 'Let us practice two new sentences together.', hi: 'आइए साथ मिलकर दो नए वाक्य बोलने का अभ्यास करें।' }
+    ],
+    'A2-B1': [
+      { en: 'I help my family and come to class on time.', hi: 'मैं अपने परिवार की मदद करता/करती हूँ और समय पर क्लास आता/आती हूँ।' },
+      { en: 'I am building my confidence step by step.', hi: 'मैं धीरे-धीरे अपना आत्मविश्वास बढ़ा रहा/रही हूँ।' },
+      { en: 'Could you please explain that point once more?', hi: 'क्या आप कृपया वह बात एक बार फिर समझा सकते हैं?' },
+      { en: 'I enjoy helping my classmates when they get stuck.', hi: 'जब मेरे साथी अटकते हैं, तो मुझे उनकी मदद करना अच्छा लगता है।' },
+      { en: 'Even on busy days, I practice for ten minutes.', hi: 'व्यस्त दिनों में भी मैं दस मिनट अभ्यास जरूर करता/करती हूँ।' },
+      { en: 'I always try to speak clearly and politely.', hi: 'मैं हमेशा साफ और विनम्रता से बोलने की कोशिश करता/करती हूँ।' }
+    ],
+    'B2-C1': [
+      { en: 'First, I prioritize my daily goals; moreover, I communicate clearly with my peers.', hi: 'सबसे पहले मैं अपने दैनिक लक्ष्यों को प्राथमिकता देता हूँ और साथियों से स्पष्ट संवाद करता हूँ।' },
+      { en: 'Although the schedule was tight, we coordinated effectively to finish on time.', hi: 'हालाँकि समय कम था, हमने समय पर पूरा करने के लिए बेहतर तालमेल बनाया।' },
+      { en: 'I take complete ownership of my tasks and update my team proactively.', hi: 'मैं अपने काम की पूरी जिम्मेदारी लेता हूँ और टीम को पहले से अपडेट रखता हूँ।' },
+      { en: 'Consistent practice has noticeably improved my fluency and clarity.', hi: 'नियमित अभ्यास से मेरी बोलने की धाराप्रवाहता और स्पष्टता में काफी सुधार हुआ है।' },
+      { en: 'In an interview, I support my strengths with a real example.', hi: 'इंटरव्यू में मैं अपनी ताक़त को एक वास्तविक उदाहरण के साथ रखता हूँ।' }
+    ]
+  };
 
   const LIGHT_INTRO_PROMPTS = [
     {
@@ -1543,6 +1596,8 @@
     guidedStep: 'level_check',
     guidedCompleted: { level_check: false, teach: false, practice: false },
     lastAdaptSmoothness: 'brief',
+    lastPracticeLine: '',
+    fastPromptIndex: 0,
     rotatedModePool: [],
     lastRotatedMode: '',
     modeTurnCount: 0,
@@ -1560,6 +1615,7 @@
     adminAuthorized: false,
     adminSessionToken: '',
     adminAlertText: '',
+    adminRecordsSubTab: 'progress',
     speakTimer: null,
     activeSynth: (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null
   };
@@ -1575,6 +1631,9 @@
 
     if (!clean || /मदद|कठिन|समझ नहीं|डर|झिझक|नहीं आता|help|hard|difficult|shy|confused|don't know|cant|can't|nahi/.test(lower)) {
       return 'hesitant';
+    }
+    if (/^(ok|okay|k|ha|haan|han|yes|yeah|yep|ji|hm|hmm|theek|thik|acha|accha|ready|hi|hello|नमस्ते|हाँ|जी|ठीक)[.!?\s]*$/i.test(lower)) {
+      return 'brief';
     }
     if (words.length <= 2 && clean.length <= 14) {
       return 'brief';
@@ -1615,69 +1674,60 @@
     updateGuidedStepCardUI(smoothness);
   }
 
+  function pickFreshPracticeLine(stage) {
+    const pool = FAST_PRACTICE_POOL[stage] || FAST_PRACTICE_POOL['A0-A1'];
+    let idx = (appState.fastPromptIndex || 0) % pool.length;
+    let candidate = pool[idx];
+    if (pool.length > 1 && candidate.en === appState.lastPracticeLine) {
+      idx = (idx + 1) % pool.length;
+      candidate = pool[idx];
+    }
+    appState.fastPromptIndex = (idx + 1) % pool.length;
+    appState.lastPracticeLine = candidate.en;
+    return candidate;
+  }
+
   function buildFastAdaptiveChatResponse(firstName, userText, smoothness) {
     const name = (firstName && firstName !== 'दोस्त') ? firstName : 'दोस्त';
     const stage = (appState.studentProgress && appState.studentProgress.adaptiveStage) || 'A0-A1';
     const isEng = appState.languageStyle === 'Pure English';
+    const item = pickFreshPracticeLine(stage);
+
+    let reply = '';
+    let chips = [];
 
     if (smoothness === 'confident') {
-      const targetLine = stage === 'B2-C1'
-        ? 'First, I prioritize my daily goals; moreover, I communicate clearly with my peers.'
-        : 'I enjoy practicing English every day, and I am ready for the next challenge.';
-      const reply = isEng
-        ? ('Awesome fluency, ' + name + '! Here is a slightly stronger sentence—listen and try one more:')
-        : ('शानदार ' + name + '! आपने बहुत सहज जवाब दिया। अब थोड़ा और प्रभावशाली वाक्य सुनें और बोलें:');
-      return {
-        reply: reply,
-        bridge: {
-          show: true,
-          original: userText,
-          translation: targetLine,
-          meaning: stage === 'B2-C1'
-            ? 'सबसे पहले मैं अपने दैनिक लक्ष्यों को प्राथमिकता देता हूँ और साथियों से स्पष्ट बात करता हूँ।'
-            : 'मुझे रोज़ English अभ्यास करने में मज़ा आता है और मैं अगली चुनौती के लिए तैयार हूँ।'
-        },
-        chips: ['🗣️ मैंने यह वाक्य बोल लिया', '➡️ अगला मज़ेदार अभ्यास']
-      };
+      reply = isEng
+        ? ('Awesome fluency, ' + name + '! Listen and say this next English line aloud:')
+        : ('शानदार ' + name + '! अब यह नया English वाक्य सुनकर ज़ोर से बोलें:');
+      chips = isEng
+        ? ['🗣️ I said it aloud!', '➡️ Next practice line']
+        : ['🗣️ मैंने यह वाक्य बोल लिया', '➡️ अगला मज़ेदार अभ्यास'];
+    } else if (smoothness === 'hesitant') {
+      reply = isEng
+        ? ('No worry at all, ' + name + '! Listen and repeat this easy 1-line practice:')
+        : ('बिल्कुल चिंता मत कीजिए ' + name + '! यह आसान 1-लाइन वाक्य सुनकर धीरे से बोलें:');
+      chips = isEng
+        ? ['😊 That was easy! Next', '🔊 Listen again']
+        : ['😊 आसान लगा! आगे बढ़ें', '🔊 एक बार फिर सुनें'];
+    } else {
+      reply = isEng
+        ? ('Great, ' + name + '! Here is a fresh 1-line English practice—listen and repeat:')
+        : ('बढ़िया ' + name + '! यह नया 1-लाइन English अभ्यास सुनकर बोलें:');
+      chips = isEng
+        ? ['👍 Done! Give me the next one', '➡️ Next practice line']
+        : ['👍 हो गया, अगला दें', '➡️ अगला मज़ेदार अभ्यास'];
     }
 
-    if (smoothness === 'hesitant') {
-      const reply = isEng
-        ? ('No worry at all, ' + name + '! Let us try one super easy 4-word line together:')
-        : ('बिल्कुल चिंता मत कीजिए ' + name + '! आइए एक बहुत आसान 4 शब्दों की लाइन से शुरुआत करें:');
-      return {
-        reply: reply,
-        bridge: {
-          show: true,
-          original: userText,
-          translation: 'I am ready today.',
-          meaning: 'मैं आज तैयार हूँ — बस इसे सुनकर धीरे से दोहराएँ।'
-        },
-        chips: ['😊 आसान लगा! आगे बढ़ें', '🔊 एक बार फिर सुनें']
-      };
-    }
-
-    const briefTarget = stage === 'Pre-A0'
-      ? 'Good morning! Please help.'
-      : (stage === 'A2-B1'
-        ? 'I help my family and come to class on time.'
-        : 'I practice speaking English every day.');
-    const reply = isEng
-      ? ('Got it, ' + name + '! Let us jump right to the next bite-sized line:')
-      : ('बढ़िया ' + name + '! चलिए बिना रुके अगले छोटे कदम पर चलते हैं — इसे सुनकर बोलें:');
     return {
       reply: reply,
       bridge: {
         show: true,
         original: userText,
-        translation: briefTarget,
-        meaning: stage === 'Pre-A0'
-          ? 'सुप्रभात! कृपया मदद करें।'
-          : (stage === 'A2-B1'
-            ? 'मैं अपने परिवार की मदद करता हूँ और समय पर क्लास आता हूँ।'
-            : 'मैं रोज़ English बोलने का अभ्यास करता/करती हूँ।')
+        translation: item.en,
+        meaning: item.hi
       },
-      chips: ['👍 हो गया, आगे बढ़ें', '➡️ अगला मज़ेदार अभ्यास']
+      chips: chips
     };
   }
 
@@ -1968,6 +2018,8 @@
     if (nextMode === 'intro') {
       appState.activeIntroPrompt = getNextLightIntroPrompt();
       switchLearnerHubTab('chat');
+      const box = document.getElementById('chatMessages');
+      if (box) box.innerHTML = '';
       appendMsg('ai', appState.activeIntroPrompt.prompt);
       appState.chatHistory.push({ role: 'ai', text: appState.activeIntroPrompt.prompt });
       renderCompanionChips(appState.activeIntroPrompt.chips);
@@ -1978,6 +2030,8 @@
     appState.activeIntroPrompt = null;
     if (nextMode === 'chat') {
       switchLearnerHubTab('chat');
+      const box = document.getElementById('chatMessages');
+      if (box) box.innerHTML = '';
       const st = appState.activeStudent || {};
       const firstTurn = selectAutoAdaptiveFirstTurn(st);
       appendMsg('ai', firstTurn.prompt);
@@ -2847,32 +2901,41 @@
       };
     }
 
-    // 3. New / Guest learner -> light, warm icebreaker with 3 casual quick choices
+    // 3. New / Guest learner -> light, warm 1-line starter
     if (!isReturningKnown) {
+      const stage = (appState.studentProgress && appState.studentProgress.adaptiveStage) || 'A0-A1';
+      const starterItem = pickFreshPracticeLine(stage);
       return {
         prompt: nameGreeting + (isPureEng
-          ? 'So glad you are here! Let us start with something super light — how is your day going?'
-          : 'आपसे मिलकर बहुत अच्छा लगा! आइए हल्की-फुल्की शुरुआत करें — आज आपका दिन कैसा चल रहा है?'),
+          ? 'So glad you are here! Let us start with one easy English line—listen and say it aloud:'
+          : 'आपसे मिलकर बहुत अच्छा लगा! आइए इस आसान 1-लाइन English अभ्यास से शुरुआत करें:'),
         chips: isPureEng
-          ? ['😊 Going great! Let us chat', '🗣️ Speak 1 easy English line', '📖 Read a short fun line']
-          : ['😊 बढ़िया! चलो बात करें', '🗣️ 1 आसान English लाइन बोलें', '📖 एक छोटा वाक्य पढ़कर देखें'],
-        bridge: null
+          ? ['👍 Done! Next line', '🗣️ I said it aloud!']
+          : ['👍 हो गया, अगला दें', '🗣️ मैंने यह वाक्य बोल लिया'],
+        bridge: {
+          show: true,
+          original: 'पहला अभ्यास',
+          translation: starterItem.en,
+          meaning: starterItem.hi
+        }
       };
     }
 
-    // 4. Returning learner with complete profile -> light fun speaking/reading activity
+    // 4. Returning learner with complete profile -> fresh 1-line speaking/reading activity
+    const stage = (appState.studentProgress && appState.studentProgress.adaptiveStage) || 'A0-A1';
+    const returningItem = pickFreshPracticeLine(stage);
     return {
       prompt: nameGreeting + (isPureEng
-        ? 'Welcome back! Let us warm up with one quick, fun English line — listen and say it aloud:'
-        : 'वापस आकर अच्छा लगा! आइए 1 छोटे और मज़ेदार English वाक्य से शुरुआत करें — नीचे सुनकर बोलें:'),
+        ? 'Welcome back! Let us warm up with one quick English line—listen and say it aloud:'
+        : 'वापस आकर अच्छा लगा! आइए 1 आसान English वाक्य से शुरुआत करें — नीचे सुनकर बोलें:'),
       chips: isPureEng
-        ? ['🗣️ I practiced speaking!', '💬 Let us talk about my day', '🧩 Ask me a fun question']
-        : ['🗣️ मैंने बोलकर अभ्यास किया!', '💬 आइए अपने दिन के बारे में बात करें', '🧩 एक मज़ेदार सवाल पूछें'],
+        ? ['🗣️ I practiced speaking!', '👍 Done! Next line']
+        : ['🗣️ मैंने बोलकर अभ्यास किया!', '👍 हो गया, अगला दें'],
       bridge: {
         show: true,
         original: 'आज का आसान अभ्यास',
-        translation: 'I am ready to learn and speak with confidence today.',
-        meaning: 'मैं आज आत्मविश्वास के साथ सीखने और बोलने के लिए तैयार हूँ।'
+        translation: returningItem.en,
+        meaning: returningItem.hi
       }
     };
   }
@@ -3069,12 +3132,6 @@
         if (appState.activeHubTab === 'speaking') selectPracticeLevel(appState.practiceLevel);
         if (appState.activeHubTab === 'jeshread') selectJeshreadLevel(appState.jeshreadLevel);
         if (appState.activeHubTab === 'jeshlingo') selectJeshlingoCategory(appState.jeshlingoCategory);
-        if (res.found && res.progress.lastSessionSummary && appState.chatHistory.length === 1) {
-          const firstName = (st.firstName && st.firstName !== 'दोस्त') ? st.firstName : 'दोस्त';
-          const resumeMsg = firstName + ', पिछली बार आपने "' + res.progress.lastSessionSummary + '" तक अभ्यास किया था — आइए वहीं से आगे बढ़ें!';
-          appendMsg('ai', resumeMsg);
-          appState.chatHistory.push({ role: 'ai', text: resumeMsg });
-        }
       }
     } catch (e) {
       updateProgressMemoryUi();
@@ -4044,7 +4101,6 @@
     div.className = role === 'ai' ? 'msg-ai' : 'msg-user';
     div.innerText = text;
     box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
   }
 
   function appendEnglishBridgeCard(bridge) {
@@ -4054,7 +4110,7 @@
     card.className = 'learning-moment-card';
 
     card.innerHTML =
-      '<div class="lm-title">✨ आपकी बात, आपकी English</div>' +
+      '<div class="lm-title">✨ आज का 1-लाइन English अभ्यास</div>' +
       '<div class="lm-orig">आपने कहा: "' + escapeHtml(bridge.original || '') + '"</div>' +
       '<div class="lm-eng">"' + escapeHtml(bridge.translation) + '"</div>' +
       '<div class="lm-hint">💡 ' + escapeHtml(bridge.meaning || '') + '</div>';
@@ -4094,7 +4150,6 @@
     card.appendChild(actions);
     card.appendChild(statusLine);
     box.appendChild(card);
-    box.scrollTop = box.scrollHeight;
   }
 
   function speakText(text, langCode) {
@@ -4172,7 +4227,7 @@
           toggleProfileWarmCard();
           return;
         }
-        if (txt === '➡️ अगला मज़ेदार अभ्यास') {
+        if (txt === '➡️ अगला मज़ेदार अभ्यास' || txt === '➡️ Next practice line') {
           rotateToNextMode();
           return;
         }
@@ -4187,23 +4242,26 @@
     appState.inFlight = busy;
     document.getElementById('btnSendChat').disabled = busy;
     document.getElementById('btnChatMic').disabled = busy;
-    document.getElementById('typingIndicator').classList.toggle('hidden', !busy);
+    const typingEl = document.getElementById('typingIndicator');
+    if (typingEl) typingEl.classList.add('hidden');
     document.querySelectorAll('#chatQuickReplies .chip').forEach(c => { c.disabled = busy; });
   }
 
   function buildWarmOfflineChatReply(firstName, userText) {
     const name = firstName || 'दोस्त';
+    const stage = (appState.studentProgress && appState.studentProgress.adaptiveStage) || 'A0-A1';
+    const item = pickFreshPracticeLine(stage);
     const isEng = appState.languageStyle === 'Pure English';
     const reply = isEng
-      ? ('Thank you for sharing, ' + name + '! Let us practice one easy English sentence together—listen and repeat below.')
-      : ('बहुत बढ़िया ' + name + '! आपकी बात सुनकर अच्छा लगा। आइए साथ मिलकर एक आसान English वाक्य बोलने का अभ्यास करते हैं — नीचे सुनकर दोहराएँ।');
+      ? ('Great, ' + name + '! Listen and repeat this fresh 1-line English practice:')
+      : ('बहुत बढ़िया ' + name + '! यह नया 1-लाइन English अभ्यास सुनकर दोहराएँ:');
     const bridge = {
       show: true,
       original: userText,
-      translation: 'I am practicing speaking English step by step every day.',
-      meaning: 'मैं रोज़ थोड़ा-थोड़ा करके आत्मविश्वास से English बोलने का अभ्यास कर रहा/रही हूँ।'
+      translation: item.en,
+      meaning: item.hi
     };
-    const chips = ['🗣️ आइए 1 आसान English वाक्य बोलें', '➡️ अगला मज़ेदार अभ्यास'];
+    const chips = ['👍 हो गया, अगला दें', '➡️ अगला मज़ेदार अभ्यास'];
     return { reply: reply, bridge: bridge, chips: chips };
   }
 
@@ -4213,7 +4271,6 @@
     if (!text) return;
 
     input.value = '';
-    appendMsg('user', text);
     appState.chatHistory.push({ role: 'student', text: text });
     appState.modeTurnCount = (appState.modeTurnCount || 0) + 1;
 
@@ -4230,6 +4287,13 @@
 
     const firstName = appState.activeStudent ? appState.activeStudent.firstName : 'दोस्त';
     const fast = buildFastAdaptiveChatResponse(firstName, text, smoothness);
+
+    // Replace old scrolling chat history with ONLY the current single exercise card
+    const box = document.getElementById('chatMessages');
+    if (box) box.innerHTML = '';
+    const typingEl = document.getElementById('typingIndicator');
+    if (typingEl) typingEl.classList.add('hidden');
+
     appendMsg('ai', fast.reply);
     appState.chatHistory.push({ role: 'ai', text: fast.reply });
     if (fast.bridge && fast.bridge.show) {
@@ -5148,7 +5212,7 @@
   }
 
   /* =========================
-     4. FACILITATOR / ADMIN PORTAL (PROGRESS VIEW + NEXT-COUNSELLING COMMENT + HEALTH CHECK)
+     4. FACILITATOR / ADMIN PORTAL (SUB-TABS + MASKED MOBILES + COMPACT DATES + FAST COMMENTS)
      ========================= */
   function toggleAdminView() {
     const adminView = document.getElementById('adminView');
@@ -5173,6 +5237,29 @@
     if (!isRecords && document.getElementById('adminHealthOutput').innerHTML === '') {
       executeSystemHealthCheck();
     }
+  }
+
+  function switchAdminRecordsSubTab(subTabName) {
+    const target = ['progress', 'screening', 'counselling'].indexOf(subTabName) !== -1 ? subTabName : 'progress';
+    appState.adminRecordsSubTab = target;
+    document.getElementById('subTabBtnProgress').classList.toggle('active', target === 'progress');
+    document.getElementById('subTabBtnScreening').classList.toggle('active', target === 'screening');
+    document.getElementById('subTabBtnCounselling').classList.toggle('active', target === 'counselling');
+    document.getElementById('adminProgressSection').classList.toggle('hidden', target !== 'progress');
+    document.getElementById('adminScreeningSection').classList.toggle('hidden', target !== 'screening');
+    document.getElementById('adminCounsellingSection').classList.toggle('hidden', target !== 'counselling');
+  }
+
+  function formatCompactAdminDateTime(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+    if (m) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const mo = months[parseInt(m[2], 10) - 1] || m[2];
+      return m[3] + ' ' + mo + ', ' + m[4] + ':' + m[5];
+    }
+    return s.length > 16 ? s.slice(0, 16) : s;
   }
 
   function lockAdminPortal() {
@@ -5215,6 +5302,7 @@
       document.getElementById('adminLoginCard').classList.add('hidden');
       document.getElementById('adminDashboardCard').classList.remove('hidden');
       switchAdminTab('records');
+      switchAdminRecordsSubTab(appState.adminRecordsSubTab || 'progress');
       await fetchAdminRecords();
     } catch (err) {
       msgBox.innerText = 'Login त्रुटि: ' + err.message;
@@ -5227,11 +5315,12 @@
 
   function buildFacilitatorCommentCell(uniqueKey, sid, mob, name, currentComment, commentedAt, commentedBy) {
     const safeVal = escapeHtml(currentComment || '');
-    const meta = commentedAt
-      ? ('<div style="font-size:10px; color:var(--muted); margin-top:3px;">Saved ' + escapeHtml(commentedAt) + (commentedBy ? (' by ' + escapeHtml(commentedBy)) : '') + '</div>')
+    const compactSavedTime = commentedAt ? formatCompactAdminDateTime(commentedAt) : '';
+    const meta = compactSavedTime
+      ? ('<div style="font-size:10px; color:var(--muted); margin-top:3px;">Saved ' + escapeHtml(compactSavedTime) + (commentedBy ? (' • ' + escapeHtml(commentedBy)) : '') + '</div>')
       : '';
     return '<div class="admin-comment-box">' +
-      '<input class="admin-comment-input" id="fc_inp_' + uniqueKey + '" value="' + safeVal + '" placeholder="Next counselling focus..." />' +
+      '<input class="admin-comment-input" id="fc_inp_' + uniqueKey + '" value="' + safeVal + '" placeholder="Next counselling focus..." onkeydown="if(event.key===\'Enter\'){event.preventDefault(); saveFacilitatorCommentRow(\'' + uniqueKey + '\', document.getElementById(\'fc_btn_' + uniqueKey + '\'));}" />' +
       '<button type="button" class="btn btn-primary btn-sm" id="fc_btn_' + uniqueKey + '" ' +
         'data-sid="' + escapeHtml(sid || '') + '" ' +
         'data-mob="' + escapeHtml(mob || '') + '" ' +
@@ -5256,7 +5345,7 @@
     }
 
     btnEl.disabled = true;
-    btnEl.innerText = '⏳';
+    btnEl.innerText = '⏳ Saving...';
     try {
       const res = await callBackend('saveFacilitatorComment', {
         adminToken: appState.adminSessionToken,
@@ -5272,9 +5361,11 @@
         return;
       }
       if (res && res.ok) {
+        const compactAt = formatCompactAdminDateTime(res.commentedAt || '');
         if (msg) {
-          msg.innerHTML = '<div style="font-size:10px; color:#166534; font-weight:700; margin-top:3px;">✅ Saved (' + escapeHtml(res.commentedAt || '') + ')</div>';
+          msg.innerHTML = '<div style="font-size:10px; color:#166534; font-weight:700; margin-top:3px;">✅ Saved' + (compactAt ? (' (' + escapeHtml(compactAt) + ')') : '') + '</div>';
         }
+        inp.style.borderColor = '#16a34a';
         playGentleTone('progress');
       } else {
         alert((res && res.error) || 'Comment सेव नहीं हो सका।');
@@ -5321,18 +5412,27 @@
       document.getElementById('adminTopTopics').innerHTML = '<b>Top Topics:</b> ' + topics;
 
       const progRows = res.studentProgressList || [];
+      const scrRows = res.screening || [];
+      const cnsRows = res.counselling || [];
+
+      document.getElementById('subTabBtnProgress').innerText = '📈 Student Progress (' + progRows.length + ')';
+      document.getElementById('subTabBtnScreening').innerText = '📝 Screening (' + scrRows.length + ')';
+      document.getElementById('subTabBtnCounselling').innerText = '🤝 विशेष सलाह (' + cnsRows.length + ')';
+
       const progContainer = document.getElementById('adminProgressTable');
       if (progRows.length === 0) {
         progContainer.innerHTML = '<p style="padding:10px; font-size:12px;">No student progress records yet.</p>';
       } else {
-        let pHtml = '<table><thead><tr><th>Name</th><th>ID / Mobile</th><th>Streak &amp; Stage</th><th>Last Activity</th><th>Next Counselling Focus / Comment</th></tr></thead><tbody>';
+        let pHtml = '<table class="admin-compact-table"><thead><tr><th>Student</th><th>Progress</th><th>Last Activity</th><th>Next Counselling Focus</th></tr></thead><tbody>';
         progRows.forEach((r, idx) => {
           const uKey = 'prog_' + idx;
+          const maskedMob = r.mobile ? maskMobileNumber(r.mobile) : '';
+          const idMobLine = [r.studentId, maskedMob].filter(Boolean).join(' • ') || '-';
+          const compactTime = formatCompactAdminDateTime(r.lastUpdatedIST);
           pHtml += '<tr>' +
-            '<td><b>' + escapeHtml(r.name) + '</b></td>' +
-            '<td>' + escapeHtml([r.studentId, r.mobile].filter(Boolean).join(' / ') || '-') + '</td>' +
-            '<td>🔥 ' + escapeHtml(r.streak) + 'd • <b>' + escapeHtml(r.adaptiveStage) + '</b><br/><span style="color:var(--muted);">' + escapeHtml(r.topicsCount) + ' topics</span></td>' +
-            '<td>' + escapeHtml(r.lastSessionSummary || '-') + '<br/><span style="color:var(--muted); font-size:10px;">' + escapeHtml(r.lastUpdatedIST || '') + '</span></td>' +
+            '<td><b>' + escapeHtml(r.name) + '</b><div class="admin-meta-line">' + escapeHtml(idMobLine) + '</div></td>' +
+            '<td>🔥 ' + escapeHtml(r.streak) + 'd • <b>' + escapeHtml(r.adaptiveStage) + '</b><div class="admin-meta-line">' + escapeHtml(r.topicsCount) + ' topics</div></td>' +
+            '<td>' + escapeHtml(r.lastSessionSummary || '-') + (compactTime ? ('<div class="admin-meta-line">' + escapeHtml(compactTime) + '</div>') : '') + '</td>' +
             '<td>' + buildFacilitatorCommentCell(uKey, r.studentId, r.mobile, r.name, r.nextCounsellingComment, r.commentedAt, r.commentedBy) + '</td>' +
             '</tr>';
         });
@@ -5340,18 +5440,17 @@
         progContainer.innerHTML = pHtml;
       }
 
-      const scrRows = res.screening || [];
       if (scrRows.length === 0) {
         document.getElementById('adminScreeningTable').innerHTML = '<p style="padding:10px; font-size:12px;">No records yet.</p>';
       } else {
-        let html = '<table><thead><tr><th>Time</th><th>Name</th><th>Mobile</th><th>Score / Tier</th><th>Progress</th><th>Next Counselling Focus / Comment</th></tr></thead><tbody>';
+        let html = '<table class="admin-compact-table"><thead><tr><th>Student</th><th>Score / Tier</th><th>Progress</th><th>Next Counselling Focus</th></tr></thead><tbody>';
         scrRows.forEach((r, idx) => {
           const bCls = r.tier === 'RED' ? 'badge-red' : (r.tier === 'AMBER' ? 'badge-amber' : 'badge-green');
           const uKey = 'scr_' + idx;
+          const maskedMob = r.mobile ? maskMobileNumber(r.mobile) : '-';
+          const compactTime = formatCompactAdminDateTime(r.timestamp);
           html += '<tr>' +
-            '<td>' + escapeHtml(r.timestamp) + '</td>' +
-            '<td><b>' + escapeHtml(r.name) + '</b><br/><span style="color:var(--muted);">' + escapeHtml(r.village) + ' • ' + escapeHtml(r.suggestedSession) + '</span></td>' +
-            '<td>' + escapeHtml(r.mobile) + '</td>' +
+            '<td><b>' + escapeHtml(r.name) + '</b><div class="admin-meta-line">' + escapeHtml(maskedMob) + (compactTime ? (' • ' + escapeHtml(compactTime)) : '') + '</div><div class="admin-meta-line">' + escapeHtml(r.village) + ' • ' + escapeHtml(r.suggestedSession) + '</div></td>' +
             '<td>' + escapeHtml(r.score) + ' <span class="badge ' + bCls + '">' + escapeHtml(r.tier) + '</span></td>' +
             '<td>' + escapeHtml(r.progressSummary || '-') + '</td>' +
             '<td>' + buildFacilitatorCommentCell(uKey, '', r.mobile, r.name, r.nextCounsellingComment, r.commentedAt, r.commentedBy) + '</td>' +
@@ -5361,20 +5460,19 @@
         document.getElementById('adminScreeningTable').innerHTML = html;
       }
 
-      const cnsRows = res.counselling || [];
       if (cnsRows.length === 0) {
         document.getElementById('adminCounsellingTable').innerHTML = '<p style="padding:10px; font-size:12px;">No records yet.</p>';
       } else {
-        let html = '<table><thead><tr><th>Time</th><th>Name</th><th>Before &rarr; After</th><th>Topics / Progress</th><th>Outcome</th><th>Next Counselling Focus / Comment</th></tr></thead><tbody>';
+        let html = '<table class="admin-compact-table"><thead><tr><th>Student</th><th>Focus &amp; Step</th><th>Outcome</th><th>Next Counselling Focus</th></tr></thead><tbody>';
         cnsRows.forEach((r, idx) => {
           const uKey = 'cns_' + idx;
           const isMob = /^\d{10}$/.test(String(r.identifier || ''));
+          const compactTime = formatCompactAdminDateTime(r.timestamp);
+          const idDisplay = isMob ? maskMobileNumber(r.identifier) : String(r.identifier || '');
           html += '<tr>' +
-            '<td>' + escapeHtml(r.timestamp) + '</td>' +
-            '<td><b>' + escapeHtml(r.name) + '</b><br/><span style="color:var(--muted);">' + escapeHtml(r.source || '') + '</span></td>' +
-            '<td>' + escapeHtml(r.beforeMindset) + ' &rarr; ' + escapeHtml(r.afterMindset) + '<br/><span style="color:var(--muted);">Step: ' + escapeHtml(r.actionStep) + '</span></td>' +
-            '<td>' + escapeHtml(r.counsellingTopics) + '<br/><span style="color:var(--muted);">' + escapeHtml(r.progressSummary || '') + '</span></td>' +
-            '<td>' + escapeHtml(r.readinessOutcome) + '</td>' +
+            '<td><b>' + escapeHtml(r.name) + '</b>' + (idDisplay ? ('<div class="admin-meta-line">' + escapeHtml(idDisplay) + '</div>') : '') + '<div class="admin-meta-line">' + escapeHtml(compactTime) + (r.source ? (' • ' + escapeHtml(r.source)) : '') + '</div></td>' +
+            '<td>' + escapeHtml(r.beforeMindset) + ' &rarr; ' + escapeHtml(r.afterMindset) + '<div class="admin-meta-line">Step: ' + escapeHtml(r.actionStep) + '</div><div class="admin-meta-line">' + escapeHtml(r.counsellingTopics) + '</div></td>' +
+            '<td>' + escapeHtml(r.readinessOutcome) + '<div class="admin-meta-line">' + escapeHtml(r.progressSummary || '') + '</div></td>' +
             '<td>' + buildFacilitatorCommentCell(uKey, isMob ? '' : r.identifier, isMob ? r.identifier : '', r.name, r.nextCounsellingComment, r.commentedAt, r.commentedBy) + '</td>' +
             '</tr>';
         });
