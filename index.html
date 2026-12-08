@@ -389,6 +389,7 @@
     .stat-pill { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
     .health-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .health-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; font-size: 13px; }
+    .health-section-title { font-size: 12px; font-weight: 800; color: var(--primary-dark); text-transform: uppercase; letter-spacing: 0.03em; margin-top: 4px; }
 
     .admin-comment-box { display: flex; gap: 6px; align-items: center; min-width: 165px; }
     .admin-comment-input { min-height: 34px !important; padding: 5px 8px !important; margin: 0 !important; font-size: 12px !important; background: #fff !important; }
@@ -1250,9 +1251,10 @@
       <!-- TAB 2: SYSTEM HEALTH CHECK -->
       <div id="adminHealthTab" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <div style="font-size:13px; color:var(--muted);">सिस्टम, शीट्स और AI सेवा की लाइव जाँच:</div>
+          <div style="font-size:13px; color:var(--muted);">मुख्य फीचर्स, शीट्स और AI सेवा की स्थिति:</div>
           <button type="button" class="btn btn-primary btn-sm" id="btnRunHealthCheck" onclick="executeSystemHealthCheck()">🩺 Run Health Check</button>
         </div>
+        <div id="adminFeatureHealthList" class="health-list" style="margin-bottom:12px;"></div>
         <div id="adminHealthOutput" class="health-list"></div>
       </div>
     </div>
@@ -3044,7 +3046,7 @@
     document.getElementById('companionStudentTitle').innerText = 'साथी • ' + (st ? st.firstName : 'दोस्त');
 
     const switchWrap = document.getElementById('companionSwitchLinkWrap');
-    const hasIdentity = Boolean(st && (st.studentId || st.mobile || (st.name && st.name !== 'दोस्त')));
+    const hasIdentity = Boolean(st && (st.studentId || studentHasMobile(st) || (st.name && st.name !== 'दोस्त')));
     if (switchWrap) {
       switchWrap.classList.toggle('hidden', !hasIdentity);
     }
@@ -3092,6 +3094,10 @@
 
     saveLastStudentToStorage();
     loadStudentProgressMemory();
+  }
+
+  function studentHasMobile(st) {
+    return Boolean(st && st.mobile);
   }
 
   async function loadStudentProgressMemory() {
@@ -5234,8 +5240,11 @@
     document.getElementById('tabBtnHealth').classList.toggle('active', !isRecords);
     document.getElementById('adminRecordsTab').classList.toggle('hidden', !isRecords);
     document.getElementById('adminHealthTab').classList.toggle('hidden', isRecords);
-    if (!isRecords && document.getElementById('adminHealthOutput').innerHTML === '') {
-      executeSystemHealthCheck();
+    if (!isRecords) {
+      renderCoreFeatureHealthSection(null);
+      if (document.getElementById('adminHealthOutput').innerHTML === '') {
+        executeSystemHealthCheck();
+      }
     }
   }
 
@@ -5485,12 +5494,155 @@
     }
   }
 
+  function buildCoreFeatureHealthChecks(backendRes) {
+    const backendChecks = (backendRes && Array.isArray(backendRes.checks)) ? backendRes.checks : [];
+    const findBackendCheck = (labelPrefix) => backendChecks.find(c => String(c.label || '').indexOf(labelPrefix) === 0);
+
+    // 1. Guided Flow
+    const hasGuidedDom = Boolean(document.getElementById('dailyGuidedStepCard') && document.getElementById('btnGuidedStepAction') && document.getElementById('hubMoreOptionsPanel'));
+    const hasGuidedFns = typeof startOrAdvanceGuidedFlow === 'function' && typeof updateGuidedStepCardUI === 'function' && typeof assessLearnerResponseSmoothness === 'function';
+    const guidedOk = hasGuidedDom && hasGuidedFns;
+
+    // 2. Listen in More
+    const hasListenBtn = Boolean(document.getElementById('btnListenGuidedStep') && typeof listenCurrentGuidedStepLine === 'function' && typeof speakText === 'function');
+    const hasSynth = Boolean(typeof window !== 'undefined' && 'speechSynthesis' in window);
+    let listenState = 'OK';
+    let listenDetail = 'Listen button in More & browser Speech Synthesis ready';
+    if (!hasListenBtn) {
+      listenState = 'FAIL';
+      listenDetail = 'Listen button or speech handler missing';
+    } else if (!hasSynth) {
+      listenState = 'WARN';
+      listenDetail = 'Listen button ready, but browser Speech Synthesis is unavailable';
+    } else if (appState.soundMuted) {
+      listenState = 'WARN';
+      listenDetail = 'Listen button ready, but sound is currently muted (🔇)';
+    }
+
+    // 3. Mobile Masking
+    const maskingWorks = typeof maskMobileNumber === 'function' && maskMobileNumber('9876543210') === 'XXXXXX3210';
+
+    // 4. Offline Queue
+    let storageOk = false;
+    try {
+      const testKey = '__fea_health_probe__';
+      localStorage.setItem(testKey, '1');
+      localStorage.removeItem(testKey);
+      storageOk = true;
+    } catch (e) {}
+    const queueFnsOk = typeof readOfflineQueue === 'function' && typeof enqueueOfflineAction === 'function' && typeof syncOfflineQueue === 'function';
+    const pendingCount = queueFnsOk ? readOfflineQueue().length : 0;
+    let queueState = 'OK';
+    let queueDetail = 'localStorage queue active (0 pending items)';
+    if (!storageOk || !queueFnsOk) {
+      queueState = 'WARN';
+      queueDetail = 'localStorage unavailable or blocked in this browser';
+    } else if (pendingCount > 0) {
+      queueState = 'WARN';
+      queueDetail = 'Queue active — ' + pendingCount + ' pending item(s) waiting to sync';
+    }
+
+    // 5. Screening / Counselling
+    const hasScreeningUi = Boolean(document.getElementById('screeningView') && document.getElementById('focusedAdmissionView') && document.getElementById('counsellingPanel'));
+    const hasScreeningFns = typeof submit27PointScreening === 'function' && typeof submitFocusedAdmissionCounselling === 'function' && typeof submitCounsellingReflection === 'function';
+    const scrSheet = findBackendCheck('Sheet: Admission_Screening_V2');
+    const cnsSheet = findBackendCheck('Sheet: Dedicated_Counselling');
+    let scrState = (hasScreeningUi && hasScreeningFns) ? 'OK' : 'FAIL';
+    let scrDetail = (hasScreeningUi && hasScreeningFns)
+      ? '27-point onboarding, 3-step admission & reflection panels ready'
+      : 'Screening or counselling UI/handlers missing';
+    if (scrState === 'OK' && (scrSheet || cnsSheet)) {
+      if ((scrSheet && scrSheet.state !== 'OK') || (cnsSheet && cnsSheet.state !== 'OK')) {
+        scrState = 'WARN';
+        scrDetail = 'UI ready; check backend sheets (Admission_Screening_V2 / Dedicated_Counselling)';
+      } else {
+        scrDetail = 'UI ready & backend sheets connected (' + (scrSheet ? scrSheet.detail : 'OK') + ')';
+      }
+    }
+
+    // 6. Facilitator Sub-Tabs & Comments
+    const hasSubTabsUi = Boolean(document.getElementById('adminRecordsSubTabs') && document.getElementById('subTabBtnProgress') && document.getElementById('subTabBtnScreening') && document.getElementById('subTabBtnCounselling'));
+    const hasCommentFns = typeof switchAdminRecordsSubTab === 'function' && typeof saveFacilitatorCommentRow === 'function';
+    const profSheet = findBackendCheck('Sheet: Student_Profiles');
+    let facState = (hasSubTabsUi && hasCommentFns) ? 'OK' : 'FAIL';
+    let facDetail = (hasSubTabsUi && hasCommentFns)
+      ? '3 sub-tabs (Progress, Screening, विशेष सलाह) & inline comment saving ready'
+      : 'Facilitator sub-tabs or comment handlers missing';
+    if (facState === 'OK' && profSheet && profSheet.state !== 'OK') {
+      facState = 'WARN';
+      facDetail = 'Sub-tabs ready; Student_Profiles sheet needs attention (' + profSheet.detail + ')';
+    }
+
+    // 7. Speech / Backend
+    const hasSpeechRec = Boolean(typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition));
+    const isSecure = typeof window === 'undefined' ? true : (window.isSecureContext !== false);
+    const isOnline = typeof navigator === 'undefined' ? true : (navigator.onLine !== false);
+    const ssConn = findBackendCheck('Spreadsheet Connection');
+    const aiPing = findBackendCheck('Live AI Ping');
+    let sbState = 'OK';
+    let sbParts = [];
+    sbParts.push(hasSpeechRec && isSecure ? 'Voice mic supported' : 'Voice mic unavailable (typing fallback active)');
+    if (!isOnline) {
+      sbState = 'WARN';
+      sbParts.push('Browser offline');
+    } else if (!backendRes) {
+      sbState = 'WARN';
+      sbParts.push('Run Health Check to verify live Backend & AI');
+    } else if (!backendRes.ok) {
+      sbState = 'FAIL';
+      sbParts.push('Backend check failed: ' + (backendRes.error || 'Error'));
+    } else {
+      const ssOk = !ssConn || ssConn.state === 'OK';
+      const aiState = aiPing ? aiPing.state : 'WARN';
+      if (!ssOk) {
+        sbState = 'FAIL';
+        sbParts.push('Spreadsheet: ' + ssConn.detail);
+      } else if (aiState === 'FAIL') {
+        sbState = 'WARN';
+        sbParts.push('Spreadsheet OK; AI offline_failsafe active');
+      } else if (aiState === 'WARN') {
+        sbState = 'WARN';
+        sbParts.push('Spreadsheet OK; ' + aiPing.detail);
+      } else {
+        sbParts.push('Backend & AI responding');
+        if (!hasSpeechRec || !isSecure) sbState = 'WARN';
+      }
+    }
+
+    return [
+      { label: 'Guided Flow', state: guidedOk ? 'OK' : 'FAIL', detail: guidedOk ? ('Single-step guided card & adaptive flow ready (step: ' + (appState.guidedStep || 'level_check') + ')') : 'Guided flow card or handler missing' },
+      { label: 'Listen in More', state: listenState, detail: listenDetail },
+      { label: 'Mobile Masking', state: maskingWorks ? 'OK' : 'FAIL', detail: maskingWorks ? 'Active (9876543210 → XXXXXX3210 across Portal & student views)' : 'Masking helper check failed' },
+      { label: 'Offline Queue', state: queueState, detail: queueDetail },
+      { label: 'Screening / Counselling', state: scrState, detail: scrDetail },
+      { label: 'Facilitator Sub-Tabs & Comments', state: facState, detail: facDetail },
+      { label: 'Speech / Backend', state: sbState, detail: sbParts.join(' • ') }
+    ];
+  }
+
+  function renderCoreFeatureHealthSection(backendRes) {
+    const container = document.getElementById('adminFeatureHealthList');
+    if (!container) return;
+    const items = buildCoreFeatureHealthChecks(backendRes);
+    const readyCount = items.filter(i => i.state === 'OK').length;
+    const headerHtml = '<div class="health-section-title">Core App Features (' + readyCount + '/' + items.length + ' Ready)</div>';
+    container.innerHTML = headerHtml + items.map(c => {
+      const st = String(c.state || 'WARN').toUpperCase();
+      const badgeCls = st === 'OK' ? 'badge-green' : (st === 'FAIL' ? 'badge-red' : 'badge-amber');
+      return '<div class="health-item">' +
+        '<div><b>' + escapeHtml(c.label) + '</b><div style="font-size:12px; color:var(--muted);">' + escapeHtml(c.detail) + '</div></div>' +
+        '<span class="badge ' + badgeCls + '">' + escapeHtml(st) + '</span>' +
+        '</div>';
+    }).join('');
+  }
+
   async function executeSystemHealthCheck() {
     if (!appState.adminAuthorized || !appState.adminSessionToken) return;
     const btn = document.getElementById('btnRunHealthCheck');
     const out = document.getElementById('adminHealthOutput');
     btn.disabled = true;
     btn.innerText = '⏳ Checking...';
+    renderCoreFeatureHealthSection(null);
     out.innerHTML = '<div class="notice-box">लाइव सिस्टम और AI प्रोवाइडर की जाँच चल रही है (अधिकतम 35 सेकंड)...</div>';
 
     try {
@@ -5510,6 +5662,7 @@
         const errDetail = (res && (res.error || res.message || res.status))
           ? String(res.error || res.message || res.status)
           : 'सर्वर से अमान्य या अधूरा जवाब मिला।';
+        renderCoreFeatureHealthSection({ ok: false, error: errDetail });
         out.innerHTML =
           '<div class="error-box">' +
             '<div style="margin-bottom:8px;">Health check पूरा नहीं हो सका: ' + escapeHtml(errDetail) + '</div>' +
@@ -5517,6 +5670,7 @@
           '</div>';
         return;
       }
+      renderCoreFeatureHealthSection(res);
       const metaParts = [];
       if (res.spreadsheetName || res.sheetName) metaParts.push('Spreadsheet: ' + escapeHtml(res.spreadsheetName || res.sheetName));
       if (res.timestampIST) metaParts.push('Checked (IST): ' + escapeHtml(res.timestampIST));
@@ -5525,7 +5679,7 @@
         ? '<div class="stat-pill" style="margin-bottom:4px;">' + metaParts.join(' • ') + '</div>'
         : '';
 
-      out.innerHTML = metaBanner + res.checks.map(c => {
+      out.innerHTML = '<div class="health-section-title">Backend, Sheets &amp; AI Checks</div>' + metaBanner + res.checks.map(c => {
         const st = String(c.state || 'WARN').toUpperCase();
         const badgeCls = st === 'OK' ? 'badge-green' : (st === 'FAIL' ? 'badge-red' : 'badge-amber');
         return '<div class="health-item">' +
@@ -5535,6 +5689,7 @@
       }).join('');
     } catch (err) {
       const msg = (err && err.message) ? err.message : String(err || 'अज्ञात त्रुटि');
+      renderCoreFeatureHealthSection({ ok: false, error: msg });
       const friendlyPrefix = (err && err.isTimeout)
         ? '⏱️ समय सीमा समाप्त: '
         : 'Health check त्रुटि: ';
