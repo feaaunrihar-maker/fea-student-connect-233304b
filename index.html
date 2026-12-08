@@ -877,140 +877,167 @@
     </div>
   </div>
 
-  <!-- 3B. DEDICATED ADMISSION SCREENING व COUNSELLING MODE -->
+  <!-- 3B. DEDICATED ADMISSION SCREENING व COUNSELLING MODE (WARM 3-STEP CONVERSATIONAL FLOW) -->
   <div id="focusedAdmissionView" class="card focus-state-blue hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
       <h3 style="margin:0; color:var(--primary);">📋 Admission Screening व Counselling</h3>
       <button type="button" class="btn btn-outline btn-sm" onclick="resetToHome()">&larr; Home</button>
     </div>
-    <div class="bubble" style="margin-bottom:12px;">
-      यह विशेष बातचीत आपकी नियमित उपस्थिति, समय प्रबंधन और FEA से जुड़ी अपेक्षाओं को समझने के लिए है ताकि आपकी सीखने की यात्रा बिना रुकावट आगे बढ़े।
+    <div class="bubble" style="margin-bottom:10px;">
+      नमस्ते! यह कोई परीक्षा नहीं है — हम बस मिलकर यह समझना चाहते हैं कि आपकी दिनचर्या और लक्ष्यों के हिसाब से FEA की क्लास आपके लिए सबसे आसान और उपयोगी कैसे बन सकती है।
     </div>
+    <div style="font-size:12px; font-weight:700; color:var(--muted);" id="faStepLabel">चरण 1 / 3 — आपका परिचय और लक्ष्य</div>
+    <div class="progress-track"><div class="progress-fill" id="faProgressFill" style="width:33%;"></div></div>
 
     <form id="focusedAdmissionForm" onsubmit="return false;">
-      <div class="form-grid-2">
-        <div>
-          <label for="faName">1. छात्र का पूरा नाम *</label>
-          <div class="input-voice-row">
-            <input id="faName" required placeholder="बोलें या लिखें" />
-            <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('faName', 'hi-IN')" title="बोलकर भरें">🎙️</button>
+      <!-- STEP 1: Name, Mobile & FEA Goals -->
+      <div id="faStep1">
+        <div class="form-grid-2">
+          <div>
+            <label for="faName">1. सबसे पहले, आपका शुभ नाम क्या है? *</label>
+            <div class="input-voice-row">
+              <input id="faName" required placeholder="बोलें या लिखें" />
+              <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('faName', 'hi-IN')" title="बोलकर भरें">🎙️</button>
+            </div>
+          </div>
+          <div>
+            <label for="faMobile">2. आपका 10 अंकों का मोबाइल नंबर *</label>
+            <div class="input-voice-row">
+              <input id="faMobile" type="tel" inputmode="numeric" required placeholder="10 अंकों का नंबर" />
+              <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('faMobile', 'hi-IN', true)" title="बोलकर भरें">🎙️</button>
+            </div>
           </div>
         </div>
-        <div>
-          <label for="faMobile">2. मोबाइल नंबर (10 अंक) *</label>
-          <div class="input-voice-row">
-            <input id="faMobile" type="tel" inputmode="numeric" required placeholder="10 अंकों का नंबर" />
-            <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('faMobile', 'hi-IN', true)" title="बोलकर भरें">🎙️</button>
+
+        <label for="faFeaExpectations">3. FEA से जुड़कर आप सबसे ज़्यादा क्या सीखना चाहते हैं? *</label>
+        <select id="faFeaExpectations">
+          <option value="" selected>चुनें...</option>
+          <option value="Spoken English + Personality + Basic Computer">English Speaking + Communication + Job Readiness + Digital Skills</option>
+          <option value="Mainly Spoken English">मुख्य रूप से Spoken English और आत्मविश्वास</option>
+          <option value="Mainly computer learning">मुख्य रूप से कंप्यूटर और डिजिटल कौशल</option>
+        </select>
+
+        <label for="faExpectationNote">4. आपका कोई खास सपना या लक्ष्य जो आप साझा करना चाहें (वैकल्पिक)</label>
+        <div class="input-voice-row">
+          <input id="faExpectationNote" placeholder="जैसे: बिना झिझक English बोलना, अच्छी नौकरी पाना..." />
+          <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('faExpectationNote', 'hi-IN')" title="बोलकर भरें">🎙️</button>
+        </div>
+
+        <div id="faStep1Err" class="error-box hidden"></div>
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="validateFocusedStep1()">आगे बढ़ें (चरण 2) &rarr;</button>
+      </div>
+
+      <!-- STEP 2: Daily Routine, Commute, Friend/Exam/Family Timing -->
+      <div id="faStep2" class="hidden">
+        <div class="form-grid-2">
+          <div>
+            <label for="faRemainingMonths">5. सितंबर से बचे हुए महीनों में आप क्लास के लिए कितना समय दे पाएँगे? *</label>
+            <select id="faRemainingMonths">
+              <option value="" selected>चुनें...</option>
+              <option value="Full remaining months (Regular)">सितंबर से बचे पूरे महीने नियमित रहूँगा/रहूँगी</option>
+              <option value="6-9 months available">6 से 9 महीने तक उपलब्ध रहूँगा/रहूँगी</option>
+              <option value="3-5 months only">केवल 3 से 5 महीने ही संभव हैं</option>
+              <option value="Uncertain">अभी पक्का नहीं कह सकते</option>
+            </select>
+          </div>
+          <div>
+            <label for="faCommuteDelay">6. सेंटर आने-जाने में आपको लगभग कितना समय लगेगा? *</label>
+            <select id="faCommuteDelay">
+              <option value="" selected>चुनें...</option>
+              <option value="<15 min">15 मिनट से कम — आराम से समय पर</option>
+              <option value="15-30 min">15–30 मिनट — समय पर पहुँच जाऊँगा</option>
+              <option value="30-45 min">30–45 मिनट — कभी-कभी थोड़ा समय लग सकता है</option>
+              <option value=">60 min">60 मिनट से अधिक — सफ़र लंबा है</option>
+            </select>
           </div>
         </div>
-      </div>
 
-      <div class="form-grid-2">
-        <div>
-          <label for="faRemainingMonths">3. सितंबर से बचे हुए महीने (Remaining months since September)</label>
-          <select id="faRemainingMonths">
-            <option value="Full remaining months (Regular)">सितंबर से बचे पूरे महीने नियमित रहूँगा/रहूँगी</option>
-            <option value="6-9 months available">6 से 9 महीने तक उपलब्ध रहूँगा/रहूँगी</option>
-            <option value="3-5 months only">केवल 3 से 5 महीने ही संभव हैं</option>
-            <option value="Uncertain">अभी पक्का नहीं कह सकते</option>
-          </select>
+        <div class="form-grid-2">
+          <div>
+            <label for="faFriendDelay">7. अगर किसी दिन आपका दोस्त न आ पाए, तो आप क्लास के लिए क्या करेंगे? *</label>
+            <select id="faFriendDelay">
+              <option value="" selected>चुनें...</option>
+              <option value="Will continue">दोस्त न आए तब भी मैं समय पर अकेले आऊँगा/आऊँगी</option>
+              <option value="Probably continue">शायद अकेले आ जाऊँगा/आऊँगी</option>
+              <option value="Not sure">पक्का नहीं है कि अकेले आ पाऊँगा</option>
+              <option value="May stop">दोस्त के बिना देर हो सकती है या छुट्टी हो सकती है</option>
+            </select>
+          </div>
+          <div>
+            <label for="faFamilyResp">8. घर-परिवार की ज़िम्मेदारियों के साथ रोज़ की क्लास कैसे संभालेंगे? *</label>
+            <select id="faFamilyResp">
+              <option value="" selected>चुनें...</option>
+              <option value="No">कोई बाधा नहीं — समय तय है</option>
+              <option value="Sometimes">कभी-कभी घर का काम आ जाता है</option>
+              <option value="Often">अक्सर घर की ज़िम्मेदारी रहती है</option>
+              <option value="Yes, significantly">काफी ज़्यादा ज़िम्मेदारी रहती है</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label for="faEventDays">4. संभावित शादी / कार्यक्रम के दिन (Possible wedding/event days)</label>
-          <select id="faEventDays">
-            <option value="0 days (No event)">कोई बड़ा कार्यक्रम नहीं (0 दिन)</option>
-            <option value="2-4 days">2 से 4 दिन की छुट्टी हो सकती है</option>
-            <option value="5-10 days">5 से 10 दिन की छुट्टी हो सकती है</option>
-            <option value="10+ days">10 से अधिक दिन लग सकते हैं</option>
-          </select>
-        </div>
-      </div>
 
-      <div class="form-grid-2">
-        <div>
-          <label for="faEventReturnDate">5. कार्यक्रम के बाद वापसी की संभावित तारीख (Return date)</label>
-          <input id="faEventReturnDate" type="date" />
-        </div>
-        <div>
-          <label for="faFriendDelay">6. दोस्त की वजह से देरी या छुट्टी (Friend-related delay/absence)</label>
-          <select id="faFriendDelay">
-            <option value="Will continue">दोस्त न आए तब भी मैं समय पर अकेले आऊँगा/आऊँगी</option>
-            <option value="Probably continue">शायद अकेले आ जाऊँगा/आ जाऊँगी</option>
-            <option value="Not sure">पक्का नहीं है कि अकेले आ पाऊँगा</option>
-            <option value="May stop">दोस्त के बिना देर हो सकती है या छुट्टी हो सकती है</option>
-          </select>
-        </div>
-      </div>
+        <label for="faExams">9. आने वाली परीक्षाओं के समय आप क्लास और पढ़ाई का संतुलन कैसे रखेंगे? *</label>
+        <select id="faExams">
+          <option value="" selected>चुनें...</option>
+          <option value="Plan and continue">परीक्षा के साथ योजना बनाकर क्लास जारी रखूँगा</option>
+          <option value="Miss a few but continue">कुछ दिन छोड़कर परीक्षा के बाद तुरंत जारी रखूँगा</option>
+          <option value="Not sure">अभी तय नहीं है</option>
+          <option value="Stop temporarily">परीक्षा के समय कुछ दिनों के लिए रुकना पड़ सकता है</option>
+        </select>
 
-      <div class="form-grid-2">
-        <div>
-          <label for="faCommuteDelay">7. आने-जाने में देरी (Commute delay)</label>
-          <select id="faCommuteDelay">
-            <option value="<15 min">15 मिनट से कम — कोई देरी नहीं</option>
-            <option value="15-30 min">15–30 मिनट — समय पर पहुँच जाऊँगा</option>
-            <option value="30-45 min">30–45 मिनट — कभी-कभी देरी हो सकती है</option>
-            <option value=">60 min">60 मिनट से अधिक — आने-जाने में देरी का जोखिम है</option>
-          </select>
-        </div>
-        <div>
-          <label for="faFamilyResp">8. घर-परिवार की ज़िम्मेदारियाँ (Family responsibilities)</label>
-          <select id="faFamilyResp">
-            <option value="No">कोई बाधा नहीं</option>
-            <option value="Sometimes">कभी-कभी घर का काम आ जाता है</option>
-            <option value="Often">अक्सर घर की ज़िम्मेदारी रहती है</option>
-            <option value="Yes, significantly">काफी ज़्यादा ज़िम्मेदारी रहती है</option>
-          </select>
+        <div id="faStep2Err" class="error-box hidden"></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="goFocusedAdmissionStep(1)">&larr; पीछे</button>
+          <button type="button" class="btn btn-primary" style="flex:2;" onclick="validateFocusedStep2()">आगे बढ़ें (चरण 3) &rarr;</button>
         </div>
       </div>
 
-      <div class="form-grid-2">
-        <div>
-          <label for="faExams">9. परीक्षाओं का प्रबंधन (Exams)</label>
-          <select id="faExams">
-            <option value="Plan and continue">परीक्षा के साथ योजना बनाकर क्लास जारी रखूँगा</option>
-            <option value="Miss a few but continue">कुछ दिन छोड़कर परीक्षा के बाद तुरंत जारी रखूँगा</option>
-            <option value="Not sure">तय नहीं है</option>
-            <option value="Stop temporarily">परीक्षा के समय कुछ दिनों के लिए रुकना पड़ सकता है</option>
-          </select>
+      <!-- STEP 3: Upcoming Family Events/Weddings, Parent Support & Commitment -->
+      <div id="faStep3" class="hidden">
+        <div class="form-grid-2">
+          <div>
+            <label for="faEventDays">10. आने वाले महीनों में घर में कोई शादी या बड़ा कार्यक्रम है? *</label>
+            <select id="faEventDays" onchange="onFocusedEventDaysChange()">
+              <option value="" selected>चुनें...</option>
+              <option value="0 days (No event)">नहीं, कोई बड़ा कार्यक्रम नहीं (0 दिन)</option>
+              <option value="2-4 days">हाँ, 2 से 4 दिन की छुट्टी हो सकती है</option>
+              <option value="5-10 days">हाँ, 5 से 10 दिन की छुट्टी हो सकती है</option>
+              <option value="10+ days">हाँ, 10 से अधिक दिन लग सकते हैं</option>
+            </select>
+          </div>
+          <div id="faEventReturnDateWrap" class="hidden">
+            <label for="faEventReturnDate">11. कार्यक्रम के बाद वापसी की संभावित तारीख क्या होगी?</label>
+            <input id="faEventReturnDate" type="date" />
+          </div>
         </div>
-        <div>
-          <label for="faParentAwareness">10. माता-पिता की जानकारी व सहमति (Parent awareness)</label>
-          <select id="faParentAwareness">
-            <option value="Fully aware &amp; supportive">माता-पिता को पूरी जानकारी है और वे सहमत हैं</option>
-            <option value="Need to talk">अभी घर पर ठीक से बात करनी बाकी है</option>
-            <option value="May object">घर पर समय या आने-जाने को लेकर चिंता हो सकती है</option>
-          </select>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="faParentAwareness">12. आपके माता-पिता या अभिभावक को FEA क्लास और समय की जानकारी है? *</label>
+            <select id="faParentAwareness">
+              <option value="" selected>चुनें...</option>
+              <option value="Fully aware &amp; supportive">हाँ, उन्हें पूरी जानकारी है और वे पूरा सहयोग करते हैं</option>
+              <option value="Need to talk">अभी घर पर ठीक से बात करनी बाकी है</option>
+              <option value="May object">घर पर समय या आने-जाने को लेकर चिंता हो सकती है</option>
+            </select>
+          </div>
+          <div>
+            <label for="faFutureSeriousness">13. अपने भविष्य और रोज़ कुछ नया सीखने के लिए आप कितने तैयार हैं? *</label>
+            <select id="faFutureSeriousness">
+              <option value="" selected>चुनें...</option>
+              <option value="Very ready">पूरी तरह तैयार हूँ — रोज़ सीखकर करियर बनाना है</option>
+              <option value="Ready">तैयार हूँ और नियमित रहना चाहता/चाहती हूँ</option>
+              <option value="Somewhat ready">कोशिश करूँगा/करूँगी, थोड़ा मार्गदर्शन चाहिए</option>
+              <option value="Not sure">अभी पूरी तरह तय नहीं किया है</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="faErrorBox" class="error-box hidden"></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="goFocusedAdmissionStep(2)">&larr; पीछे</button>
+          <button type="button" class="btn btn-accent" id="btnSubmitFocusedAdmission" style="flex:2;" onclick="submitFocusedAdmissionCounselling()">✅ Screening व Counselling सेव करें</button>
         </div>
       </div>
-
-      <div class="form-grid-2">
-        <div>
-          <label for="faFutureSeriousness">11. भविष्य के प्रति गंभीरता (Future seriousness)</label>
-          <select id="faFutureSeriousness">
-            <option value="Very ready">पूरी तरह गंभीर हूँ — रोज़ सीखकर करियर बनाना है</option>
-            <option value="Ready">गंभीर हूँ और नियमित रहना चाहता/चाहती हूँ</option>
-            <option value="Somewhat ready">कोशिश करूँगा/करूँगी, पर थोड़ा मार्गदर्शन चाहिए</option>
-            <option value="Not sure">अभी पूरी तरह तय नहीं किया है</option>
-          </select>
-        </div>
-        <div>
-          <label for="faFeaExpectations">12. FEA से मुख्य अपेक्षा (FEA expectations)</label>
-          <select id="faFeaExpectations">
-            <option value="Spoken English + Personality + Basic Computer">English Speaking + Communication + Job Readiness + Digital Skills</option>
-            <option value="Mainly Spoken English">मुख्य रूप से Spoken English और आत्मविश्वास</option>
-            <option value="Mainly computer learning">मुख्य रूप से कंप्यूटर और डिजिटल कौशल</option>
-          </select>
-        </div>
-      </div>
-
-      <label for="faExpectationNote">13. FEA से आपकी कोई खास अपेक्षा या लक्ष्य (वैकल्पिक)</label>
-      <div class="input-voice-row">
-        <input id="faExpectationNote" placeholder="जैसे: इंटरव्यू पास करना, बिना झिझक English बोलना..." />
-        <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('faExpectationNote', 'hi-IN')" title="बोलकर भरें">🎙️</button>
-      </div>
-
-      <div id="faErrorBox" class="error-box hidden"></div>
-      <button type="button" class="btn btn-accent" id="btnSubmitFocusedAdmission" style="width:100%;" onclick="submitFocusedAdmissionCounselling()">✅ Screening व Counselling सेव करें</button>
     </form>
 
     <div id="focusedAdmissionResult" class="hidden" style="margin-top:14px;">
@@ -4354,7 +4381,7 @@
   }
 
   /* =========================
-     3B. DEDICATED ADMISSION SCREENING व COUNSELLING MODE
+     3B. DEDICATED ADMISSION SCREENING व COUNSELLING MODE (WARM 3-STEP FLOW)
      ========================= */
   function openFocusedAdmissionCounselling() {
     document.getElementById('homeView').classList.add('hidden');
@@ -4368,7 +4395,17 @@
 
     document.getElementById('focusedAdmissionForm').classList.remove('hidden');
     document.getElementById('focusedAdmissionResult').classList.add('hidden');
+    document.getElementById('faStep1Err').classList.add('hidden');
+    document.getElementById('faStep2Err').classList.add('hidden');
     document.getElementById('faErrorBox').classList.add('hidden');
+
+    ['faFeaExpectations', 'faRemainingMonths', 'faCommuteDelay', 'faFriendDelay', 'faFamilyResp', 'faExams', 'faEventDays', 'faParentAwareness', 'faFutureSeriousness'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) sel.value = '';
+    });
+    const retEl = document.getElementById('faEventReturnDate');
+    if (retEl) retEl.value = '';
+    onFocusedEventDaysChange();
 
     const st = appState.activeStudent || {};
     const qRaw = (document.getElementById('inpQuery') && document.getElementById('inpQuery').value.trim()) || '';
@@ -4385,7 +4422,86 @@
       else if (qMob.length === 10) mobEl.value = qMob;
     }
 
+    goFocusedAdmissionStep(1);
     playGentleTone('tap');
+  }
+
+  function goFocusedAdmissionStep(step) {
+    const labels = {
+      1: 'चरण 1 / 3 — आपका परिचय और लक्ष्य',
+      2: 'चरण 2 / 3 — आपकी दिनचर्या और समय',
+      3: 'चरण 3 / 3 — परिवार का सहयोग और आगे की योजना'
+    };
+    const widths = { 1: '33%', 2: '66%', 3: '100%' };
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById('faStep' + i).classList.toggle('hidden', i !== step);
+    }
+    document.getElementById('faStepLabel').innerText = labels[step];
+    document.getElementById('faProgressFill').style.width = widths[step];
+    document.getElementById('faStep1Err').classList.add('hidden');
+    document.getElementById('faStep2Err').classList.add('hidden');
+    document.getElementById('faErrorBox').classList.add('hidden');
+
+    const view = document.getElementById('focusedAdmissionView');
+    view.classList.remove('focus-state-green', 'focus-state-amber');
+    view.classList.add('focus-state-blue');
+    if (step > 1) playGentleTone('progress');
+  }
+
+  function validateFocusedStep1() {
+    const errEl = document.getElementById('faStep1Err');
+    errEl.classList.add('hidden');
+    const view = document.getElementById('focusedAdmissionView');
+
+    const name = document.getElementById('faName').value.trim();
+    const cleanMob = cleanHindiMobileClient(document.getElementById('faMobile').value);
+    const goal = document.getElementById('faFeaExpectations').value;
+
+    if (!name || cleanMob.length !== 10) {
+      errEl.innerText = 'कृपया अपना नाम और 10 अंकों का सही मोबाइल नंबर दर्ज करें।';
+      errEl.classList.remove('hidden');
+      view.classList.remove('focus-state-blue', 'focus-state-green');
+      view.classList.add('focus-state-amber');
+      playGentleTone('retry');
+      return;
+    }
+    if (!goal) {
+      errEl.innerText = 'कृपया चुनें कि आप FEA से सबसे ज़्यादा क्या सीखना चाहते हैं।';
+      errEl.classList.remove('hidden');
+      view.classList.remove('focus-state-blue', 'focus-state-green');
+      view.classList.add('focus-state-amber');
+      playGentleTone('retry');
+      return;
+    }
+    document.getElementById('faMobile').value = cleanMob;
+    goFocusedAdmissionStep(2);
+  }
+
+  function validateFocusedStep2() {
+    const errEl = document.getElementById('faStep2Err');
+    errEl.classList.add('hidden');
+    const view = document.getElementById('focusedAdmissionView');
+
+    const step2Ids = ['faRemainingMonths', 'faCommuteDelay', 'faFriendDelay', 'faFamilyResp', 'faExams'];
+    const allChosen = step2Ids.every(id => String(document.getElementById(id).value || '').trim() !== '');
+    if (!allChosen) {
+      errEl.innerText = 'कृपया ऊपर के सभी विकल्प चुनें ताकि हम आपके समय के हिसाब से सही योजना बना सकें।';
+      errEl.classList.remove('hidden');
+      view.classList.remove('focus-state-blue', 'focus-state-green');
+      view.classList.add('focus-state-amber');
+      playGentleTone('retry');
+      return;
+    }
+    goFocusedAdmissionStep(3);
+  }
+
+  function onFocusedEventDaysChange() {
+    const val = document.getElementById('faEventDays').value;
+    const wrap = document.getElementById('faEventReturnDateWrap');
+    const dateInput = document.getElementById('faEventReturnDate');
+    const hasPlannedEvent = Boolean(val && val !== '0 days (No event)');
+    if (wrap) wrap.classList.toggle('hidden', !hasPlannedEvent);
+    if (!hasPlannedEvent && dateInput) dateInput.value = '';
   }
 
   function buildFocusedRetentionSteps(data) {
@@ -4438,16 +4554,30 @@
       return;
     }
 
+    const eventDaysVal = document.getElementById('faEventDays').value;
+    const parentVal = document.getElementById('faParentAwareness').value;
+    const seriousnessVal = document.getElementById('faFutureSeriousness').value;
+    if (!eventDaysVal || !parentVal || !seriousnessVal) {
+      errBox.innerText = 'कृपया इस चरण के सभी विकल्प चुनें ताकि हम आपकी बात सेव कर सकें।';
+      errBox.classList.remove('hidden');
+      view.classList.remove('focus-state-blue', 'focus-state-green');
+      view.classList.add('focus-state-amber');
+      playGentleTone('retry');
+      return;
+    }
+
     const focusedData = {
       remainingMonths: document.getElementById('faRemainingMonths').value,
-      eventDays: document.getElementById('faEventDays').value,
-      eventReturnDate: document.getElementById('faEventReturnDate').value || 'Not specified',
+      eventDays: eventDaysVal,
+      eventReturnDate: (eventDaysVal !== '0 days (No event)' && document.getElementById('faEventReturnDate').value)
+        ? document.getElementById('faEventReturnDate').value
+        : 'Not specified',
       friendDelay: document.getElementById('faFriendDelay').value,
       commuteDelay: document.getElementById('faCommuteDelay').value,
       familyResp: document.getElementById('faFamilyResp').value,
       exams: document.getElementById('faExams').value,
-      parentAwareness: document.getElementById('faParentAwareness').value,
-      futureSeriousness: document.getElementById('faFutureSeriousness').value,
+      parentAwareness: parentVal,
+      futureSeriousness: seriousnessVal,
       feaExpectations: document.getElementById('faFeaExpectations').value,
       expectationNote: document.getElementById('faExpectationNote').value.trim()
     };
