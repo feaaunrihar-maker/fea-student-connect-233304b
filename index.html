@@ -307,6 +307,7 @@
     <div>
       <span class="brand-title">FEA Student Connect</span>
       <span class="brand-sub">Batch 233304B • Aunrihar, Ghazipur</span>
+      <span class="brand-sub" style="margin-top:4px; color:#334155;">यहाँ आप सीखते हैं: English speaking · Communication skills · Job readiness · AI uses · Digital skills</span>
     </div>
     <div class="header-actions">
       <select id="languageStyleSelect" class="top-lang-select" onchange="onLanguageStyleChange(this.value)" aria-label="Language Style">
@@ -344,6 +345,7 @@
       <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('inpQuery', 'hi-IN')" title="बोलकर भरें">🎙️</button>
     </div>
     <button type="button" class="btn btn-primary" id="btnLetsStart" style="width:100%;" onclick="handleStartLookup()">✨ चलिए शुरू करें &rarr;</button>
+    <button type="button" class="btn btn-outline" id="btnOpenFocusedAdmission" style="width:100%; margin-top:8px;" onclick="openFocusedAdmissionCounselling()">📋 Admission Screening व Counselling</button>
 
     <div id="lookupFeedbackBox" class="hidden" style="margin-top:12px;"></div>
 
@@ -374,6 +376,7 @@
         <button type="button" class="btn btn-outline btn-sm" id="btnToggleProfileCard" onclick="toggleProfileWarmCard()">🪪 मेरी जानकारी</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnCompanionAiCounsel" onclick="loadPersonalizedCounselling('companion')">✨ मेरे लिए खास सुझाव</button>
         <button type="button" class="btn btn-outline btn-sm" onclick="openCounsellingPanel()">🤝 आज की बात सेव करें</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openFocusedAdmissionCounselling()">📋 Admission Screening व Counselling</button>
       </div>
     </div>
 
@@ -385,7 +388,7 @@
 
     <!-- Clean One-Line Progress & Motivation Strip -->
     <div id="studentMotivationStrip" class="motivation-strip">
-      ⭐ 0 अंक • 🎯 आज के लक्ष्य में 5 कदम (10 मिनट) बाकी • 🌟 बैच के 55% साथियों से आगे
+      ⭐ 0 अंक • 🎯 आज के लक्ष्य में 5 कदम (10 मिनट) बाकी • 🌟 आज अपना पहला कदम उठाइए!
     </div>
 
     <!-- One-Focus Secondary Panels (only one shown at a time; hides hub below so screen stays uncluttered) -->
@@ -874,6 +877,160 @@
     </div>
   </div>
 
+  <!-- 3B. DEDICATED ADMISSION SCREENING व COUNSELLING MODE -->
+  <div id="focusedAdmissionView" class="card focus-state-blue hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+      <h3 style="margin:0; color:var(--primary);">📋 Admission Screening व Counselling</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="resetToHome()">&larr; Home</button>
+    </div>
+    <div class="bubble" style="margin-bottom:12px;">
+      यह विशेष बातचीत आपकी नियमित उपस्थिति, समय प्रबंधन और FEA से जुड़ी अपेक्षाओं को समझने के लिए है ताकि आपकी सीखने की यात्रा बिना रुकावट आगे बढ़े।
+    </div>
+
+    <form id="focusedAdmissionForm" onsubmit="return false;">
+      <div class="form-grid-2">
+        <div>
+          <label for="faName">1. छात्र का पूरा नाम *</label>
+          <div class="input-voice-row">
+            <input id="faName" required placeholder="बोलें या लिखें" />
+            <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('faName', 'hi-IN')" title="बोलकर भरें">🎙️</button>
+          </div>
+        </div>
+        <div>
+          <label for="faMobile">2. मोबाइल नंबर (10 अंक) *</label>
+          <div class="input-voice-row">
+            <input id="faMobile" type="tel" inputmode="numeric" required placeholder="10 अंकों का नंबर" />
+            <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('faMobile', 'hi-IN', true)" title="बोलकर भरें">🎙️</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label for="faRemainingMonths">3. सितंबर से बचे हुए महीने (Remaining months since September)</label>
+          <select id="faRemainingMonths">
+            <option value="Full remaining months (Regular)">सितंबर से बचे पूरे महीने नियमित रहूँगा/रहूँगी</option>
+            <option value="6-9 months available">6 से 9 महीने तक उपलब्ध रहूँगा/रहूँगी</option>
+            <option value="3-5 months only">केवल 3 से 5 महीने ही संभव हैं</option>
+            <option value="Uncertain">अभी पक्का नहीं कह सकते</option>
+          </select>
+        </div>
+        <div>
+          <label for="faEventDays">4. संभावित शादी / कार्यक्रम के दिन (Possible wedding/event days)</label>
+          <select id="faEventDays">
+            <option value="0 days (No event)">कोई बड़ा कार्यक्रम नहीं (0 दिन)</option>
+            <option value="2-4 days">2 से 4 दिन की छुट्टी हो सकती है</option>
+            <option value="5-10 days">5 से 10 दिन की छुट्टी हो सकती है</option>
+            <option value="10+ days">10 से अधिक दिन लग सकते हैं</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label for="faEventReturnDate">5. कार्यक्रम के बाद वापसी की संभावित तारीख (Return date)</label>
+          <input id="faEventReturnDate" type="date" />
+        </div>
+        <div>
+          <label for="faFriendDelay">6. दोस्त की वजह से देरी या छुट्टी (Friend-related delay/absence)</label>
+          <select id="faFriendDelay">
+            <option value="Will continue">दोस्त न आए तब भी मैं समय पर अकेले आऊँगा/आऊँगी</option>
+            <option value="Probably continue">शायद अकेले आ जाऊँगा/आ जाऊँगी</option>
+            <option value="Not sure">पक्का नहीं है कि अकेले आ पाऊँगा</option>
+            <option value="May stop">दोस्त के बिना देर हो सकती है या छुट्टी हो सकती है</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label for="faCommuteDelay">7. आने-जाने में देरी (Commute delay)</label>
+          <select id="faCommuteDelay">
+            <option value="<15 min">15 मिनट से कम — कोई देरी नहीं</option>
+            <option value="15-30 min">15–30 मिनट — समय पर पहुँच जाऊँगा</option>
+            <option value="30-45 min">30–45 मिनट — कभी-कभी देरी हो सकती है</option>
+            <option value=">60 min">60 मिनट से अधिक — आने-जाने में देरी का जोखिम है</option>
+          </select>
+        </div>
+        <div>
+          <label for="faFamilyResp">8. घर-परिवार की ज़िम्मेदारियाँ (Family responsibilities)</label>
+          <select id="faFamilyResp">
+            <option value="No">कोई बाधा नहीं</option>
+            <option value="Sometimes">कभी-कभी घर का काम आ जाता है</option>
+            <option value="Often">अक्सर घर की ज़िम्मेदारी रहती है</option>
+            <option value="Yes, significantly">काफी ज़्यादा ज़िम्मेदारी रहती है</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label for="faExams">9. परीक्षाओं का प्रबंधन (Exams)</label>
+          <select id="faExams">
+            <option value="Plan and continue">परीक्षा के साथ योजना बनाकर क्लास जारी रखूँगा</option>
+            <option value="Miss a few but continue">कुछ दिन छोड़कर परीक्षा के बाद तुरंत जारी रखूँगा</option>
+            <option value="Not sure">तय नहीं है</option>
+            <option value="Stop temporarily">परीक्षा के समय कुछ दिनों के लिए रुकना पड़ सकता है</option>
+          </select>
+        </div>
+        <div>
+          <label for="faParentAwareness">10. माता-पिता की जानकारी व सहमति (Parent awareness)</label>
+          <select id="faParentAwareness">
+            <option value="Fully aware &amp; supportive">माता-पिता को पूरी जानकारी है और वे सहमत हैं</option>
+            <option value="Need to talk">अभी घर पर ठीक से बात करनी बाकी है</option>
+            <option value="May object">घर पर समय या आने-जाने को लेकर चिंता हो सकती है</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div>
+          <label for="faFutureSeriousness">11. भविष्य के प्रति गंभीरता (Future seriousness)</label>
+          <select id="faFutureSeriousness">
+            <option value="Very ready">पूरी तरह गंभीर हूँ — रोज़ सीखकर करियर बनाना है</option>
+            <option value="Ready">गंभीर हूँ और नियमित रहना चाहता/चाहती हूँ</option>
+            <option value="Somewhat ready">कोशिश करूँगा/करूँगी, पर थोड़ा मार्गदर्शन चाहिए</option>
+            <option value="Not sure">अभी पूरी तरह तय नहीं किया है</option>
+          </select>
+        </div>
+        <div>
+          <label for="faFeaExpectations">12. FEA से मुख्य अपेक्षा (FEA expectations)</label>
+          <select id="faFeaExpectations">
+            <option value="Spoken English + Personality + Basic Computer">English Speaking + Communication + Job Readiness + Digital Skills</option>
+            <option value="Mainly Spoken English">मुख्य रूप से Spoken English और आत्मविश्वास</option>
+            <option value="Mainly computer learning">मुख्य रूप से कंप्यूटर और डिजिटल कौशल</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="faExpectationNote">13. FEA से आपकी कोई खास अपेक्षा या लक्ष्य (वैकल्पिक)</label>
+      <div class="input-voice-row">
+        <input id="faExpectationNote" placeholder="जैसे: इंटरव्यू पास करना, बिना झिझक English बोलना..." />
+        <button type="button" class="btn btn-outline btn-mic-inline" onclick="fillInputByVoice('faExpectationNote', 'hi-IN')" title="बोलकर भरें">🎙️</button>
+      </div>
+
+      <div id="faErrorBox" class="error-box hidden"></div>
+      <button type="button" class="btn btn-accent" id="btnSubmitFocusedAdmission" style="width:100%;" onclick="submitFocusedAdmissionCounselling()">✅ Screening व Counselling सेव करें</button>
+    </form>
+
+    <div id="focusedAdmissionResult" class="hidden" style="margin-top:14px;">
+      <div id="faSyncBanner" class="sync-banner-ok">✅ आपकी Admission Screening व Counselling जानकारी सेव हो गई</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0;" id="faResTitle">धन्यवाद!</h3>
+        <span class="badge badge-green" id="faResBadge">🌟 बहुत बढ़िया</span>
+      </div>
+      <div id="faResSummary" style="font-size:13px; line-height:1.65; margin-bottom:10px;"></div>
+      <div>
+        <b style="font-size:13px;">🤝 आपके लिए Retention Counselling सुझाव:</b>
+        <ul id="faResPlanList" style="margin:6px 0; padding-left:18px; font-size:13px;"></ul>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-accent" onclick="startGuestCompanion('jeshread')">📖 अभ्यास शुरू करें</button>
+        <button type="button" class="btn btn-outline" onclick="resetToHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 4. FACILITATOR / ADMIN PORTAL (PROGRESS SUMMARY + NEXT COUNSELLING COMMENT + HEALTH CHECK) -->
   <div id="adminView" class="hidden">
     <div class="card" id="adminLoginCard">
@@ -1248,6 +1405,7 @@
     inFlight: false,
     lastWhatsappMsg: '',
     adminAuthorized: false,
+    adminSessionToken: '',
     adminAlertText: '',
     speakTimer: null,
     activeSynth: (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null
@@ -1432,6 +1590,7 @@
     if (!el) return;
     const m = appState.motivation || { points: 0, todaySteps: 0 };
     const pts = Math.max(0, Number(m.points || 0));
+    const streak = Math.max(0, Number((appState.studentProgress && appState.studentProgress.streak) || 0));
     const stepsDone = Math.max(0, Number(m.todaySteps || 0));
     const remainingSteps = Math.max(0, DAILY_GOAL_STEPS - stepsDone);
     const remainingMins = remainingSteps * 2;
@@ -1441,7 +1600,11 @@
       ? ('🎯 आज के लक्ष्य में ' + remainingSteps + ' कदम (' + remainingMins + ' मिनट) बाकी')
       : '🎉 आज का छोटा लक्ष्य पूरा!';
 
-    el.innerText = '⭐ ' + pts + ' अंक • ' + goalText + ' • 🌟 बैच के ' + pct + '% साथियों से आगे';
+    const standingText = (pts === 0 && streak === 0)
+      ? '🌟 आज अपना पहला कदम उठाइए!'
+      : ('🌟 बैच के ' + pct + '% साथियों से आगे');
+
+    el.innerText = '⭐ ' + pts + ' अंक • ' + goalText + ' • ' + standingText;
   }
 
   function awardStudentPoints(pointsToAdd, activityLabel, syncToSheet) {
@@ -2004,6 +2167,7 @@
     document.getElementById('homeView').classList.remove('hidden');
     document.getElementById('companionView').classList.add('hidden');
     document.getElementById('screeningView').classList.add('hidden');
+    document.getElementById('focusedAdmissionView').classList.add('hidden');
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('switchStudentBtn').classList.add('hidden');
     document.getElementById('identityConfirmCard').classList.add('hidden');
@@ -2304,6 +2468,7 @@
     const st = appState.activeStudent;
     document.getElementById('homeView').classList.add('hidden');
     document.getElementById('screeningView').classList.add('hidden');
+    document.getElementById('focusedAdmissionView').classList.add('hidden');
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('companionView').classList.remove('hidden');
     document.getElementById('switchStudentBtn').classList.remove('hidden');
@@ -3931,6 +4096,7 @@
   function openScreeningWizard() {
     document.getElementById('homeView').classList.add('hidden');
     document.getElementById('companionView').classList.add('hidden');
+    document.getElementById('focusedAdmissionView').classList.add('hidden');
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('screeningView').classList.remove('hidden');
     document.getElementById('screeningForm').classList.remove('hidden');
@@ -4188,6 +4354,219 @@
   }
 
   /* =========================
+     3B. DEDICATED ADMISSION SCREENING व COUNSELLING MODE
+     ========================= */
+  function openFocusedAdmissionCounselling() {
+    document.getElementById('homeView').classList.add('hidden');
+    document.getElementById('companionView').classList.add('hidden');
+    document.getElementById('screeningView').classList.add('hidden');
+    document.getElementById('adminView').classList.add('hidden');
+
+    const view = document.getElementById('focusedAdmissionView');
+    view.classList.remove('hidden', 'focus-state-green', 'focus-state-amber');
+    view.classList.add('focus-state-blue');
+
+    document.getElementById('focusedAdmissionForm').classList.remove('hidden');
+    document.getElementById('focusedAdmissionResult').classList.add('hidden');
+    document.getElementById('faErrorBox').classList.add('hidden');
+
+    const st = appState.activeStudent || {};
+    const qRaw = (document.getElementById('inpQuery') && document.getElementById('inpQuery').value.trim()) || '';
+    const qMob = cleanHindiMobileClient(qRaw);
+
+    const nameEl = document.getElementById('faName');
+    const mobEl = document.getElementById('faMobile');
+    if (nameEl && !nameEl.value.trim()) {
+      if (st.name && st.name !== 'दोस्त') nameEl.value = st.name;
+      else if (qRaw && qMob.length !== 10 && !/^\d+$/.test(qRaw)) nameEl.value = qRaw;
+    }
+    if (mobEl && !mobEl.value.trim()) {
+      if (st.mobile) mobEl.value = st.mobile;
+      else if (qMob.length === 10) mobEl.value = qMob;
+    }
+
+    playGentleTone('tap');
+  }
+
+  function buildFocusedRetentionSteps(data) {
+    const steps = [];
+    if (data.remainingMonths !== 'Full remaining months (Regular)') {
+      steps.push('सितंबर से बचे हुए महीनों में नियमित बने रहने के लिए छोटे मासिक लक्ष्य तय करें।');
+    }
+    if (data.eventDays !== '0 days (No event)') {
+      const retTxt = data.eventReturnDate ? (' (वापसी तारीख: ' + data.eventReturnDate + ')') : '';
+      steps.push('शादी/कार्यक्रम (' + data.eventDays + ')' + retTxt + ' से पहले शिक्षक को सूचित करें और लौटते ही 30-मिनट रिवीजन से जुड़ें।');
+    }
+    if (data.friendDelay !== 'Will continue') {
+      steps.push('दोस्त के आने या देरी पर निर्भर न रहकर स्वतंत्र रूप से समय पर क्लास आने का संकल्प लें।');
+    }
+    if (data.commuteDelay === '30-45 min' || data.commuteDelay === '>60 min') {
+      steps.push('सफ़र के समय (' + data.commuteDelay + ') के अनुसार घर से 15 मिनट पहले निकलें या अनुकूल बैच स्लॉट चुनें।');
+    }
+    if (data.familyResp !== 'No') {
+      steps.push('घर-परिवार की ज़िम्मेदारियों के साथ रोज़ 2 घंटे क्लास का समय पहले से परिवार में तय कर लें।');
+    }
+    if (data.exams !== 'Plan and continue') {
+      steps.push('परीक्षाओं के दिनों में पहले सूचित कर के संक्षिप्त रिवीजन प्लान के साथ अपनी लय बनाए रखें।');
+    }
+    if (data.parentAwareness !== 'Fully aware & supportive') {
+      steps.push('माता-पिता को 1-वर्षीय FEA कोर्स और रोज़ की टाइमिंग की पूरी जानकारी देकर उनकी सहमति पक्की करें।');
+    }
+    if (data.feaExpectations === 'Mainly computer learning') {
+      steps.push('स्पष्ट रखें कि FEA में मुख्य फोकस Spoken English, Communication और Job Readiness पर है, और Digital Skills उसका हिस्सा हैं।');
+    }
+    if (steps.length === 0) {
+      steps.push('आपकी तैयारी और नियमितता का प्लान बहुत मजबूत है — रोज़ समय पर आकर अभ्यास जारी रखें!');
+    }
+    return steps;
+  }
+
+  async function submitFocusedAdmissionCounselling() {
+    const errBox = document.getElementById('faErrorBox');
+    errBox.classList.add('hidden');
+
+    const name = document.getElementById('faName').value.trim();
+    const cleanMobile = cleanHindiMobileClient(document.getElementById('faMobile').value);
+    const view = document.getElementById('focusedAdmissionView');
+
+    if (!name || cleanMobile.length !== 10) {
+      errBox.innerText = 'कृपया छात्र का नाम और 10 अंकों का वैध मोबाइल नंबर दर्ज करें।';
+      errBox.classList.remove('hidden');
+      view.classList.remove('focus-state-blue', 'focus-state-green');
+      view.classList.add('focus-state-amber');
+      playGentleTone('retry');
+      return;
+    }
+
+    const focusedData = {
+      remainingMonths: document.getElementById('faRemainingMonths').value,
+      eventDays: document.getElementById('faEventDays').value,
+      eventReturnDate: document.getElementById('faEventReturnDate').value || 'Not specified',
+      friendDelay: document.getElementById('faFriendDelay').value,
+      commuteDelay: document.getElementById('faCommuteDelay').value,
+      familyResp: document.getElementById('faFamilyResp').value,
+      exams: document.getElementById('faExams').value,
+      parentAwareness: document.getElementById('faParentAwareness').value,
+      futureSeriousness: document.getElementById('faFutureSeriousness').value,
+      feaExpectations: document.getElementById('faFeaExpectations').value,
+      expectationNote: document.getElementById('faExpectationNote').value.trim()
+    };
+
+    const retentionSteps = buildFocusedRetentionSteps(focusedData);
+    const summaryNote =
+      'RemainingMonths=' + focusedData.remainingMonths +
+      ' | EventDays=' + focusedData.eventDays +
+      ' | ReturnDate=' + focusedData.eventReturnDate +
+      ' | FriendDelay=' + focusedData.friendDelay +
+      ' | Commute=' + focusedData.commuteDelay +
+      ' | FamilyResp=' + focusedData.familyResp +
+      ' | Exams=' + focusedData.exams +
+      ' | ParentAwareness=' + focusedData.parentAwareness +
+      ' | FutureSeriousness=' + focusedData.futureSeriousness +
+      ' | FEAExpectations=' + focusedData.feaExpectations +
+      (focusedData.expectationNote ? (' | Note=' + focusedData.expectationNote) : '');
+
+    const screeningPayload = {
+      name: name,
+      mobile: cleanMobile,
+      village: 'Aunrihar',
+      weeklyAvailability: focusedData.remainingMonths === 'Full remaining months (Regular)' ? '5-6 days' : '3-4 days',
+      friendDependence: focusedData.friendDelay,
+      travelTime: focusedData.commuteDelay,
+      familyResponsibility: focusedData.familyResp,
+      examManagement: focusedData.exams,
+      familySupport: focusedData.parentAwareness,
+      joiningReadiness: focusedData.futureSeriousness,
+      computerExpectation: focusedData.feaExpectations,
+      goal: focusedData.expectationNote || focusedData.feaExpectations,
+      notes: summaryNote,
+      focusedAdmissionCounselling: focusedData
+    };
+
+    const counsellingPayload = {
+      studentId: (appState.activeStudent && appState.activeStudent.studentId) || '',
+      mobile: cleanMobile,
+      name: name,
+      barrier: 'Admission Screening & Retention Counselling',
+      confidenceRating: focusedData.futureSeriousness,
+      dailyTime: '10-15 mins daily',
+      beforeMindset: 'Remaining: ' + focusedData.remainingMonths + ' | Event: ' + focusedData.eventDays + ' (Return: ' + focusedData.eventReturnDate + ')',
+      afterMindset: 'Parent: ' + focusedData.parentAwareness + ' | Seriousness: ' + focusedData.futureSeriousness,
+      actionStep: retentionSteps[0],
+      counsellingTopics: ['Retention Planning', 'Attendance & Commute', 'Parent Awareness', 'FEA Expectations'],
+      readinessOutcome: focusedData.futureSeriousness === 'Not sure' ? 'Needs Follow-up' : 'Counselling Completed - Ready',
+      source: 'focused_admission_counselling'
+    };
+
+    const btn = document.getElementById('btnSubmitFocusedAdmission');
+    btn.disabled = true;
+    btn.innerText = 'सेव हो रहा है...';
+
+    let savedOffline = false;
+    try {
+      const scrRes = await callBackend('saveAdmissionScreening', screeningPayload);
+      if (!scrRes || !scrRes.ok) {
+        errBox.innerText = (scrRes && scrRes.error) ? scrRes.error : 'कृपया नाम और मोबाइल नंबर दोबारा जाँचें।';
+        errBox.classList.remove('hidden');
+        view.classList.remove('focus-state-blue', 'focus-state-green');
+        view.classList.add('focus-state-amber');
+        playGentleTone('retry');
+        return;
+      }
+      try {
+        await callBackend('saveDedicatedCounselling', counsellingPayload);
+      } catch (cnsErr) {
+        enqueueOfflineAction('saveDedicatedCounselling', counsellingPayload);
+      }
+    } catch (err) {
+      savedOffline = true;
+      enqueueOfflineAction('saveAdmissionScreening', screeningPayload);
+      enqueueOfflineAction('saveDedicatedCounselling', counsellingPayload);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '✅ Screening व Counselling सेव करें';
+    }
+
+    view.classList.remove('focus-state-blue', 'focus-state-amber');
+    view.classList.add('focus-state-green');
+    playGentleTone('complete');
+
+    document.getElementById('focusedAdmissionForm').classList.add('hidden');
+    document.getElementById('focusedAdmissionResult').classList.remove('hidden');
+
+    const syncBanner = document.getElementById('faSyncBanner');
+    syncBanner.className = savedOffline ? 'sync-banner-warn' : 'sync-banner-ok';
+    syncBanner.innerText = savedOffline
+      ? '📦 ऑफ़लाइन सहेजा गया — नेटवर्क मिलते ही सिंक होगा'
+      : '✅ आपकी Admission Screening व Counselling जानकारी सेव हो गई';
+
+    document.getElementById('faResTitle').innerText = '🎉 धन्यवाद, ' + name;
+    const badge = document.getElementById('faResBadge');
+    if (focusedData.futureSeriousness === 'Very ready' || focusedData.futureSeriousness === 'Ready') {
+      badge.className = 'badge badge-green';
+      badge.innerText = '🌟 मजबूत तैयारी';
+    } else {
+      badge.className = 'badge badge-amber';
+      badge.innerText = '🤝 मार्गदर्शन सक्रिय';
+    }
+
+    document.getElementById('faResSummary').innerHTML =
+      '<b>सितंबर से बचे महीने:</b> ' + escapeHtml(focusedData.remainingMonths) + '<br/>' +
+      '<b>शादी / कार्यक्रम के दिन:</b> ' + escapeHtml(focusedData.eventDays) +
+      (focusedData.eventReturnDate !== 'Not specified' ? (' (वापसी: ' + escapeHtml(focusedData.eventReturnDate) + ')') : '') + '<br/>' +
+      '<b>माता-पिता की जानकारी:</b> ' + escapeHtml(focusedData.parentAwareness) + '<br/>' +
+      '<b>FEA से अपेक्षा:</b> ' + escapeHtml(focusedData.feaExpectations);
+
+    const ul = document.getElementById('faResPlanList');
+    ul.innerHTML = '';
+    retentionSteps.forEach(step => {
+      const li = document.createElement('li');
+      li.innerText = step;
+      ul.appendChild(li);
+    });
+  }
+
+  /* =========================
      4. FACILITATOR / ADMIN PORTAL (PROGRESS VIEW + NEXT-COUNSELLING COMMENT + HEALTH CHECK)
      ========================= */
   function toggleAdminView() {
@@ -4197,6 +4576,7 @@
       document.getElementById('homeView').classList.add('hidden');
       document.getElementById('companionView').classList.add('hidden');
       document.getElementById('screeningView').classList.add('hidden');
+      document.getElementById('focusedAdmissionView').classList.add('hidden');
       adminView.classList.remove('hidden');
     } else {
       resetToHome();
@@ -4216,6 +4596,7 @@
 
   function lockAdminPortal() {
     appState.adminAuthorized = false;
+    appState.adminSessionToken = '';
     document.getElementById('adminPinInput').value = '';
     document.getElementById('adminDashboardCard').classList.add('hidden');
     document.getElementById('adminLoginCard').classList.remove('hidden');
@@ -4242,7 +4623,14 @@
         msgBox.classList.remove('hidden');
         return;
       }
+      const token = (res && (res.sessionToken || res.token)) ? String(res.sessionToken || res.token) : '';
+      if (!token) {
+        msgBox.innerText = 'सेशन टोकन प्राप्त नहीं हुआ। कृपया पुनः प्रयास करें।';
+        msgBox.classList.remove('hidden');
+        return;
+      }
       appState.adminAuthorized = true;
+      appState.adminSessionToken = token;
       document.getElementById('adminLoginCard').classList.add('hidden');
       document.getElementById('adminDashboardCard').classList.remove('hidden');
       switchAdminTab('records');
@@ -4273,6 +4661,10 @@
   }
 
   async function saveFacilitatorCommentRow(uniqueKey, btnEl) {
+    if (!appState.adminAuthorized || !appState.adminSessionToken) {
+      lockAdminPortal();
+      return;
+    }
     const inp = document.getElementById('fc_inp_' + uniqueKey);
     const msg = document.getElementById('fc_msg_' + uniqueKey);
     if (!inp || !btnEl) return;
@@ -4286,12 +4678,18 @@
     btnEl.innerText = '⏳';
     try {
       const res = await callBackend('saveFacilitatorComment', {
+        adminToken: appState.adminSessionToken,
         studentId: btnEl.getAttribute('data-sid') || '',
         mobile: btnEl.getAttribute('data-mob') || '',
         name: btnEl.getAttribute('data-name') || 'Learner',
         nextCounsellingComment: comment,
         commentedBy: 'Facilitator'
       });
+      if (res && res.authorized === false) {
+        alert((res && res.error) || 'Admin सेशन समाप्त हो गया है। कृपया पुनः लॉगिन करें।');
+        lockAdminPortal();
+        return;
+      }
       if (res && res.ok) {
         if (msg) {
           msg.innerHTML = '<div style="font-size:10px; color:#166534; font-weight:700; margin-top:3px;">✅ Saved (' + escapeHtml(res.commentedAt || '') + ')</div>';
@@ -4309,13 +4707,25 @@
   }
 
   async function fetchAdminRecords() {
-    if (!appState.adminAuthorized) return;
+    if (!appState.adminAuthorized || !appState.adminSessionToken) return;
     const btn = document.getElementById('btnRefreshAdmin');
     btn.disabled = true;
     btn.innerText = '⏳ Loading...';
 
     try {
-      const res = await callBackend('getRecentScreeningAndCounselling', { limit: 20 });
+      const res = await callBackend('getRecentScreeningAndCounselling', {
+        limit: 20,
+        adminToken: appState.adminSessionToken
+      });
+      if (res && res.authorized === false) {
+        lockAdminPortal();
+        const msgBox = document.getElementById('adminPinMsg');
+        if (msgBox) {
+          msgBox.innerText = res.error || 'Admin सेशन समाप्त हो गया है। कृपया पुनः लॉगिन करें।';
+          msgBox.classList.remove('hidden');
+        }
+        return;
+      }
       if (!res || !res.ok) return;
 
       const s = res.alertSummary || {};
@@ -4397,7 +4807,7 @@
   }
 
   async function executeSystemHealthCheck() {
-    if (!appState.adminAuthorized) return;
+    if (!appState.adminAuthorized || !appState.adminSessionToken) return;
     const btn = document.getElementById('btnRunHealthCheck');
     const out = document.getElementById('adminHealthOutput');
     btn.disabled = true;
@@ -4405,7 +4815,18 @@
     out.innerHTML = '<div class="notice-box">लाइव सिस्टम और AI प्रोवाइडर की जाँच चल रही है (अधिकतम 35 सेकंड)...</div>';
 
     try {
-      const res = await callBackend('runFullSystemCheck', {}, 35000);
+      const res = await callBackend('runFullSystemCheck', {
+        adminToken: appState.adminSessionToken
+      }, 35000);
+      if (res && res.authorized === false) {
+        lockAdminPortal();
+        const msgBox = document.getElementById('adminPinMsg');
+        if (msgBox) {
+          msgBox.innerText = res.error || 'Admin सेशन समाप्त हो गया है। कृपया पुनः लॉगिन करें।';
+          msgBox.classList.remove('hidden');
+        }
+        return;
+      }
       if (!res || !res.ok || !Array.isArray(res.checks)) {
         const errDetail = (res && (res.error || res.message || res.status))
           ? String(res.error || res.message || res.status)
