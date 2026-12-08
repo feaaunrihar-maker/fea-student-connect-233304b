@@ -378,6 +378,11 @@
     .subtab-btn { flex: 1; min-width: 115px; border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; transition: background 0.15s ease, color 0.15s ease; }
     .subtab-btn:hover { background: #eff6ff; color: var(--primary); }
     .subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .attendance-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .attendance-pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .attendance-pill { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .attendance-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .attendance-pill.active-bottom { background: var(--amber); color: #fff; border-color: var(--amber); }
     .scroll-table { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 640px; }
     .admin-compact-table { min-width: 0 !important; width: 100%; table-layout: auto; }
@@ -1233,6 +1238,7 @@
           <button type="button" class="subtab-btn active" id="subTabBtnProgress" onclick="switchAdminRecordsSubTab('progress')">📈 Student Progress</button>
           <button type="button" class="subtab-btn" id="subTabBtnScreening" onclick="switchAdminRecordsSubTab('screening')">📝 Screening</button>
           <button type="button" class="subtab-btn" id="subTabBtnCounselling" onclick="switchAdminRecordsSubTab('counselling')">🤝 विशेष सलाह</button>
+          <button type="button" class="subtab-btn" id="subTabBtnAttendance" onclick="switchAdminRecordsSubTab('attendance')">🏆 Top / Bottom 10</button>
         </div>
 
         <div id="adminProgressSection">
@@ -1245,6 +1251,23 @@
 
         <div id="adminCounsellingSection" class="hidden">
           <div class="scroll-table" id="adminCounsellingTable"></div>
+        </div>
+
+        <div id="adminAttendanceSection" class="hidden">
+          <div class="attendance-controls">
+            <div class="attendance-pill-group" id="adminAttendanceSessionPills">
+              <button type="button" class="attendance-pill active" data-sess="1" onclick="setAdminAttendanceSession('1')">Session 1</button>
+              <button type="button" class="attendance-pill" data-sess="2" onclick="setAdminAttendanceSession('2')">Session 2</button>
+              <button type="button" class="attendance-pill" data-sess="3" onclick="setAdminAttendanceSession('3')">Session 3</button>
+              <button type="button" class="attendance-pill" data-sess="all" onclick="setAdminAttendanceSession('all')">All Sessions</button>
+            </div>
+            <div class="attendance-pill-group" id="adminAttendanceOrderPills">
+              <button type="button" class="attendance-pill active" id="btnAttendanceTop10" onclick="setAdminAttendanceOrder('top')">🏆 Top 10</button>
+              <button type="button" class="attendance-pill" id="btnAttendanceBottom10" onclick="setAdminAttendanceOrder('bottom')">⚠️ Bottom 10</button>
+            </div>
+          </div>
+          <div id="adminAttendanceSummaryLine" style="font-size:12px; color:var(--muted); margin-bottom:4px;"></div>
+          <div class="scroll-table" id="adminAttendanceTable"></div>
         </div>
       </div>
 
@@ -1618,6 +1641,9 @@
     adminSessionToken: '',
     adminAlertText: '',
     adminRecordsSubTab: 'progress',
+    adminAttendanceSession: '1',
+    adminAttendanceOrder: 'top',
+    adminAttendanceRecords: [],
     speakTimer: null,
     activeSynth: (typeof window !== 'undefined' && 'speechSynthesis' in window) ? window.speechSynthesis : null
   };
@@ -5218,7 +5244,7 @@
   }
 
   /* =========================
-     4. FACILITATOR / ADMIN PORTAL (SUB-TABS + MASKED MOBILES + COMPACT DATES + FAST COMMENTS)
+     4. FACILITATOR / ADMIN PORTAL (SUB-TABS + MASKED MOBILES + COMPACT DATES + FAST COMMENTS + TOP/BOTTOM 10)
      ========================= */
   function toggleAdminView() {
     const adminView = document.getElementById('adminView');
@@ -5249,14 +5275,194 @@
   }
 
   function switchAdminRecordsSubTab(subTabName) {
-    const target = ['progress', 'screening', 'counselling'].indexOf(subTabName) !== -1 ? subTabName : 'progress';
+    const target = ['progress', 'screening', 'counselling', 'attendance'].indexOf(subTabName) !== -1 ? subTabName : 'progress';
     appState.adminRecordsSubTab = target;
     document.getElementById('subTabBtnProgress').classList.toggle('active', target === 'progress');
     document.getElementById('subTabBtnScreening').classList.toggle('active', target === 'screening');
     document.getElementById('subTabBtnCounselling').classList.toggle('active', target === 'counselling');
+    const attBtn = document.getElementById('subTabBtnAttendance');
+    if (attBtn) attBtn.classList.toggle('active', target === 'attendance');
     document.getElementById('adminProgressSection').classList.toggle('hidden', target !== 'progress');
     document.getElementById('adminScreeningSection').classList.toggle('hidden', target !== 'screening');
     document.getElementById('adminCounsellingSection').classList.toggle('hidden', target !== 'counselling');
+    const attSec = document.getElementById('adminAttendanceSection');
+    if (attSec) attSec.classList.toggle('hidden', target !== 'attendance');
+    if (target === 'attendance') renderAdminAttendanceView();
+  }
+
+  function extractSessionSlot(rawSession) {
+    const s = String(rawSession || '').trim();
+    if (!s) return '';
+    if (/\b1\b|S\.1|Session\s*1|Morning/i.test(s)) return '1';
+    if (/\b2\b|S\.2|Session\s*2|Afternoon/i.test(s)) return '2';
+    if (/\b3\b|S\.3|Session\s*3|Evening/i.test(s)) return '3';
+    return '';
+  }
+
+  function parseAttendanceCount(progressSummary, streakVal) {
+    if (typeof streakVal === 'number' && !isNaN(streakVal)) return Math.max(0, streakVal);
+    const s = String(progressSummary || '');
+    const m = s.match(/(\d+)\s*d\b/i);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+
+  function buildAdminAttendanceRecords(progRows, scrRows, cnsRows) {
+    const map = {};
+    const list = [];
+
+    function upsertRecord(item) {
+      const sid = String(item.studentId || '').trim().toLowerCase();
+      const mob = cleanHindiMobileClient(item.mobile || '');
+      const nameKey = String(item.name || '').trim().toLowerCase();
+      const key = sid ? ('id:' + sid) : (mob.length === 10 ? ('mob:' + mob) : ('name:' + nameKey));
+      if (!key || key === 'name:') return;
+
+      const existing = map[key] || (mob.length === 10 ? list.find(x => x.mobile === mob) : null) || (nameKey ? list.find(x => x.name.toLowerCase() === nameKey) : null);
+      if (existing) {
+        if (!existing.studentId && item.studentId) existing.studentId = item.studentId;
+        if (!existing.mobile && mob) existing.mobile = mob;
+        if (!existing.session && item.session) existing.session = item.session;
+        if (!existing.sessionLabel && item.sessionLabel) existing.sessionLabel = item.sessionLabel;
+        if (item.attendance > existing.attendance) existing.attendance = item.attendance;
+        if (item.topicsCount > existing.topicsCount) existing.topicsCount = item.topicsCount;
+        if (!existing.adaptiveStage && item.adaptiveStage) existing.adaptiveStage = item.adaptiveStage;
+        if (item.lastActive && (!existing.lastActive || item.lastActive > existing.lastActive)) existing.lastActive = item.lastActive;
+        return;
+      }
+
+      const rec = {
+        studentId: item.studentId || '',
+        name: item.name || 'Learner',
+        mobile: mob || String(item.mobile || ''),
+        session: item.session || '',
+        sessionLabel: item.sessionLabel || (item.session ? ('Session ' + item.session) : 'Unassigned'),
+        attendance: Math.max(0, Number(item.attendance || 0)),
+        topicsCount: Math.max(0, Number(item.topicsCount || 0)),
+        adaptiveStage: item.adaptiveStage || '-',
+        lastActive: item.lastActive || ''
+      };
+      map[key] = rec;
+      list.push(rec);
+    }
+
+    (progRows || []).forEach(r => {
+      upsertRecord({
+        studentId: r.studentId,
+        name: r.name,
+        mobile: r.mobile,
+        session: extractSessionSlot(r.session || ''),
+        attendance: parseAttendanceCount('', Number(r.streak || 0)),
+        topicsCount: Number(r.topicsCount || 0),
+        adaptiveStage: r.adaptiveStage || '-',
+        lastActive: r.lastUpdatedIST || ''
+      });
+    });
+
+    (scrRows || []).forEach(r => {
+      const slot = extractSessionSlot(r.suggestedSession);
+      upsertRecord({
+        studentId: '',
+        name: r.name,
+        mobile: r.mobile,
+        session: slot,
+        sessionLabel: slot ? ('Session ' + slot) : (r.suggestedSession || 'Unassigned'),
+        attendance: parseAttendanceCount(r.progressSummary, null),
+        topicsCount: 0,
+        adaptiveStage: r.tier || '-',
+        lastActive: r.timestamp || ''
+      });
+    });
+
+    (cnsRows || []).forEach(r => {
+      const isMob = /^\d{10}$/.test(String(r.identifier || ''));
+      upsertRecord({
+        studentId: isMob ? '' : r.identifier,
+        name: r.name,
+        mobile: isMob ? r.identifier : '',
+        session: '',
+        attendance: parseAttendanceCount(r.progressSummary, null),
+        topicsCount: 0,
+        adaptiveStage: r.readinessOutcome || '-',
+        lastActive: r.timestamp || ''
+      });
+    });
+
+    return list;
+  }
+
+  function setAdminAttendanceSession(sess) {
+    appState.adminAttendanceSession = ['1', '2', '3', 'all'].indexOf(sess) !== -1 ? sess : '1';
+    document.querySelectorAll('#adminAttendanceSessionPills .attendance-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-sess') === appState.adminAttendanceSession);
+    });
+    renderAdminAttendanceView();
+  }
+
+  function setAdminAttendanceOrder(order) {
+    appState.adminAttendanceOrder = order === 'bottom' ? 'bottom' : 'top';
+    const topBtn = document.getElementById('btnAttendanceTop10');
+    const botBtn = document.getElementById('btnAttendanceBottom10');
+    if (topBtn) {
+      topBtn.classList.toggle('active', appState.adminAttendanceOrder === 'top');
+    }
+    if (botBtn) {
+      botBtn.classList.toggle('active-bottom', appState.adminAttendanceOrder === 'bottom');
+    }
+    renderAdminAttendanceView();
+  }
+
+  function renderAdminAttendanceView() {
+    const tableWrap = document.getElementById('adminAttendanceTable');
+    const summaryEl = document.getElementById('adminAttendanceSummaryLine');
+    if (!tableWrap) return;
+
+    const all = Array.isArray(appState.adminAttendanceRecords) ? appState.adminAttendanceRecords : [];
+    const sess = appState.adminAttendanceSession || '1';
+    const order = appState.adminAttendanceOrder || 'top';
+
+    const filtered = sess === 'all'
+      ? all.slice()
+      : all.filter(r => r.session === sess);
+
+    filtered.sort((a, b) => {
+      if (order === 'bottom') {
+        if (a.attendance !== b.attendance) return a.attendance - b.attendance;
+        if (a.topicsCount !== b.topicsCount) return a.topicsCount - b.topicsCount;
+      } else {
+        if (b.attendance !== a.attendance) return b.attendance - a.attendance;
+        if (b.topicsCount !== a.topicsCount) return b.topicsCount - a.topicsCount;
+      }
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+
+    const sliced = filtered.slice(0, 10);
+    const sessLabel = sess === 'all' ? 'All Sessions' : ('Session ' + sess);
+    const orderLabel = order === 'bottom' ? 'Bottom 10 (Needs Follow-up)' : 'Top 10 (Highest Attendance)';
+
+    if (summaryEl) {
+      summaryEl.innerText = sessLabel + ' • ' + orderLabel + ' • Showing ' + sliced.length + ' of ' + filtered.length + ' student(s)';
+    }
+
+    if (sliced.length === 0) {
+      tableWrap.innerHTML = '<p style="padding:10px; font-size:12px;">No records found for ' + escapeHtml(sessLabel) + '.</p>';
+      return;
+    }
+
+    let html = '<table class="admin-compact-table"><thead><tr><th>#</th><th>Student</th><th>Session</th><th>Attendance</th></tr></thead><tbody>';
+    sliced.forEach((r, idx) => {
+      const maskedMob = r.mobile ? maskMobileNumber(r.mobile) : '';
+      const idMob = [r.studentId, maskedMob].filter(Boolean).join(' • ') || '-';
+      const compactTime = formatCompactAdminDateTime(r.lastActive);
+      const badgeCls = r.attendance >= 5 ? 'badge-green' : (r.attendance >= 1 ? 'badge-amber' : 'badge-red');
+      html += '<tr>' +
+        '<td><b>' + (idx + 1) + '</b></td>' +
+        '<td><b>' + escapeHtml(r.name) + '</b><div class="admin-meta-line">' + escapeHtml(idMob) + '</div></td>' +
+        '<td>' + escapeHtml(r.sessionLabel || '-') + (compactTime ? ('<div class="admin-meta-line">' + escapeHtml(compactTime) + '</div>') : '') + '</td>' +
+        '<td><span class="badge ' + badgeCls + '">🔥 ' + escapeHtml(r.attendance) + 'd</span><div class="admin-meta-line">' + escapeHtml(r.topicsCount) + ' topics</div></td>' +
+        '</tr>';
+    });
+    html += '</tbody></table>';
+    tableWrap.innerHTML = html;
   }
 
   function formatCompactAdminDateTime(raw) {
@@ -5423,6 +5629,9 @@
       const progRows = res.studentProgressList || [];
       const scrRows = res.screening || [];
       const cnsRows = res.counselling || [];
+
+      appState.adminAttendanceRecords = buildAdminAttendanceRecords(progRows, scrRows, cnsRows);
+      renderAdminAttendanceView();
 
       document.getElementById('subTabBtnProgress').innerText = '📈 Student Progress (' + progRows.length + ')';
       document.getElementById('subTabBtnScreening').innerText = '📝 Screening (' + scrRows.length + ')';
