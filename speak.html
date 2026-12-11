@@ -81,6 +81,7 @@ var ME = {id:'', tok:'', name:''};
 $('day').value  = store.get('sp_day');
 function init(){
   ME.tok = store.get('fea_tok');
+  if(!ME.tok){ try{ ME.tok = sessionStorage.getItem('fea_stok')||''; }catch(e){} }
   if(!ME.tok){ noLogin(); return; }
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'speakInit',token:ME.tok})})
   .then(function(r){return r.json()}).then(function(j){
