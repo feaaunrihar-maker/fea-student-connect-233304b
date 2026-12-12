@@ -95,6 +95,33 @@ select{width:100%;padding:14px;font:inherit;font-size:18px;border:2px solid var(
 .btn.sec{border-width:2px}
 .top{flex-wrap:wrap;gap:4px}
 </style>
+<style>
+.rm{display:flex;flex-direction:column;gap:10px}
+.scene{position:relative;background:#caa77a;border-radius:18px;overflow:hidden;height:420px;border:3px solid #7a5a35}
+.board{position:absolute;left:4%;right:4%;top:14px;height:240px;background:#1f4d3a;border:8px solid #8b6a3e;border-radius:6px;padding:12px 14px;color:#f4f6ee;font-family:"Segoe Print","Comic Sans MS",cursive,sans-serif;overflow:hidden}
+.board .bl{font-size:22px;line-height:1.35;min-height:30px;white-space:pre-wrap}
+.board .bl.big{font-size:42px;text-align:center;margin-top:6px}
+.board .act{margin-top:10px;background:rgba(245,165,36,.2);border:2px dashed #f5a524;border-radius:12px;padding:8px;font-size:18px;text-align:center}
+.tray{position:absolute;left:4%;right:4%;top:254px;height:10px;background:#8b6a3e;border-radius:0 0 6px 6px}
+.floor{position:absolute;left:0;right:0;bottom:0;height:130px;background:#a4835a}
+#rteacher{position:absolute;right:6px;bottom:0;width:180px;height:290px}
+#rteacher .arm{transform-origin:47px 150px;transition:transform .5s}
+#rteacher.point .arm{transform:rotate(140deg)}
+#rteacher.wave .arm{animation:wv .5s ease-in-out infinite alternate;transform:rotate(170deg)}
+@keyframes wv{to{transform:rotate(140deg)}}
+#rteacher .mouth{transform-origin:100px 82px;transform:scaleY(.3)}
+#rteacher.talk .mouth{animation:tk .22s ease-in-out infinite alternate}
+@keyframes tk{from{transform:scaleY(.3)}to{transform:scaleY(1.4)}}
+#rteacher.breathe{animation:brt 3s ease-in-out infinite}
+@keyframes brt{50%{transform:scale(1.04)}}
+.cap{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:64px}
+.cap .en{font-weight:700;font-size:18px}
+.rrep{display:none;background:var(--okbg);color:var(--ok);border:2px solid var(--ok);border-radius:14px;padding:10px;text-align:center}
+.rbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rbar .btn{width:auto;flex:1;min-height:48px;padding:8px 12px}
+.spd{display:flex;gap:6px;flex:1}.spd button{padding:8px 10px;min-height:40px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;font:inherit}.spd button.on{border-color:var(--warm);color:var(--warm)}
+.rdots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.rdots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.rdots i.on{background:var(--warm)}.rdots i.done{background:var(--pri)}
+.ad{margin-top:14px;text-align:center}
+</style>
 <div class="wrap">
   <div class="top"><span>BK Student Connect · बैच 233304B</span><span id="st" class="streak"></span></div>
   <div class="bar" id="bar" hidden><i id="bari" style="width:0"></i></div>
@@ -102,7 +129,7 @@ select{width:100%;padding:14px;font:inherit;font-size:18px;border:2px solid var(
 </div>
 <script>
 /* ===== सेटिंग: Apps Script Web App का URL यहाँ डालिए। खाली रहे तो डेमो मोड चलेगा। ===== */
-const CONFIG={APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbz2xx3hqMkdY_i72uFgGXioLu3TsGlnVJ5E7IggZsBUwAu_Rffbr9uju2R7otkpq4cZng/exec',BATCH:'233304B'};
+const CONFIG={ADSENSE_CLIENT:'',ADSENSE_SLOT:'',APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbz2xx3hqMkdY_i72uFgGXioLu3TsGlnVJ5E7IggZsBUwAu_Rffbr9uju2R7otkpq4cZng/exec',BATCH:'233304B'};
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 const DEMO=!GAS&&!CONFIG.APPS_SCRIPT_URL;
 
@@ -135,7 +162,8 @@ async function mock(a,p){
   if(a==='recover'){if(!st||!st.auth)return{ok:false,error:'noauth'};if(st.auth.a1!==nz(p.a1)||st.auth.a2!==nz(p.a2))return{ok:false,error:'bad',left:3};st.auth.secret=String(p.secret);dbSave(d);return{ok:true,token:'demo',student:lookupOf(st,d)}}
   if(a==='resume')return st?{ok:true,student:lookupOf(st,d)}:{ok:false,error:'auth'};
   if(a==='leave'){return{ok:true,back:ago(-(p.days||1))}}
-  if(a==='sab'){return{ok:true,classDay:window.__CLASSDAY||0,days:window.__SAB||[],done:(st&&st.days)||[]}}
+  if(a==='room'){return{ok:true,scenes:null}}
+  if(a==='sab'){return{ok:true,classDay:window.__CLASSDAY||0,days:window.__SAB||[],hi:window.__SABHI||{},done:(st&&st.days)||[]}}
   if(a==='dayDone'){st.days=(st.days||[]).concat([p.day]);st.points=(st.points||0)+10;dbSave(d);return{ok:true,points:st.points}}
   if(a==='setGender'){st.gender=p.g;dbSave(d);return{ok:true}}
   if(!st)return{ok:false};
@@ -152,8 +180,12 @@ async function api(action,payload){
   try{
     if(DEMO)return await mock(action,payload);
     if(GAS)return await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).apiCall(JSON.stringify(Object.assign({action:action},payload))));
-    const r=await fetch(CONFIG.APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:action},payload))});
-    const j=await r.json();
+    const body=JSON.stringify(Object.assign({action:action},payload));let j=null;
+    const tries=['sab','bank','room','resume','lookup','login'].includes(action)?2:1;
+    for(let t=0;t<tries&&!j;t++){
+      const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+      try{const r=await fetch(CONFIG.APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,signal:ac.signal});j=await r.json()}catch(e){if(t===tries-1)throw e;await new Promise(r=>setTimeout(r,800))}finally{clearTimeout(tm)}
+    }
     if(j&&j.error==='auth'&&typeof S!=='undefined'){S.tok='';store.set('fea_tok','');S.stu=null;S.msg='सुरक्षा के लिए दोबारा अंदर आइए।';go('welcome')}
     return j;
   }catch(e){return{ok:false,offline:true}}
@@ -259,6 +291,7 @@ function setTop(){
   bar.hidden=pct===null;if(pct!==null)$('#bari').style.width=Math.round(pct*100)+'%';
 }
 function render(){$('#app').innerHTML=SCREEN[S.stage]();setTop();const ch=S.stage==='lesson'&&S.steps[S.si]&&S.steps[S.si].type==='chat';window.scrollTo(0,ch?document.body.scrollHeight:0)}
+function hiOf(t){return P((S.sab&&S.sab.hi||{})[t]||'')}
 function first(){return esc(S.stu&&S.stu.firstName||'')}
 function tier(){const s=S.stu;if(!s.level)return'new';if(s.daysAway>=2)return'away';return'ok'}
 function saveCare(theme,q,a,flag){return send('saveCounsel',{id:S.stu.id,theme:theme,question:q,answer:a,flag:flag})}
@@ -283,15 +316,15 @@ days(){const cd=S.sab.classDay;return `<div class="card"><h2>कोई भी Da
 
 day(){
   const st=S.ds[S.di],hd=`<p class="mut">Day ${S.day.d} · ${S.di+1} / ${S.ds.length}</p>`;
-  if(st.k==='say')return `<div class="card">${hd}<p class="mut">सुनिए और दोहराइए</p><div class="big">${esc(P(st.en))}</div>${st.hi?`<p class="hl">${esc(st.hi)}</p>`:''}<div class="row"><button class="btn sec" onclick="sayCur()">🔊 सुनिए</button><button class="btn sec" onclick="micCur()">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">अगला →</button>`;
+  if(st.k==='say')return `<div class="card">${hd}<p class="mut">सुनिए और दोहराइए</p><div class="big">${esc(P(st.en))}</div>${(st.hi||hiOf(st.en))?`<p class="hl">${esc(P(st.hi||hiOf(st.en)))}</p>`:''}<div class="row"><button class="btn sec" onclick="sayCur()">🔊 सुनिए</button><button class="btn sec" onclick="micCur()">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">अगला →</button>`;
   if(st.k==='info')return `<div class="card">${hd}<h2>${esc(P(st.t))}</h2><p>${esc(P(st.x))}</p></div><button class="btn" onclick="dnext()">समझ गया →</button>`;
   if(st.k==='fill'){
     const parts=P(st.tpl).split('__');
-    if(S.fd)return `<div class="card">${hd}<p class="mut">आपका वाक्य</p><div class="big">${esc(S.fd)}</div><div class="row"><button class="btn sec" onclick="say(S.fd)">🔊 सुनिए</button><button class="btn sec" onclick="micCur()">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">अगला →</button>`;
+    if(S.fd)return `<div class="card">${hd}<p class="mut">आपका वाक्य</p><div class="big">${esc(S.fd)}</div>${st.hint?`<p class="mut hl">संकेत: ${esc(st.hint)}</p>`:''}<div class="row"><button class="btn sec" onclick="say(S.fd)">🔊 सुनिए</button><button class="btn sec" onclick="micCur()">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">अगला →</button>`;
     return `<div class="card">${hd}<p class="mut">खाली जगह भरिए${st.hint?' <span class="hl">· '+esc(st.hint)+'</span>':''}</p><div class="big" style="font-size:22px">${esc(P(st.tpl).replace(/__/g,'______'))}</div>${parts.slice(0,-1).map((x,i)=>`<input class="bl" id="b${i}" type="text" autocomplete="off" placeholder="${parts.length>2?'खाली जगह '+(i+1):'यहाँ लिखिए'}">`).join('')}<p class="fb err" id="fb"></p></div><button class="btn" onclick="fillCheck()">जाँचिए ✔</button>`;
   }
   if(st.k==='talk')return `<div class="card">${hd}<p class="mut">बोलिए या लिखिए</p><div class="big" style="font-size:22px">${esc(P(st.q))}</div>${st.start?`<p class="mut">शुरू कीजिए: ${esc(st.start)}</p>`:''}<textarea id="ans" rows="3" placeholder="चाहें तो यहाँ लिखिए"></textarea><div class="row"><button class="btn sec" onclick="sayQ()">🔊 सवाल</button><button class="btn sec" onclick="dictate('en-IN')">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">बोल दिया ✔ आगे →</button>`;
-  if(st.k==='dline')return `<div class="card">${hd}<p class="mut">${esc(st.title)}</p><div class="dlgA"><b>${esc(st.ra)}:</b> ${esc(P(st.a))} <button class="lnk" style="display:inline;width:auto;min-height:0;padding:0 6px" onclick="say(S.ds[S.di].a)">🔊</button></div><p class="mut">अब आप (${esc(st.rb)}) कहिए:</p><div class="big" style="font-size:24px">${esc(P(st.b))}</div><div class="row"><button class="btn sec" onclick="say(S.ds[S.di].b)">🔊 सुनिए</button><button class="btn sec" onclick="micCur()">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">अगला →</button>`;
+  if(st.k==='dline')return `<div class="card">${hd}<p class="mut">${esc(st.title)}</p><div class="dlgA"><b>${esc(st.ra)}:</b> ${esc(P(st.a))}${hiOf(st.a)?`<br><span class="mut hl">${esc(hiOf(st.a))}</span>`:''} <button class="lnk" style="display:inline;width:auto;min-height:0;padding:0 6px" onclick="say(S.ds[S.di].a)">🔊</button></div><p class="mut">अब आप (${esc(st.rb)}) कहिए:</p><div class="big" style="font-size:24px">${esc(P(st.b))}</div>${hiOf(st.b)?`<p class="hl">${esc(hiOf(st.b))}</p>`:''}<div class="row"><button class="btn sec" onclick="say(S.ds[S.di].b)">🔊 सुनिए</button><button class="btn sec" onclick="micCur()">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">अगला →</button>`;
   return '';
 },
 
@@ -451,9 +484,9 @@ async function openHome(){
   S.stage='loading';render();
   if(!S.sab){
     const r=await api('sab',{});
-    if(r&&r.ok){S.sab=r;try{store.set('fea_sab',JSON.stringify({days:r.days,classDay:r.classDay}))}catch(e){}}
+    if(r&&r.ok){S.sab=r;try{store.set('fea_sab',JSON.stringify({days:r.days,classDay:r.classDay,hi:r.hi}))}catch(e){}}
     else{let c=null;try{c=JSON.parse(store.get('fea_sab'))}catch(e){}
-      if(c&&c.days)S.sab={ok:true,days:c.days,classDay:c.classDay||0,done:[]};
+      if(c&&c.days)S.sab={ok:true,days:c.days,classDay:c.classDay||0,hi:c.hi||{},done:[]};
       else{S.msg='';return startLesson()}}
   }
   go('home');
@@ -824,9 +857,9 @@ window.openHome=async function(){
   S.stage='loading';render();
   if(!S.sab){
     const r=S.pre?await S.pre:await api('sab',{});S.pre=null;
-    if(r&&r.ok){S.sab=r;try{store.set('fea_sab',JSON.stringify({days:r.days,classDay:r.classDay}))}catch(e){}}
+    if(r&&r.ok){S.sab=r;try{store.set('fea_sab',JSON.stringify({days:r.days,classDay:r.classDay,hi:r.hi}))}catch(e){}}
     else{let c=null;try{c=JSON.parse(store.get('fea_sab'))}catch(e){}
-      if(c&&c.days)S.sab={ok:true,days:c.days,classDay:c.classDay||0,done:[]};
+      if(c&&c.days)S.sab={ok:true,days:c.days,classDay:c.classDay||0,hi:c.hi||{},done:[]};
       else{startLesson();const t=document.createElement('div');t.className='toast';t.textContent=trT('आज का Day-पाठ नहीं मिला, इसलिए छोटा पाठ दिखा रहा हूँ।');document.body.appendChild(t);setTimeout(()=>t.remove(),3500);return}}
   }
   go('home');
@@ -938,6 +971,86 @@ window.enter=function(){
 };
 const _lo5=logout;
 window.logout=function(){if(S.tok&&S.stu&&!DEMO){api('logout',{id:S.stu.id,token:S.tok})}S.bank=null;S.preB=null;S.sab=null;S.pre=null;_lo5()};
+
+/* ===== v5: क्लासरूम (टीचर बोर्ड पर पढ़ाते हैं) ===== */
+const Room=(function(){
+  let sc=[],si=0,li=0,speed=1,playing=false,run=0,showCap=true,repRes=null,B,T;
+  const q=s=>document.querySelector(s);
+  const wait=ms=>new Promise(r=>setTimeout(r,ms/speed));
+  const EN_=()=>S.lang==='en';
+  function gen(){
+    const H=(t,e,o)=>Object.assign({l:'hi',t:t,e:e||''},o||{}),E=(t,o)=>Object.assign({l:'en',t:t},o||{});
+    const d=S.day,out=[];
+    out.push({n:'स्वागत',lines:[H('नमस्ते '+(S.stu.firstName||'')+' जी! आइए, आज की क्लास शुरू करते हैं।','Hello! Let us begin today\'s class.',{p:'wave',b:['clear']}),E('Day '+d.d+'.',{b:['big','Day '+d.d]}),H('आज का विषय: '+(d.hi||d.t),'Today: '+d.t,{p:'point',b:['w',d.t]})]});
+    out.push({n:'गहरी साँस',lines:[H('पहले दो मिनट शांत होते हैं। गहरी साँस लीजिए।','First, two calm minutes. Take a deep breath.',{p:'breathe',b:['clear']}),H('अंदर… और धीरे से बाहर।','In... and slowly out.',{p:'breathe',b:['big','🌬️']})]});
+    let cur=[],n=0;const flush=nm=>{if(cur.length){out.push({n:nm||('भाग '+(++n)),lines:cur});cur=[]}};
+    S.ds.forEach(s=>{
+      if(s.k==='say'){const hi=s.hi||hiOf(s.en);if(!cur.length)cur.push(H('सुनिए और दोहराइए।','Listen and repeat.',{b:['clear']}));cur.push(E(s.en,{p:'point',b:['w',s.en],rep:1}));if(hi)cur.push(H('मतलब: '+hi,'',{}));if(cur.length>=9)flush('सुनिए और दोहराइए')}
+      else if(s.k==='info'){flush('सुनिए और दोहराइए');out.push({n:'समझिए',lines:[H(s.t+'। '+s.x,'',{p:'point',b:['w','📖 '+s.t]})]})}
+      else if(s.k==='dline'){if(s.i===0){flush('सुनिए और दोहराइए');cur.push(H('अब एक बातचीत: '+s.title+'। मैं '+s.ra+' बनूँगा, आप '+s.rb+'।','Now a conversation. I am the '+s.ra+', you are the '+s.rb+'.',{b:['clear']}))}
+        cur.push(E(s.a,{p:'point',b:['w',s.ra+': '+s.a]}));const ha=hiOf(s.a);if(ha)cur.push(H(ha,'',{}));cur.push(H('अब आप बोलिए।','Now you say.',{}));cur.push(E(s.b,{b:['w',s.rb+': '+s.b],rep:1}));const hb=hiOf(s.b);if(hb)cur.push(H(hb,'',{}))}
+      else if(s.k==='fill'){flush('सुनिए और दोहराइए');out.push({n:'अपना वाक्य',lines:[H('अब अपने बारे में एक वाक्य बनाइए। खाली जगह में अपनी बात जोड़िए।','Now make your own sentence. Fill the blank with your own words.',{b:['w',s.tpl.replace(/__/g,'______')],act:'✍️ बाद के अभ्यास में लिखिए',wait:2})]})}
+    });
+    flush('सुनिए और दोहराइए');
+    out.push({n:'अभ्यास',lines:[H('शाबाश! अब अभ्यास कीजिए।','Well done! Now practise.',{p:'wave',b:['clear']})]});
+    return out;
+  }
+  function speak(text,lang){
+    return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};
+      try{const u=new SpeechSynthesisUtterance(text);u.lang=lang==='hi'?'hi-IN':'en-IN';u.rate=(lang==='hi'?.9:.82)*speed;u.onend=fin;u.onerror=fin;speechSynthesis.cancel();speechSynthesis.speak(u);
+        setTimeout(fin,Math.max(2500,text.length*(lang==='hi'?160:140)/speed)+1500)}catch(e){setTimeout(fin,Math.max(1500,text.length*120)/speed)}});
+  }
+  async function typeLine(el,text,tok){for(let i=1;i<=text.length;i++){if(tok!==run)return;el.textContent=text.slice(0,i);await wait(24)}}
+  function board(op,txt,tok){if(!B)return Promise.resolve();if(op==='clear'){B.innerHTML='';return Promise.resolve()}const d=document.createElement('div');d.className=op==='big'?'bl big':op==='act'?'act':'bl';B.appendChild(d);return typeLine(d,txt,tok)}
+  function pose(p){if(T)T.setAttribute('class',p||'')}
+  function lines(i){return sc[i].lines.map(L=>{const x=Object.assign({},L);x.t=P(x.t);if(x.e)x.e=P(x.e);return x}).filter(L=>!(EN_()&&L.l==='hi'&&!L.e))}
+  async function play(i){
+    const tok=++run;si=i;playing=true;if(!q('#rpp'))return;q('#rpp').textContent='⏸ रोकिए';q('#rrep').style.display='none';
+    document.querySelectorAll('.rdots i').forEach((d,k)=>d.className=k<i?'done':k===i?'on':'');
+    q('#rname').textContent='भाग '+(i+1)+' / '+sc.length+' · '+sc[i].n;
+    const ls=lines(i);
+    for(li=0;li<ls.length;li++){
+      if(tok!==run)return;const L=ls[li];pose(L.p||'idle');
+      const spoken=(EN_()&&L.l==='hi')?L.e:L.t,lang=(EN_()&&L.l==='hi')?'en':L.l;
+      q('#rcapEn').textContent=lang==='en'?spoken:'';q('#rcapHi').textContent=lang==='hi'?spoken:'';
+      const bp=L.b?board(L.b[0],L.b[1]||'',tok):Promise.resolve();
+      T.classList.add('talk');await Promise.all([speak(spoken,lang),bp]);if(!q('#rpp'))return;T.classList.remove('talk');if(tok!==run)return;
+      if(L.act){await board('act',L.act,tok);await wait((L.wait||2)*1000)}
+      if(L.rep)await repPrompt();else await wait(400);
+    }
+    if(tok!==run)return;pose('');
+    if(i<sc.length-1){await wait(700);if(tok===run)play(i+1)}
+    else{playing=false;q('#rpp').textContent='▶ फिर से';q('#rcapEn').textContent='';q('#rcapHi').textContent='🎉 क्लास पूरी हुई!';document.querySelectorAll('.rdots i').forEach(d=>d.className='done');q('#rgo').style.display='block';confetti()}
+  }
+  function repPrompt(){return new Promise(res=>{repRes=res;q('#rrep').style.display='block';speak(EN_()?'Now you repeat.':'अब आप दोहराइए।',EN_()?'en':'hi')}).then(()=>{q('#rrep').style.display='none'})}
+  function stopAll(){run++;try{speechSynthesis.cancel()}catch(e){};if(T)T.classList.remove('talk');if(repRes){const r=repRes;repRes=null;r()}}
+  return{
+    async open(n){S.stage='loading';render();const r=await api('room',{day:n});sc=(r&&r.ok&&r.scenes&&r.scenes.length)?r.scenes:gen();S.stage='room';render()},
+    init(){B=q('#rboard');T=q('#rteacher');q('#rdots').innerHTML=sc.map((_,i)=>'<i></i>').join('');q('#rspd').innerHTML=[0.7,1,1.3].map(v=>`<button data-v="${v}" class="${v===1?'on':''}" onclick="Room.speed(${v})">${v}×</button>`).join('');play(0)},
+    stop(){stopAll();playing=false},
+    speed(v){speed=v;document.querySelectorAll('#rspd button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))},
+    cap(){showCap=!showCap;q('#rcap').style.visibility=showCap?'visible':'hidden';q('#rcapBtn').textContent=showCap?'📝':'🚫'},
+    rep(){if(repRes){const r=repRes;repRes=null;r()}},
+    toggle(){if(playing){playing=false;stopAll();q('#rpp').textContent='▶ चलाइए'}else play(si>=sc.length-1&&q('#rpp').textContent.includes('फिर')?0:si)},
+    next(){stopAll();if(si<sc.length-1)play(si+1)},prev(){stopAll();play(Math.max(0,si-1))},again(){stopAll();play(si)}
+  };
+})();
+SCREEN.room=function(){return `<div class="rm"><div class="scene"><div class="board" id="rboard"></div><div class="tray"></div><div class="floor"></div>
+<svg id="rteacher" viewBox="0 0 200 300" aria-label="teacher"><rect x="55" y="140" width="90" height="130" rx="18" fill="#2f6f8f"/><rect x="70" y="262" width="22" height="36" rx="6" fill="#33333a"/><rect x="108" y="262" width="22" height="36" rx="6" fill="#33333a"/><rect x="146" y="150" width="14" height="70" rx="7" fill="#2f6f8f"/><circle cx="153" cy="224" r="9" fill="#e0ac84"/><g class="arm"><rect x="40" y="144" width="14" height="70" rx="7" fill="#2f6f8f"/><circle cx="47" cy="218" r="9" fill="#e0ac84"/></g><rect x="90" y="118" width="20" height="26" rx="6" fill="#e0ac84"/><circle cx="100" cy="82" r="42" fill="#e0ac84"/><path d="M58 78 Q60 36 100 36 Q142 36 142 78 Q128 52 100 54 Q72 54 58 78Z" fill="#2b2118"/><circle cx="84" cy="80" r="5" fill="#222"/><circle cx="116" cy="80" r="5" fill="#222"/><ellipse class="mouth" cx="100" cy="102" rx="12" ry="7" fill="#7a2e2e"/></svg></div>
+<div class="cap" id="rcap"><div class="en" id="rcapEn"></div><div class="mut" id="rcapHi"></div></div>
+<div class="rrep" id="rrep">🎤 अब आप दोहराइए<br><button class="btn" style="margin-top:8px" onclick="Room.rep()">दोहरा लिया ✔</button></div>
+<div class="rbar"><button class="btn sec" onclick="Room.prev()" aria-label="prev">⏮</button><button class="btn" id="rpp" onclick="Room.toggle()">⏸ रोकिए</button><button class="btn sec" onclick="Room.next()" aria-label="next">⏭</button></div>
+<div class="rbar"><div class="spd" id="rspd"></div><button class="btn sec" onclick="Room.cap()" id="rcapBtn" aria-label="captions">📝</button><button class="btn sec" onclick="Room.again()">🔁</button></div>
+<div class="rdots" id="rdots"></div><p class="note" id="rname"></p>
+<button class="btn" id="rgo" style="display:none" onclick="Room.stop();beginDay()">अभ्यास करें →</button><button class="lnk" onclick="Room.stop();go('dayintro')">← वापस</button></div>`};
+const _go=go;window.go=function(s){if(S.stage==='room'&&s!=='room')Room.stop();_go(s)};
+const _rd=window.render;window.render=function(){_rd();if(S.stage==='room')Room.init()};
+const _di=SCREEN.dayintro;SCREEN.dayintro=function(){return _di().replace('<button class="btn" onclick="beginDay()">चलिए शुरू करें →</button>','<button class="btn" onclick="Room.open(S.day.d)">🏫 क्लास में जाइए (टीचर पढ़ाएँगे)</button><button class="btn sec" onclick="beginDay()">सीधे अभ्यास करें →</button>')};
+/* विज्ञापन: CONFIG.ADSENSE_CLIENT खाली हो तो कुछ नहीं दिखेगा। सिर्फ़ Day पूरा होने/विदाई की स्क्रीन पर */
+function adHTML(){return (CONFIG.ADSENSE_CLIENT&&CONFIG.ADSENSE_SLOT)?'<div class="ad"><p class="note">विज्ञापन</p><ins class="adsbygoogle" style="display:block" data-ad-client="'+CONFIG.ADSENSE_CLIENT+'" data-ad-slot="'+CONFIG.ADSENSE_SLOT+'" data-ad-format="auto" data-full-width-responsive="true"></ins></div>':''}
+function loadAd(){if(!CONFIG.ADSENSE_CLIENT||!document.querySelector('.adsbygoogle'))return;try{if(!window.__adjs){const s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+CONFIG.ADSENSE_CLIENT;s.crossOrigin='anonymous';document.head.appendChild(s);window.__adjs=1}(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}}
+['daydone','bye'].forEach(k=>{const f=SCREEN[k];SCREEN[k]=function(){return f()+adHTML()}});
+const _rd2=window.render;window.render=function(){_rd2();if(S.stage==='daydone'||S.stage==='bye')loadAd()};
 
 (async function init(){
   const t=store.get('fea_tok'),id=store.get('fea_id');
