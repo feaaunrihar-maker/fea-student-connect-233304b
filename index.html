@@ -40,6 +40,7 @@ main{flex:1;display:flex;flex-direction:column;gap:14px}
 .opt{background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:400}
 .opt:hover{border-color:var(--pri)}
 .opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.sel{border-color:var(--pri)}.reply.bad{background:var(--badbg);color:var(--bad)}
 .opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
 .btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 input{width:100%;padding:14px;font:inherit;font-size:20px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
@@ -121,6 +122,10 @@ function dbLoad(){let d=null;try{d=JSON.parse(store.get('fea_demo'))}catch(e){}r
 function dbSave(d){store.set('fea_demo',JSON.stringify(d))}
 function lookupOf(st,d){return{found:true,ok:true,id:st.id,firstName:st.name.split(' ')[0],level:st.level,streak:st.streak,points:st.points,daysAway:st.lastVisit?diff(st.lastVisit):-1,needsTest:!st.level||(st.lastTest&&diff(st.lastTest)>28),gender:st.gender||'',irregular:false,counselTopic:'',lessonsDone:st.done,recentThemes:d.c.filter(c=>c.id===st.id&&diff(c.t)<=7).map(c=>c.theme),profile:st.profile||{}}}
 async function mock(a,p){
+  if(['sab','dayDone','setGender','leave','bank','qDone','setPrefs','logout','chat','checkin','saveTest','saveProgress','saveCounsel'].includes(a)&&!p.id)return{ok:false,error:'auth'};
+  if(a==='bank'){const s0=dbLoad().s.find(x=>x.id===p.id)||{};return{ok:true,level:s0.bl||0,qs:window.__BANK||[],seen:s0.seen||[],wrong:s0.wrong||[]}}
+  if(a==='qDone'){const d0=dbLoad(),s0=d0.s.find(x=>x.id===p.id);s0.seen=(s0.seen||[]).concat(p.res.map(x=>x.id));if(p.placement){s0.bl=p.level;s0.level=Math.ceil(p.level/2)}s0.points=(s0.points||0)+10;dbSave(d0);return{ok:true,bankLevel:s0.bl||1,level:s0.level||1,points:s0.points,right:0,total:p.res.length}}
+  if(a==='setPrefs'||a==='logout')return{ok:true};
   const d=dbLoad();const st=d.s.find(x=>x.id===p.id||(p.mobile&&x.mobile===p.mobile));
   const nz=v=>String(v||'').toLowerCase().replace(/[\s.,\-_'"]/g,'');
   if(a==='lookup'){const ps=d.s.filter(x=>x.mobile===p.mobile).map(x=>({id:x.id,firstName:x.name.split(' ')[0],hasAuth:!!x.auth,authType:x.auth?x.auth.type:'pin',recQ:x.auth?x.auth.q:''}));return{ok:true,found:ps.length>0,people:ps}}
@@ -143,7 +148,7 @@ async function mock(a,p){
 }
 async function api(action,payload){
   payload=payload||{};
-  if(typeof S!=='undefined'&&S.tok&&!payload.token)payload=Object.assign({token:S.tok},payload);
+  if(typeof S!=='undefined'&&S.tok&&!payload.token)payload=Object.assign({token:S.tok},S.stu&&S.stu.id?{id:S.stu.id}:{},payload);
   try{
     if(DEMO)return await mock(action,payload);
     if(GAS)return await new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).apiCall(JSON.stringify(Object.assign({action:action},payload))));
@@ -322,7 +327,7 @@ leavedone(){return `<div class="card"><h1>ठीक है, ${first()} जी �
 greet(){
   const t=tier();let body='';
   if(t==='new'){
-    body=`<h1>नमस्ते, ${first()} जी! 🌸</h1><p>आज हम 6 छोटे सवालों से देखेंगे कि आप कहाँ से शुरू करें।</p><p class="mut">कोई टाइमर नहीं, कोई नंबर नहीं कटते। बस जितना आता है, उतना बताइए।</p>`;
+    body=`<h1>नमस्ते, ${first()} जी! 🌸</h1><p>आज हम कुछ छोटे सवालों से देखेंगे कि आप कहाँ से शुरू करें।</p><p class="mut">कोई टाइमर नहीं, कोई नंबर नहीं कटते। बस जितना आता है, उतना बताइए।</p>`;
     return `<div class="card">${body}</div><button class="btn" onclick="afterGreet()">शुरू करें →</button>`;
   }
   const list=t==='away'?ABSENT:MOODS;
@@ -647,6 +652,7 @@ const TEST_EN=[
 function applyTest(){TEST.splice(0,TEST.length,...(S.lang==='en'?TEST_EN:TEST_HI))}
 applyTest();
 const EN={
+'🎯 अभ्यास (आपके स्तर का)':'🎯 Practice (at your level)','अभ्यास':'Practice','स्तर देखना':'Level check','अभ्यास पूरा':'Practice done','एक और अभ्यास →':'One more practice →','घर वापस':'Back home','आपका अभ्यास स्तर बढ़ गया ⬆️':'Your practice level went up ⬆️','अगली बार थोड़े आसान सवाल मिलेंगे, आराम से।':'Next time you will get slightly easier questions. Take it easy.','वही सवाल बाद में फिर आएगा।':'The same question will come again later.','अभी अभ्यास के सवाल नहीं मिले। थोड़ी देर बाद कोशिश कीजिए।':'Practice questions are not available now. Try again later.','आज के लिए सारे सवाल हो गए। 🎉':'All questions done for today. 🎉','सही जवाब दबाइए। ग़लत हो तो सही जवाब और कारण दिखेगा, और वही सवाल बाद में फिर आएगा।':'Tap the right answer. If wrong, you will see the answer and the reason, and the same question will come again later.',
 'पिछली बार आप कब नहीं आ पाए थे, और क्यों?':'When could you not come last time, and why?','BK की क्लास कैसी चल रही है? आपको क्या अच्छा लगता है और क्या मुश्किल?':'How is the BK class going? What do you like and what is difficult?','क्या आप रोज़ क्लास आ पाते हैं? और घर पर रोज़ कितना समय पढ़ पाते हैं?':'Are you able to come to class daily? And how much time do you study at home?','आपका सबसे बड़ा लक्ष्य क्या है? नौकरी, बातचीत, या कुछ और?':'What is your biggest goal? A job, conversation, or something else?','आजकल सुबह से शाम तक आपकी दिनचर्या क्या रहती है?':'These days, what is your routine from morning to evening?','घर में कौन-कौन हैं, और वे क्या करते हैं?':'Who is at home, and what do they do?','अपना परिचय':'Introducing yourself','रोज़ की दिनचर्या':'Daily routine','काम और ज़िम्मेदारी':'Work and responsibility','आदर से बात करना':'Speaking politely','इंटरव्यू की बातचीत':'Interview talk','छुट्टी पहले बताना':'Telling about leave early','अंग्रेज़ी बोलते समय सबसे ज़्यादा क्या महसूस होता है?':'What do you feel most while speaking English?','पढ़ाई के लिए रोज़ कौन सा समय आपको सबसे आसान लगता है?':'Which time of day is easiest for you to study?','घर के काम की वजह से पढ़ाई में दिक्कत होती है?':'Does housework make studying difficult?','इस महीने कोई परीक्षा या बड़ा काम आने वाला है?':'Is there an exam or big work coming this month?','सेंटर आने में कितना समय लगता है?':'How long does it take to come to the centre?','किसी दिन आपका दोस्त न आए, तो क्या आप फिर भी आएँगे?':'If your friend does not come one day, will you still come?','घर वाले आपकी पढ़ाई के बारे में क्या सोचते हैं?':'What does your family think about your studies?','झिझक लगती है':'I feel shy','शब्द याद नहीं आते':'I forget words','ग़लती का डर':'Fear of mistakes','ठीक लगता है':'It feels fine','सुबह':'Morning','दोपहर':'Afternoon','शाम':'Evening','रात':'Night','नहीं':'No','थोड़ी':'A little','बहुत':'A lot','हाँ, ज़रूर':'Yes, surely','शायद':'Maybe','खुश हैं':'They are happy','कुछ नहीं कहते':'They say nothing','पूरा साथ नहीं है':'Not fully supportive','हाँ, थोड़ा':'Yes, a little','हाँ, बहुत':'Yes, a lot','15 मिनट से कम':'Under 15 minutes','15 से 30 मिनट':'15 to 30 minutes','30 मिनट से ज़्यादा':'More than 30 minutes','झिझक सबको होती है। रोज़ 2 वाक्य बोलने से यह कम होती जाती है।':'Everyone feels shy. Speaking 2 sentences daily reduces it.','रोज़ कुछ वाक्य सुनकर दोहराइए, शब्द अपने आप याद होंगे।':'Listen and repeat a few sentences daily; words will stay in memory.','ग़लती सीखने का हिस्सा है। यहाँ कोई आपको परखता नहीं।':'Mistakes are part of learning. Nobody judges you here.','बहुत बढ़िया! इसी तरह आगे बढ़ते रहिए।':'Very good! Keep going like this.','ठीक है, उसी समय रोज़ 10 मिनट तय कर लीजिए।':'OK, fix 10 minutes at that time daily.','समझ सकते हैं। हम मिलकर समय का रास्ता निकाल लेंगे।':'We understand. We will find a way for time together.','बताने के लिए धन्यवाद। हम मिलकर कोई रास्ता निकाल लेंगे।':'Thanks for telling. We will find a way together.','ठीक है।':'OK.','पहले से बताना अच्छी आदत है। हम पढ़ाई उसी हिसाब से रखेंगे।':'Telling early is a good habit. We will plan studies accordingly.','पहले बताने के लिए धन्यवाद। हम साथ मिलकर योजना बना लेंगे।':'Thanks for telling early. We will plan together.','बहुत अच्छा।':'Very good.','दूर से आना आसान नहीं। आपकी मेहनत की क़द्र है।':'Coming from far is not easy. We value your effort.','बहुत बढ़िया! पढ़ाई आपकी अपनी है।':'Very good! The learning is your own.','आप आएँगे तो दोस्त को भी हिम्मत मिलेगी।':'If you come, your friend will also get courage.','कोई बात नहीं। हम इस पर साथ में बात करेंगे।':'No problem. We will talk about this together.','यह बहुत अच्छी बात है।':'That is very good.','आज की सीख घर पर सुनाइए, उन्हें अच्छा लगेगा।':"Tell them today's learning at home; they will like it.",'समझ सकते हैं। आराम से, जितना हो सके उतना कीजिए।':'We understand. Calmly, do as much as you can.','बहुत धन्यवाद 🙏 आपसे बात करके अच्छा लगा।':'Thank you 🙏 It was nice talking to you.',
 'अगला:':'Next:','अगला Day करें →':'Next Day →','आज के लिए बस इतना। 🌟':'That is all for today. 🌟',
 'दो जवाब चुनिए जो सिर्फ़ आपको पता हों। इन्हीं से आप ख़ुद नया निशान बना पाएँगे।':'Choose two answers only you know. With these you can make a new code yourself.','आपका पसंदीदा खाना कौन-सा है?':'What is your favourite food?','घर में आपको किस नाम से बुलाते हैं?':'What do they call you at home?','आपके पहले स्कूल का नाम?':'Name of your first school?','सबसे अच्छे दोस्त का पहला नाम?':'First name of your best friend?','एक गुप्त शब्द (जैसे कोई मनपसंद चीज़)':'A secret word (like a favourite thing)','आपका गुप्त शब्द':'Your secret word','फिर मिलकर अच्छा लगा।':'Good to see you again.','आपको देखकर अच्छा लगा।':'Nice to see you.','चलिए, आज फिर कुछ नया सीखते हैं।':'Let us learn something new today.','आज का दिन अच्छा बने, यही कोशिश है।':'Let us make today a good day.','जो गुप्त जवाब आपने चुने थे, वही लिखिए।':'Write the secret answers you chose.','जवाब याद न हों तो सर/मैम से कहिए, वे नया निशान बनवा देंगे।':'If you forget the answers, ask your teacher for a new code.','जाँचिए':'Check','पूरा हुआ':'Done','पक्का':'Sure','सुन रहा हूँ':'Listening',
@@ -658,7 +664,7 @@ const EN={
 'सुनिए और दोहराइए':'Listen and repeat','🔊 सुनिए':'🔊 Listen','🎤 बोलिए':'🎤 Speak','अगला →':'Next →','समझ गया →':'Got it →','आपका वाक्य':'Your sentence','खाली जगह भरिए':'Fill in the blank','जाँचिए ✔':'Check ✔','बोलिए या लिखिए':'Speak or write','🔊 सवाल':'🔊 Question','बोल दिया ✔ आगे →':'Spoke ✔ Next →','यहाँ लिखिए':'Type here','चाहें तो यहाँ लिखिए':'Type here if you like','आज के लिए बस':'That is all for today','सब खाली जगह भरिए।':'Fill in all blanks.',
 'एक पल…':'Just a moment…','आपको पहचान रहा हूँ।':'Recognising you.','नए साथी, स्वागत है 🌟':'New friend, welcome 🌟','यह नंबर अभी सूची में नहीं मिला। अपना पूरा नाम लिखिए।':'This number is not on the list yet. Type your full name.','आपका नाम':'Your name','आप कौन हैं?':'Who are you?','इस नंबर पर कई नाम हैं। अपना नाम दबाइए।':'There are several names on this number. Tap yours.',
 'यह मेरा फ़ोन है, याद रखिए':'This is my phone, remember me','अंदर आइए →':'Come in →','भूल गए?':'Forgot?','इससे सिर्फ़ आप ही अपने खाते में आ पाएँगे। कौन-सा आसान लगेगा?':'Only you will be able to open your account. Which is easier?','🔢 अंकों वाला PIN (4 या ज़्यादा अंक)':'🔢 Number PIN (4 or more digits)','🎨 4 रंगों का निशान':'🎨 4-colour pattern','आगे →':'Next →','एक बार फिर वही':'Once more, the same','भूल जाएँ तो काम आएगा':'Useful if you forget','पूरा करें ✔':'Finish ✔','कुछ दिन नहीं आ पाएँगे?':'Will you be away for some days?','पहले बता देना अच्छी आदत है। वजह क्या है?':'Telling us early is a good habit. What is the reason?','कितने दिन?':'How many days?','आपकी छुट्टी लिख ली गई है।':'Your leave is noted.','लौटकर बस 5 मिनट से शुरू कीजिएगा।':'When you return, just start with 5 minutes.','ठीक है':'OK',
-'आज हम 6 छोटे सवालों से देखेंगे कि आप कहाँ से शुरू करें।':'With 6 small questions we will see where you should start.','कोई टाइमर नहीं, कोई नंबर नहीं कटते। बस जितना आता है, उतना बताइए।':'No timer, no marks lost. Just answer what you know.','आपकी कमी महसूस हुई। आप वापस आए, यह बहुत अच्छी बात है।':'We missed you. It is great that you are back.','पिछले कुछ दिन क्यों नहीं आ पाए?':'Why could you not come these last days?','आज कैसा लग रहा है?':'How are you feeling today?','📅 मैं कुछ दिन नहीं आ पाऊँगा':'📅 I will be away for a few days','यह मैं नहीं हूँ':'This is not me','धन्यवाद, बताने के लिए 🙏':'Thank you for telling us 🙏',
+'आज हम कुछ छोटे सवालों से देखेंगे कि आप कहाँ से शुरू करें।':'With a few small questions we will see where you should start.','कोई टाइमर नहीं, कोई नंबर नहीं कटते। बस जितना आता है, उतना बताइए।':'No timer, no marks lost. Just answer what you know.','आपकी कमी महसूस हुई। आप वापस आए, यह बहुत अच्छी बात है।':'We missed you. It is great that you are back.','पिछले कुछ दिन क्यों नहीं आ पाए?':'Why could you not come these last days?','आज कैसा लग रहा है?':'How are you feeling today?','📅 मैं कुछ दिन नहीं आ पाऊँगा':'📅 I will be away for a few days','यह मैं नहीं हूँ':'This is not me','धन्यवाद, बताने के लिए 🙏':'Thank you for telling us 🙏',
 'आपका स्तर:':'Your level:','शुरुआती 🌱':'Beginner 🌱','मध्यम 🌿':'Intermediate 🌿','आगे बढ़ने वाले 🌳':'Advanced 🌳','हम यहीं से शुरू करेंगे। हर दिन थोड़ा, पर रोज़।':'We will start from here. A little every day.','सीखना शुरू करें →':'Start learning →','एक छोटा सा सवाल':'Just a small question','बस यूँ ही 😊':'Just for fun 😊','इसका मतलब क्या है?':'What does this mean?','आज के 4 वाक्य घर पर 3-3 बार बोलिए।':"Say today's 4 sentences 3 times each at home.",'आज का छोटा कदम:':"Today's small step:",'समाप्त':'Finish','कल क्या वजह रहेगी?':'What will be the reason tomorrow?','पहले से बताना अच्छी आदत है।':'Telling early is a good habit.','कल आप आएँगे?':'Will you come tomorrow?','हाँ, पक्का आऊँगा':'Yes, I will surely come','कोशिश करूँगा':'I will try','नहीं आ पाऊँगा':'I will not be able to come',
 'बाहर जाइए':'Sign out','दिन':'days','अंक':'points','भेजें →':'Send →','आज इसे छोड़ें':'Skip for today','कुछ लिखिए या बोलिए 🙂':'Write or speak something 🙂','साथी लिख रहा है…':'Typing…','दोस्त से गपशप 💬':'Chat with a friend 💬','यहाँ लिखिए, या 🎤 दबाकर बोलिए':'Write here, or press 🎤 and speak','👏 बहुत बढ़िया!':'👏 Very good!','🙂 अच्छा प्रयास! एक बार और सुनकर बोलिए।':'🙂 Good try! Listen once more and speak.','✅ सही!':'✅ Correct!','सही जवाब:':'Correct answer:','इंटरनेट नहीं है। जुड़ने पर फिर खोलिए।':'No internet. Open again when connected.','सुन रहा हूँ… बोलिए 🎤':'Listening… speak 🎤','आपने कहा:':'You said:','आवाज़ साफ़ नहीं आई। फिर कोशिश कीजिए।':'Could not hear clearly. Try again.','अभी माइक नहीं चल रहा।':'The microphone is not working now.',
 '😟 थका हुआ हूँ':'😟 I am tired','🙂 ठीक हूँ':'🙂 I am fine','😄 बहुत अच्छा':'😄 Very good','कोई बात नहीं। आज सिर्फ़ 10 मिनट करेंगे, वही काफ़ी है।':'No problem. Just 10 minutes today is enough.','बढ़िया! चलिए शुरू करते हैं।':"Great! Let's begin.",'वाह! आज और अच्छा करेंगे।':"Wow! We'll do even better today.",
@@ -682,6 +688,7 @@ const EN={
 'आज का Day-पाठ नहीं मिला, इसलिए छोटा पाठ दिखा रहा हूँ।':'Could not get the Day lesson, showing the mini lesson.',
 };
 const ENP=[
+[/^अभ्यास पूरा, (.+?) जी! 🎉$/,'Practice done, $1! 🎉'],[/^(\d+) \/ (\d+) सही$/,'$1 / $2 correct'],[/^(अभ्यास|स्तर देखना) · (\d+) \/ (\d+)$/,'$1 · $2 / $3'],[/^⭐ (\d+) अंक$/,'⭐ $1 points'],
 [/^🗣️ सुनना और बोलना: (\d+)$/,'🗣️ Listening and speaking: $1'],[/^📖 समझना: (\d+)$/,'📖 Understanding: $1'],[/^✍️ लिखना: (\d+)$/,'✍️ Writing: $1'],[/^यह सब आराम से, एक-एक करके होगा। लगभग (\d+) मिनट लगेंगे।$/,'All calmly, one step at a time. About $1 minutes.'],
 [/^आपकी (\d+) दिन की लगातार पढ़ाई चल रही है।$/,'You have studied $1 days in a row.'],
 [/^(.+?) जी, आपको कैसे बुलाएँ\?$/,'$1, pick your avatar'],[/^नमस्ते, (.+?) जी[!]? ?(.*)$/,'Hello, $1 $2'],[/^(.+?) जी, एक गुप्त निशान बनाइए 🔒$/,'$1, create a secret code 🔒'],[/^कोई बात नहीं, (.+?) जी$/,'No problem, $1'],[/^ठीक है, (.+?) जी 🙏$/,'OK, $1 🙏'],[/^कल मिलते हैं, (.+?) जी 👋$/,'See you tomorrow, $1 👋'],
@@ -722,6 +729,7 @@ function howInfo(){
     if(st.k==='talk')return['💬 बोलकर बताइए','सवाल पढ़िए। अपने शब्दों में बोलिए या लिखिए। ग़लती हो तो कोई बात नहीं।'];
     if(st.k==='dline')return['🎭 बातचीत का अभ्यास','पहले सामने वाले की लाइन सुनिए 🔊, फिर अपनी लाइन ज़ोर से बोलिए 🎤।'];
   }
+  if(g==='qp'&&S.qp)return S.qp.pl?['📝 स्तर देखना','सिर्फ़ एक सही जवाब दबाइए। पता न हो तो अंदाज़ा लगाइए, कोई नंबर नहीं कटते।']:['🧠 पहचानिए','सही जवाब दबाइए। ग़लत हो तो सही जवाब और कारण दिखेगा, और वही सवाल बाद में फिर आएगा।'];
   if(g==='test')return['📝 स्तर देखना','सिर्फ़ एक सही जवाब दबाइए। पता न हो तो अंदाज़ा लगाइए, कोई नंबर नहीं कटते।'];
   if(g==='lesson'){const st=S.steps[S.si];if(!st)return null;
     if(st.type==='learn')return['🗣️ बोलना सीखिए','① 🔊 सुनिए दबाइए  ② 🎤 बोलिए दबाकर यही वाक्य ज़ोर से बोलिए  ③ फिर अगला दबाइए।'];
@@ -787,7 +795,7 @@ window.setTop=function(){
   const th='<button class="tb" onclick="showTheme()" aria-label="colour">🎨</button>',lg='<button class="tb" onclick="openLang()" aria-label="language">🌐</button>',hp='<button class="tb" onclick="showHelp()" aria-label="help">❓</button>';
   $('#st').innerHTML=(S.stu?'<span>'+esc(S.av||'')+'</span> '+(S.stu.streak?'🔥'+Number(S.stu.streak):'')+' ⭐'+Number(S.stu.points||0)+' ':'')+lg+th+(S.stu?hp+'<button class="tb u" onclick="logout()">'+trT('बाहर जाइए')+'</button>':'');
   const bar=$('#bar');let pct=null;
-  if(S.stage==='test')pct=S.q/TEST.length;if(S.stage==='lesson')pct=S.si/S.steps.length;if(S.stage==='day'&&S.ds)pct=S.di/S.ds.length;
+  if(S.stage==='test')pct=S.q/TEST.length;if(S.stage==='qp'&&S.qp)pct=S.qp.i/S.qp.n;if(S.stage==='lesson')pct=S.si/S.steps.length;if(S.stage==='day'&&S.ds)pct=S.di/S.ds.length;
   bar.hidden=pct===null;if(pct!==null)$('#bari').style.width=Math.round(pct*100)+'%';
 };
 window.render=function(){
@@ -795,10 +803,10 @@ window.render=function(){
   try{injectHow()}catch(e){}
   translateDOM($('#app'));setTop();
   const ch=S.stage==='lesson'&&S.steps[S.si]&&S.steps[S.si].type==='chat';window.scrollTo(0,ch?document.body.scrollHeight:0);
-  if(['daydone','summary','testdone'].includes(S.stage))confetti();
+  if(['daydone','summary','testdone'].includes(S.stage)||(S.stage==='qsum'&&S.qp&&!S.qp.pl&&S.qp.sum.right>=S.qp.sum.total*.8))confetti();
 };
 /* ----- Day / पाठ ----- */
-const _sd=startDay;
+const _sd=startDay;/*v5 के बाद*/
 window.startDay=function(n){_sd(n);if(S.lang==='en')S.ds=S.ds.filter(s=>s.k!=='info');S.stage='dayintro';render()};
 const _dn=dnext;window.dnext=function(){_dn();if(S.stage==='day')cheer()};
 const _sl=startLesson;
@@ -823,6 +831,113 @@ window.openHome=async function(){
   }
   go('home');
 };
+
+/* ===== v5: तैयार सवालों से अभ्यास + स्तर जाँच, सर्वर पर पसंद, सुरक्षित बाहर जाना ===== */
+const toQ=a=>({id:a[0],l:a[1],q:a[2],hi:a[3],o:a[4],a:a[5],ee:a[6],eh:a[7]});
+async function ensureBank(){
+  if(S.bank)return S.bank;
+  const r=S.preB?await S.preB:await api('bank',{});S.preB=null;
+  if(r&&r.ok&&r.qs&&r.qs.length){S.bank=r;S.bank.qs=r.qs.map(toQ)}
+  return S.bank;
+}
+function qpToast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),3000)}
+function pickQ(lvl,used,seen){
+  const all=S.bank.qs;
+  for(const d of [0,1,-1,2,-2,3,-3,4,-4,5,-5]){
+    const L=lvl+d;if(L<1||L>6)continue;
+    const c=all.filter(x=>x.l===L&&!used.has(x.id)&&!seen.has(x.id));
+    if(c.length)return shuffle(c)[0];
+  }
+  const c=all.filter(x=>!used.has(x.id));return c.length?shuffle(c)[Math.floor(Math.random()*Math.min(3,c.length))]:null;
+}
+async function startPractice(pl){
+  S.stage='loading';render();
+  const b=await ensureBank();
+  if(!b){qpToast(trT('अभी अभ्यास के सवाल नहीं मिले। थोड़ी देर बाद कोशिश कीजिए।'));return go('home')}
+  const seen=new Set(b.seen||[]),wrong=new Set(b.wrong||[]);
+  const lvl=pl?3:(b.level||(S.stu.level?S.stu.level*2-1:1));
+  const Q={pl:!!pl,lvl:lvl,start:lvl,used:new Set(),res:[],list:[],i:0,asked:[],seen:seen,done:false,answered:false,n:pl?8:8};
+  if(!pl){
+    const rev=shuffle(b.qs.filter(x=>wrong.has(x.id))).slice(0,2);rev.forEach(x=>{Q.list.push(x);Q.used.add(x.id)});
+    while(Q.list.length<Q.n){const x=pickQ(lvl,Q.used,seen);if(!x)break;Q.list.push(x);Q.used.add(x.id)}
+    Q.n=Q.list.length;
+    if(!Q.n){qpToast(trT('आज के लिए सारे सवाल हो गए। 🎉'));return go('home')}
+  }
+  S.qp=Q;nextQ();
+}
+function nextQ(){
+  const Q=S.qp;
+  if(Q.i>=Q.n)return finishPractice();
+  let q;
+  if(Q.pl){q=pickQ(Q.lvl,Q.used,Q.seen);if(!q){Q.n=Q.i;return finishPractice()}Q.used.add(q.id)}
+  else q=Q.list[Q.i];
+  Q.cur=q;Q.answered=false;Q.asked.push(q.l);go('qp');
+}
+function qAns(k){
+  const Q=S.qp;if(Q.answered)return;Q.answered=true;const q=Q.cur,ok=k===q.a;
+  if(!q.re)Q.res.push({id:q.id,ok:ok});
+  if(Q.pl){Q.lvl=Math.max(1,Math.min(6,Q.lvl+(ok?1:-1)));document.querySelectorAll('#qo .opt')[k].classList.add('sel');setTimeout(()=>{Q.i++;nextQ()},250);return}
+  document.querySelectorAll('#qo .opt').forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('right');else if(j===k)b.classList.add('wrong')});
+  let t=ok?trT('✅ सही!'):trT('❌ कोई बात नहीं! सही जवाब:')+' '+q.o[q.a];
+  t='<b>'+esc(t)+'</b><br>'+esc(q.ee)+(q.eh?'<br><span class="hl">'+esc(q.eh)+'</span>':'');
+  if(!ok&&!q.re){Q.list.push({id:q.id,l:q.l,q:q.q,hi:q.hi,o:q.o,a:q.a,ee:q.ee,eh:q.eh,re:true});Q.n++;t+='<br><i>'+esc(trT('वही सवाल बाद में फिर आएगा।'))+'</i>'}
+  const f=$('#qf');f.innerHTML=t;f.className='reply'+(ok?'':' bad');if(ok)cheer();
+  $('#qx').classList.remove('hide');
+}
+function qNext(){S.qp.i++;nextQ()}
+async function finishPractice(){
+  const Q=S.qp;S.stage='loading';render();
+  let est=Q.lvl;
+  if(Q.pl){const l=Q.asked.slice(-5);est=Math.max(1,Math.min(6,Math.round(l.reduce((a,b)=>a+b,0)/Math.max(1,l.length))))}
+  const right=Q.res.filter(x=>x.ok).length;
+  const r=await send('qDone',{res:Q.res,placement:Q.pl,level:est});
+  const old=(S.bank&&S.bank.level)||0;
+  let nl=old;
+  if(r&&r.ok){nl=r.bankLevel;S.stu.points=r.points;S.stu.level=r.level;S.stu.bankLevel=nl;S.stu.needsTest=false}
+  else if(Q.pl){nl=est;S.stu.level=Math.ceil(est/2);S.stu.needsTest=false}
+  if(S.bank){S.bank.level=nl;S.bank.seen=(S.bank.seen||[]).concat(Q.res.map(x=>x.id))}
+  Q.sum={right:right,total:Q.res.length,up:!Q.pl&&nl>old&&old>0,down:!Q.pl&&nl<old,lvl:nl};
+  go('qsum');
+}
+SCREEN.qp=function(){
+  const Q=S.qp,q=Q.cur;
+  return `<div class="card"><p class="mut">${Q.pl?'स्तर देखना':'अभ्यास'} · ${Math.min(Q.i+1,Q.n)} / ${Q.n}</p><h2 style="font-size:22px">${esc(P(q.q))}</h2>${q.hi?`<p class="mut hl">${esc(q.hi)}</p>`:''}<div class="stack" id="qo">${q.o.map((o,i)=>`<button class="opt" onclick="qAns(${i})">${esc(P(o))}</button>`).join('')}</div><div id="qf" class="fb"></div></div><button class="btn hide" id="qx" onclick="qNext()">अगला →</button>`;
+};
+SCREEN.qsum=function(){
+  const Q=S.qp,s=Q.sum;
+  if(Q.pl)return `<div class="card"><h1>धन्यवाद, ${first()} जी!</h1><p>आपका स्तर: <b>${LEVEL_NAME[Math.ceil(s.lvl/2)]}</b></p><p class="mut">हम यहीं से शुरू करेंगे। हर दिन थोड़ा, पर रोज़।</p></div><button class="btn" onclick="openHome()">सीखना शुरू करें →</button>`;
+  const stars=s.right>=s.total*.8?'⭐⭐⭐':s.right>=s.total*.5?'⭐⭐☆':'⭐☆☆';
+  return `<div class="card"><h1>अभ्यास पूरा, ${first()} जी! 🎉</h1><div class="stars">${stars}</div><p>${s.right} / ${s.total} सही</p>${s.up?'<p class="done">आपका अभ्यास स्तर बढ़ गया ⬆️</p>':s.down?'<p class="mut">अगली बार थोड़े आसान सवाल मिलेंगे, आराम से।</p>':''}<p class="mut">⭐ ${S.stu.points||0} अंक</p></div><button class="btn" onclick="startPractice()">एक और अभ्यास →</button><button class="btn sec" onclick="go('home')">घर वापस</button>`;
+};
+/* घर: अभ्यास बटन */
+const _home5=SCREEN.home;
+SCREEN.home=function(){let h=_home5();const b='<button class="btn sec" onclick="startLesson()">';return h.replace(b,'<button class="btn sec" onclick="startPractice()">🎯 अभ्यास (आपके स्तर का)</button>'+b)};
+/* स्तर जाँच: तैयार सवालों से */
+const _ag5=afterGreet;
+window.afterGreet=async function(){
+  if(S.stu.needsTest&&!S.stu.bankLevel){
+    S.stage='loading';render();
+    const b=await ensureBank();
+    if(b){send('checkin',{id:S.stu.id}).then(r=>{if(r&&r.streak!=null){S.stu.streak=r.streak;S.stu.points=r.points;setTop()}});return startPractice(true)}
+  }
+  return _ag5();
+};
+/* पसंद सर्वर पर भी, ताकि दूसरे फ़ोन पर भी वही रहे */
+const _sl5=setLang;
+window.setLang=function(l){_sl5(l);if(S.stu)send('setPrefs',{id:S.stu.id,lang:l})};
+const _sg5=window.setGender;
+window.setGender=function(i){_sg5(i);send('setPrefs',{id:S.stu.id,avatar:AVATARS[i][0]})};
+const _en5=window.enter;
+window.enter=function(){
+  const s=S.stu;
+  if(s.lang&&s.lang!==S.lang){S.lang=s.lang;store.set('fea_lang',s.lang);applyTest()}
+  if(s.avatar){S.av=s.avatar;store.set('fea_av',s.avatar)}
+  else if(!S.av&&s.gender){S.av=s.gender==='m'?'👦':s.gender==='f'?'👧':'🙂'}
+  if(!S.bank&&!S.preB)S.preB=api('bank',{});
+  _en5();
+};
+const _lo5=logout;
+window.logout=function(){if(S.tok&&S.stu&&!DEMO){api('logout',{id:S.stu.id,token:S.tok})}S.bank=null;S.preB=null;S.sab=null;S.pre=null;_lo5()};
 
 (async function init(){
   const t=store.get('fea_tok'),id=store.get('fea_id');
