@@ -186,7 +186,7 @@ async function api(action,payload){
       const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
       try{const r=await fetch(CONFIG.APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,signal:ac.signal});j=await r.json()}catch(e){if(t===tries-1)throw e;await new Promise(r=>setTimeout(r,800))}finally{clearTimeout(tm)}
     }
-    if(j&&j.error==='auth'&&typeof S!=='undefined'){S.tok='';store.set('fea_tok','');S.stu=null;S.msg='सुरक्षा के लिए दोबारा अंदर आइए।';go('welcome')}
+    if(j&&j.error==='auth'&&typeof S!=='undefined'){S.tok='';store.set('fea_tok','');S.stu=null;S.msg='सुरक्षा के लिए दोबारा अंदर आइए। (कोड: '+(j.why||'?')+'/'+(j.act||action)+')';go('welcome')}
     return j;
   }catch(e){return{ok:false,offline:true}}
 }
