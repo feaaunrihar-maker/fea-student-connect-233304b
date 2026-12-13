@@ -1,36 +1,35 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BK Student Connect</title>
-<meta name="description" content="BK Student Connect: a simple English learning page for students. Your answers are saved to support your learning and your facilitator's guidance.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-/* layout idea: one card, one question, one big button per screen; no menus */
-:root{--bg:#eef4f3;--card:#ffffff;--ink:#14232b;--mut:#5b6d73;--pri:#0b6e6e;--pri-ink:#ffffff;--line:#d5e2e0;--warm:#c26a00;--ok:#166534;--okbg:#dcfce7;--bad:#991b1b;--badbg:#fee2e2;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1d;--card:#17262b;--ink:#e6f0ef;--mut:#9fb3b8;--pri:#38b2a4;--pri-ink:#06201d;--line:#2a3d43;--warm:#f5a524;--ok:#86efac;--okbg:#12361f;--bad:#fca5a5;--badbg:#3b1616;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1a1d;--card:#17262b;--ink:#e6f0ef;--mut:#9fb3b8;--pri:#38b2a4;--pri-ink:#06201d;--line:#2a3d43;--warm:#f5a524;--ok:#86efac;--okbg:#12361f;--bad:#fca5a5;--badbg:#3b1616;color-scheme:dark}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font-family:"Noto Sans Devanagari",system-ui,sans-serif;font-size:18px;line-height:1.55}
-h1,h2{text-wrap:balance;margin:0 0 8px;line-height:1.3}
-h1{font-size:26px}h2{font-size:22px}
-p{margin:0 0 10px}
-.mut{color:var(--mut);font-size:15px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-.wrap{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:16px}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);padding:2px 0 10px}
-.streak{color:var(--warm);font-weight:700}
-.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px}
-.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
-main{flex:1;display:flex;flex-direction:column;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
-.stack{display:flex;flex-direction:column;gap:10px}
-.row{display:flex;gap:10px}.row>*{flex:1}
-.btn,.opt{display:block;width:100%;border-radius:14px;padding:14px 16px;font:inherit;font-weight:600;min-height:56px;cursor:pointer;text-align:center}
+  if(st.k==='info')return `<div class="card">${hd}<h2>${esc(P(st.t))}</h2><p>${esc(P(st.x))}</p></div><button class="btn" onclick="dnext()">समझ गया →</button>`;
+  if(st.k==='fill'){
+    const parts=P(st.tpl).split('__');
+    if(S.fd)return `<div class="card">${hd}<p class="mut">आपका वाक्य</p><div class="big">${esc(S.fd)}</div>${st.hint?`<p class="mut hl">संकेत: ${esc(st.hint)}</p>`:''}<div class="row"><button class="btn sec" onclick="say(S.fd)">🔊 सुनिए</button><button class="btn sec" onclick="micCur()">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">अगला →</button>`;
+    return `<div class="card">${hd}<p class="mut">खाली जगह भरिए${st.hint?' <span class="hl">· '+esc(st.hint)+'</span>':''}</p><div class="big" style="font-size:22px">${esc(P(st.tpl).replace(/__/g,'______'))}</div>${parts.slice(0,-1).map((x,i)=>`<input class="bl" id="b${i}" type="text" autocomplete="off" placeholder="${parts.length>2?'खाली जगह '+(i+1):'यहाँ लिखिए'}">`).join('')}<p class="fb err" id="fb"></p></div><button class="btn" onclick="fillCheck()">जाँचिए ✔</button>`;
+  }
+  if(st.k==='talk')return `<div class="card">${hd}<p class="mut">बोलिए या लिखिए</p><div class="big" style="font-size:22px">${esc(P(st.q))}</div>${st.start?`<p class="mut">शुरू कीजिए: ${esc(st.start)}</p>`:''}<textarea id="ans" rows="3" placeholder="चाहें तो यहाँ लिखिए"></textarea><div class="row"><button class="btn sec" onclick="sayQ()">🔊 सवाल</button><button class="btn sec" onclick="dictate('en-IN')">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">बोल दिया ✔ आगे →</button>`;
+  if(st.k==='dline')return `<div class="card">${hd}<p class="mut">${esc(st.title)}</p><div class="dlgA"><b>${esc(st.ra)}:</b> ${esc(P(st.a))}${hiOf(st.a)?`<br><span class="mut hl">${esc(hiOf(st.a))}</span>`:''} <button class="lnk" style="display:inline;width:auto;min-height:0;padding:0 6px" onclick="say(S.ds[S.di].a)">🔊</button></div><p class="mut">अब आप (${esc(st.rb)}) कहिए:</p><div class="big" style="font-size:24px">${esc(P(st.b))}</div>${hiOf(st.b)?`<p class="hl">${esc(hiOf(st.b))}</p>`:''}<div class="row"><button class="btn sec" onclick="say(S.ds[S.di].b)">🔊 सुनिए</button><button class="btn sec" onclick="micCur()">🎤 बोलिए</button></div><p class="fb" id="fb"></p></div><button class="btn" onclick="dnext()">अगला →</button>`;
+  return '';
+},
+
+daydone(){const nx=nextDay();return `<div class="card"><h1>बहुत बढ़िया, ${first()} जी! 🎉</h1><p>Day ${S.day.d} पूरा हुआ।</p>${nx.day?`<p>अगला: <b>Day ${nx.day.d}</b> · ${esc(nx.day.t)}</p>`:'<p class="mut">आज की क्लास तक के सारे Day पूरे!</p>'}</div>${nx.day?`<button class="btn" onclick="startDay(${nx.day.d})">अगला Day करें →</button>`:''}<button class="btn sec" onclick="endForToday()">आज के लिए बस</button>`},
+
+loading(){return `<div class="card"><h1>एक पल…</h1><p class="mut">आपको पहचान रहा हूँ।</p></div>`},
+
+register(){return `<div class="card"><h1>नए साथी, स्वागत है 🌟</h1><p class="mut">यह नंबर अभी सूची में नहीं मिला। अपना पूरा नाम लिखिए।</p><input id="nm" type="text" autocomplete="name" placeholder="आपका नाम"><p class="fb err" id="fb"></p></div><button class="btn" onclick="doRegister()">आगे बढ़ें →</button>`},
+
+who(){return `<div class="card"><h1>आप कौन हैं?</h1><p class="mut">इस नंबर पर कई नाम हैं। अपना नाम दबाइए।</p><div class="stack">${S.people.map((x,i)=>`<button class="opt" onclick="choose(${i})">${esc(x.firstName)}</button>`).join('')}</div></div>`},
+
+login(){const x=S.pid;return `<div class="card"><h1>नमस्ते, ${esc(x.firstName)} जी 🌸</h1><p class="mut">${x.authType==='color'?'अपने 4 रंग उसी क्रम में दबाइए।':'अपना गुप्त नंबर (PIN) लिखिए।'}</p>${secretHTML(x.authType)}<label class="chk"><input type="checkbox" id="rem" ${S.rem?'checked':''} onchange="S.rem=this.checked"> यह मेरा फ़ोन है, याद रखिए</label><p class="fb ${S.err?'err':''}" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="doLogin()">अंदर आइए →</button><button class="lnk" onclick="startRecover()">भूल गए?</button><button class="lnk" onclick="logout()">मैं ${esc(x.firstName)} नहीं हूँ</button>`},
+
+setup(){
+  const x=S.pid,n=esc(x.firstName);
+  if(S.su==='method')return `<div class="card"><h1>${n} जी, एक गुप्त निशान बनाइए 🔒</h1><p class="mut">इससे सिर्फ़ आप ही अपने खाते में आ पाएँगे। कौन-सा आसान लगेगा?</p><div class="stack"><button class="opt" onclick="setMethod('pin')">🔢 अंकों वाला PIN (4 या ज़्यादा अंक)</button><button class="opt" onclick="setMethod('color')">🎨 4 रंगों का निशान</button></div><p class="note" style="margin-top:12px">आपके जवाब और प्रगति आपकी पढ़ाई में मदद के लिए सुरक्षित रखे जाते हैं। 🔒</p></div>`;
+  if(S.su==='secret')return `<div class="card"><h2>${S.type==='color'?'4 रंग चुनिए':'अपना PIN लिखिए'}</h2><p class="mut">${S.type==='color'?'क्रम याद रखिए।':'कम से कम 4 अंक। जन्मतिथि जैसा आसान न रखें।'}</p>${secretHTML(S.type)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suNext()">आगे →</button>`;
+  if(S.su==='confirm')return `<div class="card"><h2>एक बार फिर वही</h2><p class="mut">पक्का करने के लिए दोबारा ${S.type==='color'?'वही रंग':'वही PIN'} दीजिए।</p>${secretHTML(S.type)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suConfirm()">आगे →</button>`;
+  return `<div class="card"><h2>भूल जाएँ तो काम आएगा</h2><p class="mut">दो जवाब चुनिए जो सिर्फ़ आपको पता हों। इन्हीं से आप ख़ुद नया निशान बना पाएँगे।</p><input id="a1" type="text" placeholder="एक गुप्त शब्द (जैसे कोई मनपसंद शब्द)" autocomplete="off"><select id="q">${RQ.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('')}</select><input id="a2" type="text" placeholder="इसका जवाब" autocomplete="off"><label class="chk"><input type="checkbox" id="rem" ${S.rem?'checked':''} onchange="S.rem=this.checked"> यह मेरा फ़ोन है, याद रखिए</label><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suFinish()">पूरा करें ✔</button>`;
+},
+
+recover(){
+  const x=S.pid;
+  if(S.rs==='ans')return `<div class="card"><h1>कोई बात नहीं, ${esc(x.firstName)} जी</h1><p class="mut">जो गुप्त जवाब आपने चुने थे, वही लिखिए।</p><input id="a1" type="text" placeholder="आपका गुप्त शब्द" autocomplete="off"><p class="mut" style="margin-top:12px">${esc(RQT[x.recQ]||'आपका चुना हुआ सवाल')}</p><input id="a2" type="text" placeholder="जवाब" autocomplete="off"><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="recNext()">आगे →</button><button class="lnk" onclick="go('login')">← वापस</button><p class="note">जवाब याद न हों तो सर/मैम से कहिए, वे नया निशान बनवा देंगे।</p>`;
+  if(S.rs==='secret')return `<div class="card"><h2>नया ${x.authType==='color'?'रंग निशान':'PIN'} बनाइए</h2>${secretHTML(x.authType)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="recSecret()">आगे →</button>`;
+  return `<div class="card"><h2>एक बार फिर वही नया ${x.authType==='color'?'निशान':'PIN'}</h2>${secretHTML(x.authType)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="recFinish()">पूरा करें ✔</button>`;
+},
