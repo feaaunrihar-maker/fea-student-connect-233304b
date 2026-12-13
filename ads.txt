@@ -1,0 +1,2 @@
+# AdSense मंज़ूर होने के बाद नीचे की पंक्ति में अपना pub-ID डालिए, और यह फ़ाइल अपनी साइट की जड़ (root) में रखिए
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
