@@ -22,6 +22,12 @@ h1{font-size:26px}h2{font-size:22px}
 p{margin:0 0 10px}
 .mut{color:var(--mut);font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* v18: शांत स्क्रीन सुधार */
+.toast{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom));font-size:14px;padding:8px 14px;max-width:86vw;text-align:center;pointer-events:none;opacity:.96}
+.how{padding:7px 11px;font-size:14px;border-width:1px;border-radius:12px}
+.stk{position:sticky;bottom:0;background:var(--card);padding:8px 0 4px;margin-top:6px}
+.stk .btn{padding:11px 14px;font-size:16px;min-height:0}
 </style>
 </head>
 <body>
@@ -378,7 +384,7 @@ greet(){
 
 test(){const q=TEST[S.q];return `<div class="card"><p class="mut">सवाल ${S.q+1} / ${TEST.length}</p><h2>${esc(q.q)}</h2><div class="stack">${q.o.map((o,i)=>`<button class="opt" onclick="pickTest(${i})">${esc(P(o))}</button>`).join('')}</div></div>`},
 
-testdone(){return `<div class="card"><h1>धन्यवाद, ${first()} जी!</h1><p>आपका स्तर: <b>${LEVEL_NAME[S.stu.level]}</b></p><p class="mut">हम यहीं से शुरू करेंगे। हर दिन थोड़ा, पर रोज़।</p></div><button class="btn" onclick="openHome()">सीखना शुरू करें →</button>`},
+testdone(){return `<div class="card"><h1>धन्यवाद, ${first()} जी!</h1><p class="mut">हम यहीं से शुरू करेंगे। हर दिन थोड़ा, पर रोज़।</p></div><button class="btn" onclick="openHome()">सीखना शुरू करें →</button>`},
 
 lesson(){
   const st=S.steps[S.si];
@@ -949,8 +955,8 @@ SCREEN.qp=function(){
 };
 SCREEN.qsum=function(){
   const Q=S.qp,s=Q.sum;
-  if(Q.pl)return `<div class="card"><h1>धन्यवाद, ${first()} जी!</h1><p>आपका स्तर: <b>${LEVEL_NAME[Math.ceil(s.lvl/2)]}</b></p><p class="mut">हम यहीं से शुरू करेंगे। हर दिन थोड़ा, पर रोज़।</p></div><button class="btn" onclick="openHome()">सीखना शुरू करें →</button>`;
-  return `<div class="card"><h1>बहुत बढ़िया, ${first()} जी! 🎉</h1><p>आज का अभ्यास पूरा हुआ।</p>${s.up?'<p class="done">आपका अभ्यास स्तर बढ़ गया ⬆️</p>':s.down?'<p class="mut">अगली बार थोड़े आसान सवाल मिलेंगे, आराम से।</p>':''}</div><button class="btn" onclick="startPractice()">एक और अभ्यास →</button><button class="btn sec" onclick="go('home')">घर वापस</button>`;
+  if(Q.pl)return `<div class="card"><h1>धन्यवाद, ${first()} जी!</h1><p class="mut">हम यहीं से शुरू करेंगे। हर दिन थोड़ा, पर रोज़।</p></div><button class="btn" onclick="openHome()">सीखना शुरू करें →</button>`;
+  return `<div class="card"><h1>बहुत बढ़िया, ${first()} जी! 🎉</h1><p>आज का अभ्यास पूरा हुआ।</p>${s.up?'':s.down?'<p class="mut">अगली बार थोड़े आसान सवाल मिलेंगे, आराम से।</p>':''}</div><button class="btn" onclick="startPractice()">एक और अभ्यास →</button><button class="btn sec" onclick="go('home')">घर वापस</button>`;
 };
 /* घर: अभ्यास बटन */
 const _home5=SCREEN.home;
@@ -985,9 +991,9 @@ function dayLevel(d){return d<=30?1:d<=60?2:d<=100?3:d<=140?4:d<=170?5:6}
 function genQs(){
   if(!S.sab||!S.sab.days||S.lang==='en')return[];
   const hm=S.sab.hi||{},items=[];
-  S.sab.days.forEach(d=>d.s.forEach(st=>{if(st[0]==='say'){const hi=st[2]||hm[st[1]]||'';if(hi&&st[1].length<60&&!/__|…/.test(st[1]))items.push({d:d.d,en:st[1],hi:hi})}}));
+  S.sab.days.forEach(d=>d.s.forEach(st=>{if(st[0]==='say'){const okH=x=>x&&/[\u0900-\u097f]/.test(x)&&!/→|^(जैसे|कोई)/.test(x);const hi=okH(st[2])?st[2]:(okH(hm[st[1]])?hm[st[1]]:'');if(hi&&st[1].length<60&&!/__|…/.test(st[1]))items.push({d:d.d,en:st[1],hi:hi})}}));
   return items.map((it,i)=>{
-    const others=shuffle(items.filter(x=>x.hi!==it.hi)).slice(0,2).map(x=>x.hi),o=shuffle([it.hi].concat(others));
+    const wc=x=>x.en.trim().split(/\s+/).length>2,pool=items.filter(x=>x.hi!==it.hi&&wc(x)===wc(it)&&Math.abs(x.d-it.d)<=40),pool2=pool.length>=2?pool:items.filter(x=>x.hi!==it.hi&&wc(x)===wc(it)),others=shuffle(pool2.length>=2?pool2:items.filter(x=>x.hi!==it.hi)).slice(0,2).map(x=>x.hi),o=shuffle([it.hi].concat(others));
     return{id:'G'+it.d+'_'+i,l:dayLevel(it.d),q:'"'+it.en+'" का मतलब क्या है?',hi:'',o:o,a:o.indexOf(it.hi),ee:'Say it aloud: '+it.en,eh:'',g:1};
   });
 }
@@ -1001,7 +1007,7 @@ SCREEN.home=function(){
   const nx=nextDay(),done=(S.sab&&S.sab.done||[]).length,lv=Math.ceil(((S.stu.bankLevel||(S.stu.level?S.stu.level*2-1:1)))/2)||1;
   const nudge=S.stu.irregular?`<p class="note">क्लास में रोज़ आने से सीखना तेज़ होता है। कल मिलते हैं 😊</p>`:'';
   const dayBtns=nx.day?`<button class="opt" onclick="startDay(${nx.day.d})">📘 किताब (SAB): Day ${nx.day.d}</button><button class="opt" onclick="startDay(${nx.day.d});Room.open(${nx.day.d})">🏫 क्लासरूम में जाइए: Day ${nx.day.d}</button>`:'';
-  return `<div class="card"><p class="mut">आपका रास्ता</p><h1>🎯 सीखते रहिए</h1><p>${LEVEL_NAME[lv]||LEVEL_NAME[1]}</p><p class="mut">छोटे-छोटे सवाल। ग़लती हो तो सही जवाब दिखेगा और वही सवाल फिर आएगा। हर राउंड के बाद अगला राउंड तैयार है।</p></div><button class="btn" onclick="startPractice()">▶ सीखना शुरू करें</button>
+  return `<div class="card"><p class="mut">आपका रास्ता</p><h1>🎯 सीखते रहिए</h1><p class="mut">छोटे-छोटे सवाल। ग़लती हो तो सही जवाब दिखेगा और वही सवाल फिर आएगा। हर राउंड के बाद अगला राउंड तैयार है।</p></div><button class="btn" onclick="startPractice()">▶ सीखना शुरू करें</button>
 <div class="card" style="padding:14px"><p class="mut">चाहें तो (वैकल्पिक)</p><div class="stack">${dayBtns}<button class="opt" onclick="go('days')">📚 दूसरा Day चुनिए</button><button class="opt" onclick="startLesson()">💬 रोज़ का छोटा पाठ</button></div><p class="note">${done} Day पूरे</p></div>${nudge}`;
 };
 const _lo5=logout;
@@ -1668,7 +1674,7 @@ const _qsum15=SCREEN.qsum;
 SCREEN.qsum=function(){let h=_qsum15();if(!(S.qp&&S.qp.pl))h=h.replace('<button class="lnk"','<button class="lnk" onclick="openTrain()">🏋 '+T8('आज का छोटा काम','Today’s small task')+'</button><button class="lnk"');return h};
 
 /* ===== v16 · बैच A: संस्करण · अनूठा कोड · गड़बड़ बताइए · टाइप करने का विकल्प ===== */
-const APP_BUILD=171,APP_VER='17.1';
+const APP_BUILD=172,APP_VER='17.2';
 function newWid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 /* हर लिखाई पर अनूठा कोड: दोबारा भेजने पर भी वही कोड, ताकि Sheet में दोहरी पंक्ति न बने */
 const _send16=send;
@@ -1801,6 +1807,52 @@ ENP.push([/^सही जवाब: (.*)$/,'Right answer: $1'],[/^आपने �
     const w=document.createTreeWalker(nd,NodeFilter.SHOW_TEXT);while(w.nextNode())tr(w.currentNode);
   }
   try{new MutationObserver(ms=>{if(S.lang!=='en')return;for(const m of ms){if(m.type==='characterData')tr(m.target);else m.addedNodes.forEach(scan)}}).observe(document.body,{childList:true,characterData:true,subtree:true})}catch(e){}
+})();
+
+/* ===== v18: शांत स्क्रीन, स्तर-नियम (फ़ास्ट-ट्रैक + -1 सेफ़्टी-नेट) ===== */
+(function(){
+  const _st=window.setTop;
+  window.setTop=function(){_st();try{if(S.stu&&S.stage!=='home'){const e=$('#st');if(e)e.innerHTML='<button class="tb" onclick="showMenu()" aria-label="menu">☰</button>'}}catch(x){}};
+  const _rd=SCREEN.reader;
+  SCREEN.reader=function(){return _rd().replace('<div class="stack"><button class="btn" onclick="rdAll()">','<div class="stack stk"><button class="btn" onclick="rdAll()">')};
+  const LAD=[1,2,3,4],_nq=nextQ;
+  const provOf=Q=>{const c=Q.res.slice(0,4).filter(x=>x.ok).length;return c<=1?1:c===2?2:c===3?3:4};
+  nextQ=function(){
+    const Q=S.qp;
+    if(Q&&Q.pl&&Q.i<Q.n){
+      if(Q.i<4)Q.lvl=LAD[Q.i];
+      else{if(Q.prov==null)Q.prov=provOf(Q);Q.lvl=Q.prov}
+    }
+    return _nq();
+  };
+  const _qa=qAns;
+  qAns=function(k){const Q=S.qp,keep=Q&&Q.lvl;_qa(k);if(Q&&Q.pl)Q.lvl=keep};
+  const _fp=finishPractice;
+  finishPractice=function(){
+    const Q=S.qp;
+    if(Q&&Q.pl){
+      const prov=Q.prov!=null?Q.prov:provOf(Q);
+      const t=Q.res.slice(4),r=t.filter(x=>x.ok).length;let est=prov;
+      if(t.length>=3){if(r>=t.length-1)est=Math.min(6,prov+1);else if(r<=1)est=Math.max(1,prov-1)}
+      Q.asked=[est];
+    }
+    return _fp();
+  };
+  const _qp=SCREEN.qp;
+  SCREEN.qp=function(){let h=_qp();if(S.qp&&S.qp.pl)h=h.replace('स्तर देखना','आज कहाँ से शुरू करें?');return h};
+  const _qs=SCREEN.qsum;
+  SCREEN.qsum=function(){
+    let h=_qs();const Q=S.qp;
+    h=h.replace(/<p class="done">[^<]*⬆️[^<]*<\/p>/g,'');
+    if(Q&&Q.sum&&Q.sum.down&&!Q.pl){h=h.replace(/<\/div>(\s*)<button/,'<p><button class="lnk" onclick="lvlNudge()">'+T8('यह आसान है — थोड़ा आगे चलें','This is easy — let us go a little ahead')+'</button></p></div>$1<button')}
+    return h;
+  };
+  window.lvlNudge=async function(){
+    const r=await send('lvlNudge',{});
+    if(r&&r.ok){if(S.stu)S.stu.bankLevel=r.bankLevel;if(S.bank)S.bank.level=r.bankLevel;qpToast(T8('ठीक है, थोड़ा आगे चलते हैं।','Okay, we will go a little ahead.'))}
+    else qpToast(T8('अभी नहीं हो पाया। फिर कोशिश कीजिए।','Could not do it now. Try again.'));
+    go('home');
+  };
 })();
 (async function init(){
   const t=store.get('fea_tok'),id=store.get('fea_id');
