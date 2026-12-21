@@ -139,7 +139,7 @@ select{width:100%;padding:14px;font:inherit;font-size:18px;border:2px solid var(
 </div>
 <script>
 /* ===== सेटिंग: Apps Script Web App का URL यहाँ डालिए। खाली रहे तो डेमो मोड चलेगा। ===== */
-const CONFIG={UPI_ID:'8081024287@ybl',UPI_NAME:'BK',APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbz2xx3hqMkdY_i72uFgGXioLu3TsGlnVJ5E7IggZsBUwAu_Rffbr9uju2R7otkpq4cZng/exec'};
+const CONFIG={UPI_ID:'',UPI_NAME:'BK',APPS_SCRIPT_URL:'https://script.google.com/macros/s/AKfycbz2xx3hqMkdY_i72uFgGXioLu3TsGlnVJ5E7IggZsBUwAu_Rffbr9uju2R7otkpq4cZng/exec'};
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
 const DEMO=!GAS&&!CONFIG.APPS_SCRIPT_URL;
 
@@ -196,7 +196,7 @@ async function api(action,payload){
       const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
       try{const r=await fetch(CONFIG.APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,signal:ac.signal});j=await r.json()}catch(e){if(t===tries-1)throw e;await new Promise(r=>setTimeout(r,800))}finally{clearTimeout(tm)}
     }
-    if(j&&j.error==='auth'&&typeof S!=='undefined'){S.tok='';store.set('fea_tok','');S.stu=null;S.msg='सुरक्षा के लिए दोबारा अंदर आइए। (कोड: '+(j.why||'?')+'/'+(j.act||action)+')';go('welcome')}
+    if(j&&j.error==='auth'&&typeof S!=='undefined'&&(!payload.id||!S.stu||String(payload.id)===String(S.stu.id))){S.tok='';store.set('fea_tok','');S.stu=null;S.msg='सुरक्षा के लिए दोबारा अंदर आइए।';go('welcome')}
     return j;
   }catch(e){return{ok:false,offline:true}}
 }
@@ -289,7 +289,7 @@ const COMMIT=[['हाँ, पक्का आऊँगा','l'],['कोशि�
 </script>
 <script>
 /* ===== स्थिति ===== */
-const S={sab:null,day:null,ds:[],di:0,fd:'',answers:[],mode:'',chatDay:'',stage:'welcome',tok:'',people:[],pid:null,su:'',type:'pin',sec:'',col:[],rem:true,rs:'',err:false,back:'',lv:'',stu:null,mobile:'',msg:'',q:0,ans:[],steps:[],si:0,score:0,lesson:null,start:Date.now(),picked:false,care:null,done:null};
+const S={sab:null,day:null,ds:[],di:0,fd:'',answers:[],mode:'',chatDay:'',stage:'welcome',tok:'',people:[],pid:null,su:'',type:'pin',sec:'',col:[],rem:false,rs:'',err:false,back:'',lv:'',stu:null,mobile:'',msg:'',q:0,ans:[],steps:[],si:0,score:0,lesson:null,start:Date.now(),picked:false,care:null,done:null};
 const MAXPILL=3;
 function go(stage){S.stage=stage;S.picked=false;render()}
 function setTop(){
@@ -347,14 +347,14 @@ register(){return `<div class="card"><h1>नए साथी, स्वागत
 
 who(){return `<div class="card"><h1>आप कौन हैं?</h1><p class="mut">इस नंबर पर कई नाम हैं। अपना नाम दबाइए।</p><div class="stack">${S.people.map((x,i)=>`<button class="opt" onclick="choose(${i})">${esc(x.firstName)}</button>`).join('')}</div></div>`},
 
-login(){const x=S.pid;return `<div class="card"><h1>नमस्ते, ${esc(x.firstName)} जी 🌸</h1><p class="mut">${x.authType==='color'?'अपने 4 रंग उसी क्रम में दबाइए।':'अपना गुप्त नंबर (PIN) लिखिए।'}</p>${secretHTML(x.authType)}<label class="chk"><input type="checkbox" id="rem" ${S.rem?'checked':''} onchange="S.rem=this.checked"> यह मेरा फ़ोन है, याद रखिए</label><p class="fb ${S.err?'err':''}" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="doLogin()">अंदर आइए →</button><button class="lnk" onclick="startRecover()">भूल गए?</button><button class="lnk" onclick="logout()">मैं ${esc(x.firstName)} नहीं हूँ</button>`},
+login(){const x=S.pid;return `<div class="card"><h1>नमस्ते, ${esc(x.firstName)} जी 🌸</h1><p class="mut">${x.authType==='color'?'अपने 4 रंग उसी क्रम में दबाइए।':'अपना गुप्त नंबर (PIN) लिखिए।'}</p>${secretHTML(x.authType)}<label class="chk"><input type="checkbox" id="rem" ${S.rem?'checked':''} onchange="S.rem=this.checked"> यह मेरा अपना फ़ोन है <span class="mut">(60 दिन तक याद रहेगा; वरना आज भर)</span></label><p class="fb ${S.err?'err':''}" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="doLogin()">अंदर आइए →</button><button class="lnk" onclick="startRecover()">भूल गए?</button><button class="lnk" onclick="logout()">मैं ${esc(x.firstName)} नहीं हूँ</button>`},
 
 setup(){
   const x=S.pid,n=esc(x.firstName);
   if(S.su==='method')return `<div class="card"><h1>${n} जी, एक गुप्त निशान बनाइए 🔒</h1><p class="mut">इससे सिर्फ़ आप ही अपने खाते में आ पाएँगे। कौन-सा आसान लगेगा?</p><div class="stack"><button class="opt" onclick="setMethod('pin')">🔢 अंकों वाला PIN (4 या ज़्यादा अंक)</button><button class="opt" onclick="setMethod('color')">🎨 4 रंगों का निशान</button></div><p class="note" style="margin-top:12px">आपके जवाब और प्रगति आपकी पढ़ाई में मदद के लिए सुरक्षित रखे जाते हैं। 🔒</p></div>`;
   if(S.su==='secret')return `<div class="card"><h2>${S.type==='color'?'4 रंग चुनिए':'अपना PIN लिखिए'}</h2><p class="mut">${S.type==='color'?'क्रम याद रखिए।':'कम से कम 4 अंक। जन्मतिथि जैसा आसान न रखें।'}</p>${secretHTML(S.type)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suNext()">आगे →</button>`;
   if(S.su==='confirm')return `<div class="card"><h2>एक बार फिर वही</h2><p class="mut">पक्का करने के लिए दोबारा ${S.type==='color'?'वही रंग':'वही PIN'} दीजिए।</p>${secretHTML(S.type)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suConfirm()">आगे →</button>`;
-  return `<div class="card"><h2>भूल जाएँ तो काम आएगा</h2><p class="mut">दो जवाब चुनिए जो सिर्फ़ आपको पता हों। इन्हीं से आप ख़ुद नया निशान बना पाएँगे।</p><input id="a1" type="text" placeholder="एक गुप्त शब्द (जैसे कोई मनपसंद शब्द)" autocomplete="off"><select id="q">${RQ.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('')}</select><input id="a2" type="text" placeholder="इसका जवाब" autocomplete="off"><label class="chk"><input type="checkbox" id="rem" ${S.rem?'checked':''} onchange="S.rem=this.checked"> यह मेरा फ़ोन है, याद रखिए</label><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suFinish()">पूरा करें ✔</button>`;
+  return `<div class="card"><h2>भूल जाएँ तो काम आएगा</h2><p class="mut">दो जवाब चुनिए जो सिर्फ़ आपको पता हों। इन्हीं से आप ख़ुद नया निशान बना पाएँगे।</p><input id="a1" type="text" placeholder="एक गुप्त शब्द (जैसे कोई मनपसंद शब्द)" autocomplete="off"><select id="q">${RQ.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('')}</select><input id="a2" type="text" placeholder="इसका जवाब" autocomplete="off"><label class="chk"><input type="checkbox" id="rem" ${S.rem?'checked':''} onchange="S.rem=this.checked"> यह मेरा अपना फ़ोन है <span class="mut">(60 दिन तक याद रहेगा; वरना आज भर)</span></label><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suFinish()">पूरा करें ✔</button>`;
 },
 
 recover(){
@@ -471,10 +471,10 @@ function suNext(){const s=getSecret(S.type);if(!secretOK(S.type,s))return showMs
 function suConfirm(){const s=getSecret(S.type);if(s!==S.sec){S.su='secret';S.sec='';S.msg='दोनों बार अलग आया। एक बार फिर से बनाइए।';return go('setup')}S.su='recovery';S.msg='';go('setup')}
 async function suFinish(){
   const a1=($('#a1').value||'').trim(),a2=($('#a2').value||'').trim(),q=$('#q').value;
-  if(a1.length<2||a2.length<2)return showMsg('दोनों जवाब लिखिए।',true);
+  if(a1.length<3||a2.length<3)return showMsg('दोनों जवाब कम से कम 3 अक्षर के लिखिए।',true);
   showMsg('सेव कर रहा हूँ…');
   const r=await api('setAuth',{id:S.pid.id,mobile:S.mobile||store.get('fea_mob')||'',type:S.type,secret:S.sec,q:q,a1:a1,a2:a2,remember:S.rem});
-  if(!r||!r.ok){return showMsg(r&&r.offline?'इंटरनेट नहीं है।':'सेव नहीं हो पाया। फिर कोशिश कीजिए।',true)}
+  if(!r||!r.ok){return showMsg(r&&r.offline?'इंटरनेट नहीं है।':r&&r.error==='nomobile'?'आपका मोबाइल नंबर अभी दर्ज नहीं है। अपने शिक्षक को बताइए, वे जोड़ देंगे।':r&&r.error==='none'?'यह मोबाइल नंबर इस नाम से नहीं मिला। एक बार फिर जाँचिए।':r&&r.error==='slow'?'थोड़ी देर बाद फिर कोशिश कीजिए।':'सेव नहीं हो पाया। फिर कोशिश कीजिए।',true)}
   S.pid.hasAuth=true;S.pid.authType=S.type;S.pid.recQ=q;S.sec='';
   rememberTok(r.token,S.pid.id);S.stu=r.student;S.msg='';flush();enter();
 }
@@ -712,7 +712,7 @@ const EN={
 'आज की क्लास तक के सारे Day पूरे हैं।':"All Days up to today's class are done.",'चाहें तो कोई पुराना Day दोबारा कीजिए, या रोज़ का छोटा पाठ कीजिए।':'You can repeat an old Day or do the daily mini lesson.',
 'सुनिए और दोहराइए':'Listen and repeat','🔊 सुनिए':'🔊 Listen','🎤 बोलिए':'🎤 Speak','अगला →':'Next →','समझ गया →':'Got it →','आपका वाक्य':'Your sentence','खाली जगह भरिए':'Fill in the blank','जाँचिए ✔':'Check ✔','बोलिए या लिखिए':'Speak or write','🔊 सवाल':'🔊 Question','बोल दिया ✔ आगे →':'Spoke ✔ Next →','यहाँ लिखिए':'Type here','चाहें तो यहाँ लिखिए':'Type here if you like','आज के लिए बस':'That is all for today','सब खाली जगह भरिए।':'Fill in all blanks.',
 'एक पल…':'Just a moment…','आपको पहचान रहा हूँ।':'Recognising you.','नए साथी, स्वागत है 🌟':'New friend, welcome 🌟','यह नंबर अभी सूची में नहीं मिला। अपना पूरा नाम लिखिए।':'This number is not on the list yet. Type your full name.','आपका नाम':'Your name','आप कौन हैं?':'Who are you?','इस नंबर पर कई नाम हैं। अपना नाम दबाइए।':'There are several names on this number. Tap yours.',
-'यह मेरा फ़ोन है, याद रखिए':'This is my phone, remember me','अंदर आइए →':'Come in →','भूल गए?':'Forgot?','इससे सिर्फ़ आप ही अपने खाते में आ पाएँगे। कौन-सा आसान लगेगा?':'Only you will be able to open your account. Which is easier?','🔢 अंकों वाला PIN (4 या ज़्यादा अंक)':'🔢 Number PIN (4 or more digits)','🎨 4 रंगों का निशान':'🎨 4-colour pattern','आगे →':'Next →','एक बार फिर वही':'Once more, the same','भूल जाएँ तो काम आएगा':'Useful if you forget','पूरा करें ✔':'Finish ✔','कुछ दिन नहीं आ पाएँगे?':'Will you be away for some days?','पहले बता देना अच्छी आदत है। वजह क्या है?':'Telling us early is a good habit. What is the reason?','कितने दिन?':'How many days?','आपकी छुट्टी लिख ली गई है।':'Your leave is noted.','लौटकर बस 5 मिनट से शुरू कीजिएगा।':'When you return, just start with 5 minutes.','ठीक है':'OK',
+'यह मेरा फ़ोन है, याद रखिए':'This is my phone, remember me','यह मेरा अपना फ़ोन है':'This is my own phone','(60 दिन तक याद रहेगा; वरना आज भर)':'(remembered for 60 days; otherwise today only)','अंदर आइए →':'Come in →','भूल गए?':'Forgot?','इससे सिर्फ़ आप ही अपने खाते में आ पाएँगे। कौन-सा आसान लगेगा?':'Only you will be able to open your account. Which is easier?','🔢 अंकों वाला PIN (4 या ज़्यादा अंक)':'🔢 Number PIN (4 or more digits)','🎨 4 रंगों का निशान':'🎨 4-colour pattern','आगे →':'Next →','एक बार फिर वही':'Once more, the same','भूल जाएँ तो काम आएगा':'Useful if you forget','पूरा करें ✔':'Finish ✔','कुछ दिन नहीं आ पाएँगे?':'Will you be away for some days?','पहले बता देना अच्छी आदत है। वजह क्या है?':'Telling us early is a good habit. What is the reason?','कितने दिन?':'How many days?','आपकी छुट्टी लिख ली गई है।':'Your leave is noted.','लौटकर बस 5 मिनट से शुरू कीजिएगा।':'When you return, just start with 5 minutes.','ठीक है':'OK',
 'आज हम कुछ छोटे सवालों से देखेंगे कि आप कहाँ से शुरू करें।':'With a few small questions we will see where you should start.','कोई टाइमर नहीं, कोई नंबर नहीं कटते। बस जितना आता है, उतना बताइए।':'No timer, no marks lost. Just answer what you know.','आपकी कमी महसूस हुई। आप वापस आए, यह बहुत अच्छी बात है।':'We missed you. It is great that you are back.','इन दिनों क्या व्यस्त रखता रहा?':'What kept you busy these days?','आज कैसा लग रहा है?':'How are you feeling today?','📅 मैं कुछ दिन नहीं आ पाऊँगा':'📅 I will be away for a few days','यह मैं नहीं हूँ':'This is not me','धन्यवाद, बताने के लिए 🙏':'Thank you for telling us 🙏',
 'आपका स्तर:':'Your level:','शुरुआती 🌱':'Beginner 🌱','मध्यम 🌿':'Intermediate 🌿','आगे बढ़ने वाले 🌳':'Advanced 🌳','हम यहीं से शुरू करेंगे। हर दिन थोड़ा, पर रोज़।':'We will start from here. A little every day.','सीखना शुरू करें →':'Start learning →','एक छोटा सा सवाल':'Just a small question','बस यूँ ही 😊':'Just for fun 😊','इसका मतलब क्या है?':'What does this mean?','आज के 4 वाक्य घर पर 3-3 बार बोलिए।':"Say today's 4 sentences 3 times each at home.",'आज का छोटा कदम:':"Today's small step:",'समाप्त':'Finish','कल क्या वजह रहेगी?':'What will be the reason tomorrow?','पहले से बताना अच्छी आदत है।':'Telling early is a good habit.','कल आप आएँगे?':'Will you come tomorrow?','हाँ, पक्का आऊँगा':'Yes, I will surely come','कोशिश करूँगा':'I will try','नहीं आ पाऊँगा':'I will not be able to come',
 'बाहर जाइए':'Sign out','दिन':'days','अंक':'points','भेजें →':'Send →','आज इसे छोड़ें':'Skip for today','कुछ लिखिए या बोलिए 🙂':'Write or speak something 🙂','साथी लिख रहा है…':'Typing…','दोस्त से गपशप 💬':'Chat with a friend 💬','यहाँ लिखिए, या 🎤 दबाकर बोलिए':'Write here, or press 🎤 and speak','👏 बहुत बढ़िया!':'👏 Very good!','🙂 अच्छा प्रयास! एक बार और सुनकर बोलिए।':'🙂 Good try! Listen once more and speak.','✅ सही!':'✅ Correct!','सही जवाब:':'Correct answer:','इंटरनेट नहीं है। जुड़ने पर फिर खोलिए।':'No internet. Open again when connected.','सुन रहा हूँ… बोलिए 🎤':'Listening… speak 🎤','आपने कहा:':'You said:','आवाज़ साफ़ नहीं आई। फिर कोशिश कीजिए।':'Could not hear clearly. Try again.','अभी माइक नहीं चल रहा।':'The microphone is not working now.',
@@ -1674,7 +1674,7 @@ const _qsum15=SCREEN.qsum;
 SCREEN.qsum=function(){let h=_qsum15();if(!(S.qp&&S.qp.pl))h=h.replace('<button class="lnk"','<button class="lnk" onclick="openTrain()">🏋 '+T8('आज का छोटा काम','Today’s small task')+'</button><button class="lnk"');return h};
 
 /* ===== v16 · बैच A: संस्करण · अनूठा कोड · गड़बड़ बताइए · टाइप करने का विकल्प ===== */
-const APP_BUILD=172,APP_VER='17.2';
+const APP_BUILD=174,APP_VER='17.4';
 function newWid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 /* हर लिखाई पर अनूठा कोड: दोबारा भेजने पर भी वही कोड, ताकि Sheet में दोहरी पंक्ति न बने */
 const _send16=send;
@@ -1852,6 +1852,57 @@ ENP.push([/^सही जवाब: (.*)$/,'Right answer: $1'],[/^आपने �
     if(r&&r.ok){if(S.stu)S.stu.bankLevel=r.bankLevel;if(S.bank)S.bank.level=r.bankLevel;qpToast(T8('ठीक है, थोड़ा आगे चलते हैं।','Okay, we will go a little ahead.'))}
     else qpToast(T8('अभी नहीं हो पाया। फिर कोशिश कीजिए।','Could not do it now. Try again.'));
     go('home');
+  };
+})();
+
+/* ===== v19: साझा फ़ोन की सफ़ाई, कतार की सुरक्षा, 'slow' पर शांत व्यवहार ===== */
+(function(){
+  const QK='fea_q',jget=k=>{try{return JSON.parse(store.get(k)||'[]')}catch(e){return[]}};
+  // मज़बूत अनूठा कोड
+  window.newWid=function(){try{const a=new Uint8Array(10);crypto.getRandomValues(a);return Date.now().toString(36)+Array.from(a,b=>b.toString(36).padStart(2,'0')).join('').slice(0,16)}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2,12)}};
+  // 'slow' आए तो ज़बरदस्ती दोबारा नहीं: कतार में रखिए, 5 मिनट रुकिए
+  const _send=send;
+  send=async function(action,payload){
+    const r=await _send(action,payload);
+    // 'slow' (सीमा) या 'server' (ताला/सर्वर व्यस्त) पर लिखाई खोने के बजाय कतार में रखिए; 5 मिनट रुकिए; 'server' पर अधिकतम 3 कोशिश
+    if(r&&(r.error==='slow'||r.error==='server')&&!(payload&&payload.__noq)){
+      const n=((payload&&payload.__try)||0)+1;
+      if(r.error==='server'&&n>3)return r;
+      const q=jget(QK);q.push({action:action,payload:Object.assign({},payload,{__try:n})});store.set(QK,JSON.stringify(q.slice(-60)));S.slowUntil=Date.now()+300000;return{ok:false,offline:true,slow:1}}
+    return r;
+  };
+  // कतार भेजना: सिर्फ़ मौजूदा बच्चे की; दूसरे की उसके नाम से सुरक्षित; टोकन नया लगाइए
+  flush=async function(){
+    if(DEMO||!S.tok||!S.stu)return;
+    if(S.slowUntil&&Date.now()<S.slowUntil)return;
+    const q=jget(QK);if(!q.length)return;store.set(QK,'[]');
+    const me=String(S.stu.id);
+    for(const x of q){
+      const p=x.payload||{};
+      if(p.id&&String(p.id)!==me){const k='fea_qo_'+p.id,o=jget(k);o.push(x);store.set(k,JSON.stringify(o.slice(-30)));continue}
+      await send(x.action,Object.assign({},p,{token:S.tok,id:me}));
+    }
+  };
+  // लॉगिन पर इसी बच्चे की रुकी हुई कतार लौटाइए
+  const _rt=rememberTok;
+  rememberTok=function(tok,id){_rt(tok,id);try{const k='fea_qo_'+id,o=jget(k);if(o.length){store.set(QK,JSON.stringify(jget(QK).concat(o)));store.set(k,'')}}catch(e){}};
+  // "बाहर जाइए": पहले भेजने की कोशिश, फिर साझा फ़ोन से पिछले बच्चे का मोबाइल/कतार हटाइए
+  const _lo=logout;
+  logout=function(){
+    const id=S.stu&&S.stu.id;
+    const own=!!store.get('fea_tok')||(S.rem&&!!store.get('fea_id'));
+    (async function(){
+      try{trainFlush(true);skFlush()}catch(e){}
+      try{S.slowUntil=0;await Promise.race([flush(),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+      try{
+        const q=jget(QK).filter(x=>x.payload&&String(x.payload.id)===String(id));
+        if(id&&q.length)store.set('fea_qo_'+id,JSON.stringify(jget('fea_qo_'+id).concat(q).slice(-30)));
+        store.set(QK,'[]');store.set('fea_mob','');
+      }catch(e){}
+      _lo();
+      // साझा फ़ोन (अपना फ़ोन नहीं चुना): नाम, मोबाइल, थीम, भाषा/साउंड, स्तर, कतार... सब साफ़ (पाठ-कैश fea_sab रहे)
+      if(!own)setTimeout(function(){try{Object.keys(localStorage).filter(k=>k.indexOf('fea_')===0&&k!=='fea_sab').forEach(k=>localStorage.removeItem(k))}catch(e){}},1300);
+    })();
   };
 })();
 (async function init(){
