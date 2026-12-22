@@ -1685,7 +1685,7 @@ const _qsum15=SCREEN.qsum;
 SCREEN.qsum=function(){let h=_qsum15();if(!(S.qp&&S.qp.pl))h=h.replace('<button class="lnk"','<button class="lnk" onclick="openTrain()">🏋 '+T8('आज का छोटा काम','Today’s small task')+'</button><button class="lnk"');return h};
 
 /* ===== v16 · बैच A: संस्करण · अनूठा कोड · गड़बड़ बताइए · टाइप करने का विकल्प ===== */
-const APP_BUILD=176,APP_VER='17.6';
+const APP_BUILD=177,APP_VER='17.7';
 function newWid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 /* हर लिखाई पर अनूठा कोड: दोबारा भेजने पर भी वही कोड, ताकि Sheet में दोहरी पंक्ति न बने */
 const _send16=send;
@@ -2062,6 +2062,78 @@ const _go176=go;go=function(s){autoClear();_go176(s);
   if(!autoOn())return;
   if(s==='qsum'&&S.qp&&!S.qp.pl)S.auto=setTimeout(()=>{S.auto=null;if(S.stage==='qsum'&&!document.hidden)window.startPractice()},S.autoMs||5000);
   else if(s==='daydone')S.auto=setTimeout(()=>{S.auto=null;if(S.stage!=='daydone'||document.hidden)return;let nx=null;try{nx=nextDay()}catch(e){}if(nx&&nx.day)window.startDay(nx.day.d)},S.autoMs||5000)};
+/* ===== v17.7: Hi/Hello (छोड़ने योग्य) · सामान्य/मज़ेदार तरीका · कभी न रुकने वाला सीखना · सहारा-विकल्प · हरा-नीला रंग (सिर्फ़ CSS-चर) ===== */
+(function(){const s=document.createElement('style');s.textContent=`
+:root{--bg:#f7fbf4;--card:#ffffff;--ink:#1f2d1a;--mut:#58645a;--pri:#3d7a00;--pri-ink:#ffffff;--line:#e0e8dc;--warm:#b45309;--ok:#2f6f00;--okbg:#e3f6cf;--bad:#9a3412;--badbg:#ffedd5;--btnbg:#58cc02;--btnink:#10300a;--btnsh:#46a302;--secbg:#1cb0f6;--secink:#04243a;--secsh:#1590c9;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131f24;--card:#1f2c34;--ink:#f1f7fb;--mut:#a9bcc6;--pri:#78c800;--pri-ink:#10300a;--line:#37464f;--warm:#ffb020;--ok:#8be04a;--okbg:#1d3a14;--bad:#fdba74;--badbg:#3b2412;--btnbg:#58cc02;--btnink:#10300a;--btnsh:#3f9400;--secbg:#1cb0f6;--secink:#04243a;--secsh:#1590c9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131f24;--card:#1f2c34;--ink:#f1f7fb;--mut:#a9bcc6;--pri:#78c800;--pri-ink:#10300a;--line:#37464f;--warm:#ffb020;--ok:#8be04a;--okbg:#1d3a14;--bad:#fdba74;--badbg:#3b2412;--btnbg:#58cc02;--btnink:#10300a;--btnsh:#3f9400;--secbg:#1cb0f6;--secink:#04243a;--secsh:#1590c9;color-scheme:dark}
+:root[data-theme="pink"],:root[data-theme="blue"],:root[data-theme="green"]{--btnbg:var(--pri);--btnink:var(--pri-ink);--btnsh:rgba(0,0,0,.28);--secbg:transparent;--secink:var(--pri);--secsh:transparent}
+.btn{background:var(--btnbg);color:var(--btnink);box-shadow:0 4px 0 var(--btnsh);border-radius:16px;font-weight:700;transition:transform .08s,box-shadow .08s}
+.btn:active:not([disabled]){transform:translateY(3px);box-shadow:0 1px 0 var(--btnsh)}
+.btn.sec{background:var(--secbg);color:var(--secink);border:0;box-shadow:0 4px 0 var(--secsh)}
+:root[data-theme="pink"] .btn.sec,:root[data-theme="blue"] .btn.sec,:root[data-theme="green"] .btn.sec{border:2px solid var(--pri);box-shadow:none}
+.opt{border-bottom-width:4px;border-radius:16px}
+.wchip{display:inline-block;min-height:48px;min-width:48px;padding:10px 14px;margin:4px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+.wchip:disabled{opacity:.6}
+.qans{display:flex;flex-wrap:wrap;min-height:64px;padding:4px;margin-bottom:10px;border-bottom:2px solid var(--line)}
+.fun .wchip,.fun .opt{animation:pop177 .25s ease both}
+@keyframes pop177{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+`;document.body.appendChild(s)})();
+
+function uidK(){return (S.stu&&S.stu.id)||(S.guest&&S.guest.gid)||'x'}
+function funOn(){return store.get('fea_mode_'+uidK())==='f'}
+function setMode(m){store.set('fea_mode_'+uidK(),m==='f'?'f':'n')}
+function todayK(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function greetDue(){if(!(S.stu&&S.stu.firstName))return false;if(store.get('fea_gr_off')==='1')return false;return store.get('fea_gr_'+uidK())!==todayK()}
+function greetDone(){store.set('fea_gr_'+uidK(),todayK())}
+function greetPick(w){greetDone();try{say(w+', '+String(S.stu.firstName||'')+'! How are you today?')}catch(e){}go('home')}
+function greetSkip(){greetDone();go('home')}
+SCREEN.greet=function(){return `<div class="card greet" id="greet" style="text-align:center;padding:28px 16px"><div style="font-size:56px">${esc(S.av||'🙂')}</div><h1>Hello, ${first()}! 👋</h1><p class="mut">${T8('आप भी बोलिए, या नीचे दबाइए।','Say it back, or tap below.')}</p><div class="stack"><button class="opt" onclick="greetPick('Hi')">Hi 👋</button><button class="opt" onclick="greetPick('Hello')">Hello 🙂</button></div></div><button class="lnk" onclick="greetSkip()">${T8('छोड़िए','Skip')}</button>`};
+const _oh177=openHome;openHome=async function(){S._ho=1;try{return await _oh177.apply(this,arguments)}finally{S._ho=0}};
+const _go177=window.go;window.go=function(s){if(s==='home'&&S._ho&&greetDue()){S._ho=0;s='greet'}_go177(s)};
+
+/* सामान्य / मज़ेदार: खाली जगह वाले सवाल से वाक्य बनाना (स्तर 3+) या सुनना (स्तर 1–2). कोई अंक/स्तर-नाम नहीं */
+function funFill(q){try{const t=String(P(q.q));if(!/_{2,}/.test(t))return null;const s=t.replace(/_{2,}/,String(P(q.o[q.a]))).replace(/\s+/g,' ').trim();const n=s.split(' ').length;return n>=3&&n<=12?s:null}catch(e){return null}}
+const _qp177=SCREEN.qp;
+SCREEN.qp=function(){
+  const h=_qp177.apply(this,arguments),Q=S.qp,q=Q&&Q.cur;
+  if(!q||Q.pl||!funOn())return h;
+  const f=funFill(q);if(!f)return h;
+  if(q.l<=2)return h.replace('<div class="stack" id="qo">',`<button class="lnk" style="min-height:48px" onclick="say(funFill(S.qp.cur)||'')">🔊 ${T8('सुनिए','Listen')}</button><div class="stack" id="qo">`);
+  let w=f.split(' '),sh=w.slice(),k=0;do{sh=shuffle(w.slice());k++}while(sh.join(' ')===f&&k<8);
+  return `<div class="card fun"><p class="mut">${T8('अभ्यास','Practice')} · ${Math.min(Q.i+1,Q.n)} / ${Q.n}</p><h2 style="font-size:20px">${T8('शब्दों को सही क्रम में लगाइए','Put the words in the right order')}</h2>${q.hi?`<p class="mut hl">${esc(q.hi)}</p>`:''}<div id="qo"><div id="qans" class="qans"></div><div id="qchips">${sh.map(x=>`<button class="wchip" onclick="qChipTap(this)">${esc(x)}</button>`).join('')}</div><button class="btn" id="qchk" disabled onclick="qChipCheck()">${T8('जाँचिए','Check')}</button></div><div id="qf" class="fb"></div></div><button class="btn hide" id="qx" onclick="qNext()">${T8('अगला →','Next →')}</button>`;
+};
+function qChipTap(b){if(b.disabled)return;const A=document.getElementById('qans'),C=document.getElementById('qchips');if(!A||!C)return;(b.parentNode===C?A:C).appendChild(b);const k=document.getElementById('qchk');if(k)k.disabled=C.querySelectorAll('.wchip').length>0}
+function qChipCheck(){const Q=S.qp,q=Q&&Q.cur;if(!q||Q.answered)return;const f=funFill(q);if(!f)return;
+  const got=[...document.querySelectorAll('#qans .wchip')].map(x=>x.textContent).join(' ');
+  document.querySelectorAll('.wchip').forEach(c=>c.disabled=true);const k=document.getElementById('qchk');if(k)k.disabled=true;
+  const ok=got===f;qAns(ok?q.a:(q.a+1)%q.o.length);
+  const e=document.getElementById('qf');if(e)e.insertAdjacentHTML('beforeend','<br><b>'+esc(f)+'</b>')}
+
+/* कभी ख़त्म न हो: नए सवाल ख़त्म होने पर पक्के हो चुके सवाल दोहराव के रूप में लौटते हैं */
+const _pq177=pickQ;pickQ=function(lvl,used,seen){const r=_pq177(lvl,used,seen);if(r||!S.bank||!S.bank.qs)return r;
+  const d=mqGet(),c=S.bank.qs.filter(x=>!used.has(x.id)&&qOk(x));if(!c.length)return null;
+  c.sort((a,b)=>((d[mqKey(a)]||[0,0])[1])-((d[mqKey(b)]||[0,0])[1]));return c[Math.floor(Math.random()*Math.min(5,c.length))]};
+/* ज़बरदस्ती रुकना नहीं: चौथे अभ्यास या 30 मिनट पर सिर्फ़ नरम आराम-संदेश, बटन हमेशा */
+const _qs177=SCREEN.qsum;SCREEN.qsum=function(){let h=_qs177.apply(this,arguments);if(S.qp&&S.qp.pl)return h;
+  if(!autoOn()){h=h.replace('एक और अभ्यास →','और सीखिए →');h+=`<p class="mut" style="text-align:center">🌿 ${T8('थोड़ा आराम कर लीजिए, पानी पी लीजिए। तैयार हों तब "और सीखिए" दबाइए।','Take a little rest, sip some water. Tap "Keep learning" when ready.')}</p>`}
+  return h};
+
+/* Daily Check-in: व्यस्तता के बाद "क्या मदद करेगा?" (गिनती नहीं, दोष नहीं) */
+const SUP=[['⏰','समय बदलना','m','ठीक है, हम समय का कोई आसान रास्ता निकालेंगे।'],['🤝','साथी के साथ पढ़ना','m','अच्छा विचार। साथ पढ़ना आसान हो जाता है।'],['📘','छूटा हुआ पाठ पकड़ना','m','ज़रूर। छोटे-छोटे हिस्सों में पकड़ लेंगे।'],['💬','शिक्षक से बात करना','h','ठीक है। आपके शिक्षक आपसे आराम से बात करेंगे।']];
+function supPick(i){S.sup=SUP[i];saveCare('support','आगे पढ़ाई में क्या मदद करेगा?',SUP[i][1],SUP[i][2]);render()}
+const _oc177=openCheckin;openCheckin=function(){S.sup=null;_oc177()};
+const _ab177=SCREEN.absr;SCREEN.absr=function(){const h=_ab177.apply(this,arguments);if(!S.picked)return h;
+  const add=S.sup?`<div class="card"><div class="reply">${esc(S.sup[3])}</div></div>`:`<div class="card"><p>${T8('आगे पढ़ाई में सबसे ज़्यादा क्या मदद करेगा?','What would help your learning most from here?')}</p><div class="stack">${SUP.map((a,i)=>`<button class="opt" onclick="supPick(${i})">${a[0]} ${esc(T8(a[1],a[1]))}</button>`).join('')}</div></div>`;
+  return h.replace('<button class="btn"',add+'<button class="btn"')};
+
+/* Etc और होम: सामान्य/मज़ेदार, Hi/Hello चालू-बंद */
+const _se177=showEtc;showEtc=function(){_se177();const st=document.querySelector('#ov .stack');if(!st)return;
+  const a=document.createElement('button');a.className='opt';a.textContent='🎮 '+T8('सामान्य / मज़ेदार तरीका: अभी ','Normal / Fun style: now ')+(funOn()?T8('मज़ेदार','Fun'):T8('सामान्य','Normal'));a.onclick=()=>{setMode(funOn()?'n':'f');closeOv();showEtc()};
+  const g=document.createElement('button');g.className='opt';const off=store.get('fea_gr_off')==='1';g.textContent='👋 Hi/Hello: '+(off?T8('बंद','Off'):T8('चालू','On'));g.onclick=()=>{store.set('fea_gr_off',off?'0':'1');closeOv();showEtc()};
+  const th=[...st.children].find(x=>/🎨/.test(x.textContent));if(th){st.insertBefore(a,th);st.insertBefore(g,th)}else{st.appendChild(a);st.appendChild(g)}};
+const _h177=SCREEN.home;SCREEN.home=function(){const h=_h177.apply(this,arguments);return h+`<button class="lnk" onclick="setMode(funOn()?'n':'f');render()">🎮 ${funOn()?T8('सामान्य तरीका','Normal style'):T8('मज़ेदार तरीका आज़माइए','Try the fun style')}</button>`};
+
 (async function init(){
   const t=store.get('fea_tok'),id=store.get('fea_id');
   if(!S.lang&&t&&id){S.lang='hi';store.set('fea_lang','hi')}
