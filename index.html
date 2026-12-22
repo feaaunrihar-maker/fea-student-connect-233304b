@@ -310,7 +310,7 @@ function say(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtter
 
 /* ===== स्क्रीन ===== */
 const SCREEN={
-welcome(){return `<div class="card"><h1>नमस्ते 👋</h1><p>BK Student Connect में आपका स्वागत है।</p><p class="mut">अपना मोबाइल नंबर लिखिए। हम आपको पहचान लेंगे।</p><input id="mob" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 अंकों का मोबाइल नंबर" value="${esc(S.mobile)}"><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="doLookup()">आगे बढ़ें →</button>${DEMO?'<p class="note">डेमो मोड: 9999999999 डालकर देखिए।</p>':''}`},
+welcome(){return `<div class="card"><h1>नमस्ते 👋</h1><p>BK Student Connect में आपका स्वागत है।</p><p class="mut">अपनी ID (6 या 8 अंक) लिखिए। ID न हो तो अपना मोबाइल नंबर (10 अंक) लिखिए।</p><input id="mob" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="ID या मोबाइल नंबर" value="${esc(S.mobile)}"><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="doLookup()">आगे बढ़ें →</button>${DEMO?'<p class="note">डेमो मोड: 9999999999 डालकर देखिए।</p>':''}`},
 
 gender(){return `<div class="card"><h1>${first()} जी, आपको कैसे बुलाएँ?</h1><p class="mut">सिर्फ़ सही शब्द इस्तेमाल करने के लिए। एक बार ही पूछेंगे।</p><div class="stack"><button class="opt" onclick="setGender('m')">भाई (पुरुष)</button><button class="opt" onclick="setGender('f')">बहन (महिला)</button><button class="opt" onclick="setGender('n')">बताना नहीं चाहता / चाहती</button></div></div>`},
 
@@ -351,14 +351,16 @@ login(){const x=S.pid;return `<div class="card"><h1>नमस्ते, ${esc(x.
 
 setup(){
   const x=S.pid,n=esc(x.firstName);
+  if(S.su==='mobile')return `<div class="card"><h1>${n} जी, पहले मोबाइल नंबर 📱</h1><p class="mut">शिक्षक की सूची में जो मोबाइल नंबर दर्ज है, वही लिखिए। इससे कोई और आपका खाता नहीं बना पाएगा।</p><input id="vm" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 अंकों का मोबाइल नंबर"><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suMobile()">आगे →</button>`;
   if(S.su==='method')return `<div class="card"><h1>${n} जी, एक गुप्त निशान बनाइए 🔒</h1><p class="mut">इससे सिर्फ़ आप ही अपने खाते में आ पाएँगे। कौन-सा आसान लगेगा?</p><div class="stack"><button class="opt" onclick="setMethod('pin')">🔢 अंकों वाला PIN (4 या ज़्यादा अंक)</button><button class="opt" onclick="setMethod('color')">🎨 4 रंगों का निशान</button></div><p class="note" style="margin-top:12px">आपके जवाब और प्रगति आपकी पढ़ाई में मदद के लिए सुरक्षित रखे जाते हैं। 🔒</p></div>`;
   if(S.su==='secret')return `<div class="card"><h2>${S.type==='color'?'4 रंग चुनिए':'अपना PIN लिखिए'}</h2><p class="mut">${S.type==='color'?'क्रम याद रखिए।':'कम से कम 4 अंक। जन्मतिथि जैसा आसान न रखें।'}</p>${secretHTML(S.type)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suNext()">आगे →</button>`;
   if(S.su==='confirm')return `<div class="card"><h2>एक बार फिर वही</h2><p class="mut">पक्का करने के लिए दोबारा ${S.type==='color'?'वही रंग':'वही PIN'} दीजिए।</p>${secretHTML(S.type)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suConfirm()">आगे →</button>`;
-  return `<div class="card"><h2>भूल जाएँ तो काम आएगा</h2><p class="mut">दो जवाब चुनिए जो सिर्फ़ आपको पता हों। इन्हीं से आप ख़ुद नया निशान बना पाएँगे।</p><input id="a1" type="text" placeholder="एक गुप्त शब्द (जैसे कोई मनपसंद शब्द)" autocomplete="off"><select id="q">${RQ.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('')}</select><input id="a2" type="text" placeholder="इसका जवाब" autocomplete="off"><label class="chk"><input type="checkbox" id="rem" ${S.rem?'checked':''} onchange="S.rem=this.checked"> यह मेरा अपना फ़ोन है <span class="mut">(60 दिन तक याद रहेगा; वरना आज भर)</span></label><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suFinish()">पूरा करें ✔</button>`;
+  return `<div class="card"><h2>भूल जाएँ तो काम आएगा</h2><p class="mut">दो बातें लिखिए जो सिर्फ़ आपको पता हों। इन्हीं से आप ख़ुद नया निशान बना पाएँगे।</p>${S.altq?`<select id="q">${RQ2.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('')}</select><input id="a1" type="text" placeholder="इसका जवाब" autocomplete="off">`:`<p class="mut" style="margin-top:8px">${esc(RQT2.mother)}</p><input id="a1" type="text" placeholder="माँ का नाम" autocomplete="off">`}<p class="mut" style="margin-top:8px">आपका जन्म-वर्ष</p><input id="a2" type="tel" inputmode="numeric" maxlength="4" placeholder="जैसे 2001" autocomplete="off">${S.altq?'':`<button class="lnk" onclick="setAlt()">माँ का नाम नहीं बताना? दूसरा सवाल चुनिए</button>`}<label class="chk"><input type="checkbox" id="rem" ${S.rem?'checked':''} onchange="S.rem=this.checked"> यह मेरा अपना फ़ोन है <span class="mut">(60 दिन तक याद रहेगा; वरना आज भर)</span></label><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="suFinish()">पूरा करें ✔</button>`;
 },
 
 recover(){
   const x=S.pid;
+  if(S.rs==='ans'&&recNew())return `<div class="card"><h1>कोई बात नहीं, ${esc(x.firstName)} जी</h1><p class="mut">जो आपने चुना था, वही लिखिए।</p><p class="mut" style="margin-top:8px">${esc(RQT2[x.recQ]||'आपका जवाब')}</p><input id="a1" type="text" placeholder="जवाब" autocomplete="off"><p class="mut" style="margin-top:8px">आपका जन्म-वर्ष</p><input id="a2" type="tel" inputmode="numeric" maxlength="4" placeholder="जैसे 2001" autocomplete="off"><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="recNext()">आगे →</button><button class="lnk" onclick="go('login')">← वापस</button><p class="note">जवाब याद न हों तो सर/मैम से कहिए, वे नया निशान बनवा देंगे।</p>`;
   if(S.rs==='ans')return `<div class="card"><h1>कोई बात नहीं, ${esc(x.firstName)} जी</h1><p class="mut">जो गुप्त जवाब आपने चुने थे, वही लिखिए।</p><input id="a1" type="text" placeholder="आपका गुप्त शब्द" autocomplete="off"><p class="mut" style="margin-top:12px">${esc(RQT[x.recQ]||'आपका चुना हुआ सवाल')}</p><input id="a2" type="text" placeholder="जवाब" autocomplete="off"><p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="recNext()">आगे →</button><button class="lnk" onclick="go('login')">← वापस</button><p class="note">जवाब याद न हों तो सर/मैम से कहिए, वे नया निशान बनवा देंगे।</p>`;
   if(S.rs==='secret')return `<div class="card"><h2>नया ${x.authType==='color'?'रंग निशान':'PIN'} बनाइए</h2>${secretHTML(x.authType)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="recSecret()">आगे →</button>`;
   return `<div class="card"><h2>एक बार फिर वही नया ${x.authType==='color'?'निशान':'PIN'}</h2>${secretHTML(x.authType)}<p class="fb err" id="fb">${esc(S.msg)}</p></div><button class="btn" onclick="recFinish()">पूरा करें ✔</button>`;
@@ -412,6 +414,10 @@ bye(){return `<div class="card"><h1>कल मिलते हैं, ${first()}
 /* ===== क्रियाएँ ===== */
 const RQ=[['food','आपका पसंदीदा खाना कौन-सा है?'],['nick','घर में आपको किस नाम से बुलाते हैं?'],['school','आपके पहले स्कूल का नाम?'],['friend','सबसे अच्छे दोस्त का पहला नाम?']];
 const RQT={};RQ.forEach(r=>RQT[r[0]]=r[1]);
+const RQ2=[['m:father','पिता का नाम'],['m:village','अपने गाँव या मोहल्ले का नाम'],['m:friend','सबसे अच्छे दोस्त का पहला नाम'],['m:food','आपका पसंदीदा खाना'],['m:nick','घर में आपको किस नाम से बुलाते हैं?']];
+const RQT2={mother:'आपकी माँ का नाम'};RQ2.forEach(r=>RQT2[r[0]]=r[1]);
+const YR=/^(19[4-9][0-9]|20[01][0-9])$/;
+function setAlt(){S.altq=true;S.msg='';render()}
 const LEAVE=['बीमारी','घर का काम / खेती','शादी / त्योहार','परीक्षा या दूसरा काम','दूसरी वजह'];
 const COLORS=[['लाल','#dc2626'],['नीला','#2563eb'],['हरा','#16a34a'],['पीला','#eab308'],['नारंगी','#ea580c'],['बैंगनी','#7c3aed'],['गुलाबी','#ec4899'],['भूरा','#78350f']];
 /* पासवर्ड भरने का हिस्सा: PIN बॉक्स या 4 रंग */
@@ -428,13 +434,15 @@ function showMsg(t,err){S.msg=t;const f=$('#fb');if(f){f.textContent=t;f.classNa
 function rememberTok(tok,id){S.tok=tok;if(S.rem){store.set('fea_tok',tok);store.set('fea_id',id)}else{store.set('fea_tok','');store.set('fea_id','')}}
 
 async function doLookup(){
-  const raw=($('#mob').value||'').replace(/\D/g,'');const m=raw.slice(-10);
-  if(m.length!==10){S.msg='कृपया 10 अंकों का मोबाइल नंबर लिखिए।';S.mobile=raw;return render()}
-  S.mobile=m;store.set('fea_mob',m);$('#fb').textContent='देख रहा हूँ…';$('#fb').classList.remove('err');
-  const r=await api('lookup',{mobile:m});
+  const raw=($('#mob').value||'').replace(/\D/g,'');S.mobile=raw;
+  const isId=raw.length===6||raw.length===8,isMob=raw.length>=10;
+  if(!isId&&!isMob){S.msg='6 या 8 अंकों की ID, या 10 अंकों का मोबाइल नंबर लिखिए।';return render()}
+  const m=raw.slice(-10);S.viaId=isId;$('#fb').textContent='देख रहा हूँ…';$('#fb').classList.remove('err');
+  const r=await api('lookup',isId?{sid:raw}:{mobile:m});
   if(r.offline||r.ok===false){S.msg='इंटरनेट या सर्वर की दिक्कत है। थोड़ी देर बाद फिर कोशिश कीजिए।';return render()}
   S.msg='';
-  if(!r.found)return go('register');
+  if(!r.found){if(isId){S.msg='यह ID नहीं मिली। ID न हो तो अपना मोबाइल नंबर लिखिए।';return render()}return go('register')}
+  if(!isId){S.mobile=m;store.set('fea_mob',m)}
   S.people=r.people;
   if(r.people.length===1)return choose(0);
   go('who');
@@ -442,8 +450,9 @@ async function doLookup(){
 function choose(i){
   S.pid=S.people[i];S.msg='';S.err=false;
   if(S.pid.hasAuth)return go('login');
-  S.su='method';go('setup');
+  S.su=S.viaId?'mobile':'method';go('setup');
 }
+function suMobile(){const m=(($('#vm')||{}).value||'').replace(/\D/g,'').slice(-10);if(!/^[6-9][0-9]{9}$/.test(m))return showMsg('कृपया 10 अंकों का सही मोबाइल नंबर लिखिए।',true);S.mobile=m;store.set('fea_mob',m);S.su='method';S.msg='';go('setup')}
 async function doRegister(){
   const n=($('#nm').value||'').trim();
   if(n.length<2){$('#fb').textContent='कृपया अपना नाम लिखिए।';return}
@@ -470,16 +479,18 @@ function setMethod(t){S.type=t;S.su='secret';S.msg='';go('setup')}
 function suNext(){const s=getSecret(S.type);if(!secretOK(S.type,s))return showMsg(S.type==='color'?'4 रंग चुनिए।':'कम से कम 4 अंक लिखिए।',true);S.sec=s;S.su='confirm';S.msg='';go('setup')}
 function suConfirm(){const s=getSecret(S.type);if(s!==S.sec){S.su='secret';S.sec='';S.msg='दोनों बार अलग आया। एक बार फिर से बनाइए।';return go('setup')}S.su='recovery';S.msg='';go('setup')}
 async function suFinish(){
-  const a1=($('#a1').value||'').trim(),a2=($('#a2').value||'').trim(),q=$('#q').value;
-  if(a1.length<3||a2.length<3)return showMsg('दोनों जवाब कम से कम 3 अक्षर के लिखिए।',true);
+  const a1=($('#a1').value||'').trim(),a2=($('#a2').value||'').trim(),q=S.altq?($('#q').value||'m:father'):'mother';
+  if(a1.length<3)return showMsg('जवाब कम से कम 3 अक्षर का लिखिए।',true);
+  if(!YR.test(a2))return showMsg('जन्म-वर्ष 4 अंकों में लिखिए (1940 से 2019 के बीच)।',true);
   showMsg('सेव कर रहा हूँ…');
   const r=await api('setAuth',{id:S.pid.id,mobile:S.mobile||store.get('fea_mob')||'',type:S.type,secret:S.sec,q:q,a1:a1,a2:a2,remember:S.rem});
-  if(!r||!r.ok){return showMsg(r&&r.offline?'इंटरनेट नहीं है।':r&&r.error==='nomobile'?'आपका मोबाइल नंबर अभी दर्ज नहीं है। अपने शिक्षक को बताइए, वे जोड़ देंगे।':r&&r.error==='none'?'यह मोबाइल नंबर इस नाम से नहीं मिला। एक बार फिर जाँचिए।':r&&r.error==='slow'?'थोड़ी देर बाद फिर कोशिश कीजिए।':'सेव नहीं हो पाया। फिर कोशिश कीजिए।',true)}
-  S.pid.hasAuth=true;S.pid.authType=S.type;S.pid.recQ=q;S.sec='';
+  if(!r||!r.ok){return showMsg(r&&r.offline?'इंटरनेट नहीं है।':r&&r.error==='nomobile'?'आपका मोबाइल नंबर अभी दर्ज नहीं है। अपने शिक्षक को बताइए, वे जोड़ देंगे।':r&&r.error==='none'?'यह मोबाइल नंबर इस ID/नाम से नहीं मिला। एक बार फिर जाँचिए।':r&&r.error==='slow'?'थोड़ी देर बाद फिर कोशिश कीजिए।':'अभी नहीं हो पाया। फिर कोशिश कीजिए।',true)}
+  S.pid.hasAuth=true;S.pid.authType=S.type;S.pid.recQ=q;S.sec='';S.altq=false;
   rememberTok(r.token,S.pid.id);S.stu=r.student;S.msg='';flush();enter();
 }
 function startRecover(){S.rs='ans';S.msg='';go('recover')}
-function recNext(){const a1=($('#a1').value||'').trim(),a2=($('#a2').value||'').trim();if(a1.length<2||a2.length<2)return showMsg('दोनों जवाब लिखिए।',true);S.ra1=a1;S.ra2=a2;S.rs='secret';S.msg='';go('recover')}
+function recNew(){const q=String((S.pid&&S.pid.recQ)||'');return q==='mother'||/^m:/.test(q)}
+function recNext(){const a1=($('#a1').value||'').trim(),a2=($('#a2').value||'').trim();if(recNew()){if(a1.length<3||!YR.test(a2))return showMsg('जवाब और 4 अंकों का जन्म-वर्ष (जैसे 2001) लिखिए।',true)}else if(a1.length<2||a2.length<2)return showMsg('दोनों जवाब लिखिए।',true);S.ra1=a1;S.ra2=a2;S.rs='secret';S.msg='';go('recover')}
 function recSecret(){const s=getSecret(S.pid.authType);if(!secretOK(S.pid.authType,s))return showMsg(S.pid.authType==='color'?'4 रंग चुनिए।':'कम से कम 4 अंक लिखिए।',true);S.sec=s;S.rs='again';S.msg='';go('recover')}
 async function recFinish(){
   const s=getSecret(S.pid.authType);
@@ -505,7 +516,7 @@ async function openHome(){
   go('home');
 }
 function nextDay(){
-  const all=S.sab.days,done=new Set(S.sab.done||[]),cd=S.sab.classDay||0;
+  const all=S.sab.days||[],done=new Set(S.sab.done||[]),cd=S.sab.classDay||0;
   const pend=all.filter(d=>!done.has(d.d));
   let day=pend.find(d=>!cd||d.d<=cd)||null;
   let note='';
@@ -1231,7 +1242,7 @@ function spAsk(){
 }
 function spQSay(){bkSay(S.sp.qs[S.sp.i][0])}
 function spMic(){bkListen('spl',t=>{if(t){$('#spa').value=t}})}
-function spExit(){try{speechSynthesis.cancel();window.__rec&&window.__rec.abort()}catch(e){}openSpeakHome()}
+function spExit(){try{speechSynthesis.cancel();window.__rec&&window.__rec.abort()}catch(e){}openHome()}
 const PRAISE=['Great job!','Well done!','Very good!','Nice answer!','Excellent!','Good speaking!'];
 async function spSend(){
   const P_=S.sp;if(P_.busy)return;const ta=$('#spa'),a=(ta.value||'').trim();
@@ -1271,7 +1282,7 @@ async function spNext(){
   go('spsum');setTimeout(()=>{try{confetti()}catch(e){}},200);
 }
 SCREEN.spsum=function(){const s=S.spsum;
-  return `<div class="card"><h1>🎉 ${T8('बधाई','Congratulations')}, ${first()}!</h1><p>${T8('आज आपने बोलने का अच्छा अभ्यास किया।','You did good speaking practice today.')}</p><p class="mut">${T8('विषय:','Topic:')} ${esc(s.title)}</p>${s.notes.length?`<h3>📝 ${T8('आपके नोट्स','Your notes')}</h3>${s.notes.map(n=>`<div class="reply" style="margin:6px 0"><span class="mut">${esc(n.q)}</span><br>${n.a?T8('आपने:','You said:')+' '+esc(n.a)+'<br>':''}<b>${esc(n.f||n.s)}</b>${n.t?'<br><span class="hl">'+esc(n.t)+'</span>':''}</div>`).join('')}<p class="mut">${T8('ये नोट्स "मेरे नोट्स" में भी रखे गए हैं।','These are also saved in "My notes".')}</p>`:`<p>${T8('कोई ग़लती नहीं, शानदार! 🌟','No mistakes, brilliant! 🌟')}</p>`}<div class="stack"><button class="btn" onclick="openSpeakHome()">${T8('और अभ्यास','More practice')}</button><button class="btn sec" onclick="openNotes()">📝 ${T8('मेरे नोट्स','My notes')}</button><button class="btn sec" onclick="go('home')">${T8('घर चलिए','Go home')}</button></div></div>`};
+  return `<div class="card"><h1>🎉 ${T8('बधाई','Congratulations')}, ${first()}!</h1><p>${T8('आज आपने बोलने का अच्छा अभ्यास किया।','You did good speaking practice today.')}</p><p class="mut">${T8('विषय:','Topic:')} ${esc(s.title)}</p>${s.notes.length?`<h3>📝 ${T8('आपके नोट्स','Your notes')}</h3>${s.notes.map(n=>`<div class="reply" style="margin:6px 0"><span class="mut">${esc(n.q)}</span><br>${n.a?T8('आपने:','You said:')+' '+esc(n.a)+'<br>':''}<b>${esc(n.f||n.s)}</b>${n.t?'<br><span class="hl">'+esc(n.t)+'</span>':''}</div>`).join('')}<p class="mut">${T8('ये नोट्स "मेरे नोट्स" में भी रखे गए हैं।','These are also saved in "My notes".')}</p>`:`<p>${T8('कोई ग़लती नहीं, शानदार! 🌟','No mistakes, brilliant! 🌟')}</p>`}<div class="stack"><button class="btn" onclick="openSpeakHome()">${T8('और अभ्यास','More practice')}</button><button class="btn sec" onclick="openNotes()">📝 ${T8('मेरे नोट्स','My notes')}</button><button class="btn sec" onclick="go('home')">${T8('घर चलिए','Go home')}</button><button class="lnk" onclick="go('spkhome')">${T8('दूसरा विषय चुनिए','Choose another topic')}</button></div></div>`};
 /* ---- आज का मन ---- */
 const MOOD8=[['😄','बहुत अच्छा','Very good','g'],['🙂','ठीक है','Fine','g'],['😐','सामान्य','Okay','g'],['😕','थोड़ा भारी','A bit heavy','m'],['😔','अच्छा नहीं','Not good','m']];
 const MOODQ8=[['पढ़ाई','Studies','पढ़ाई'],['घर की बातें','Things at home','घर'],['पैसे की चिंता','Money worries','पैसे'],['दोस्त/साथी','Friends','दोस्त'],['कुछ ख़ास नहीं','Nothing special','कुछ नहीं']];
@@ -1327,6 +1338,7 @@ function showMenu(){
   <button class="opt" onclick="closeOv();openNotes()">📝 My Notes</button>
   <button class="opt" onclick="closeOv();openSpeakHome()">🎤 AI Speaking Practice</button>
   <button class="opt" onclick="closeOv();showEtc()">⋯ Etc</button>
+  <button class="lnk" onclick="closeOv();logout()">🚪 ${T8('बाहर जाइए','Sign out')}</button>
   <button class="lnk" onclick="closeOv()">${T8('बंद करें','Close')}</button></div></div>`;
   document.body.appendChild(o);translateDOM(o);
 }
@@ -1571,8 +1583,7 @@ SCREEN.qsum=function(){
   const Q=S.qp,s=Q.sum;if(Q.pl)return _qsum13();
   const ns=nextStep(),wrong=(Q.res||[]).some(x=>!x.ok),pause=(S.rn||0)%4===0&&S.rn>0;
   return `<div class="card"><h1>${T8('बहुत बढ़िया','Very good')}, ${first()} ${T8('जी','')}! 🎉</h1><p>${T8('आज का अभ्यास पूरा हुआ।','Today’s practice is done.')}</p>${s.up?`<p class="done">${T8('आपका अभ्यास स्तर बढ़ गया ⬆️','Your practice level went up ⬆️')}</p>`:s.down?`<p class="mut">${T8('अगली बार थोड़े आसान सवाल मिलेंगे, आराम से।','Next time the questions will be a little easier.')}</p>`:''}${pause?`<p>☕ ${T8('थोड़ा पानी पी लीजिए 😊 फिर आगे बढ़ते हैं।','Have some water 😊 then we continue.')}</p>`:''}${mainLine()}</div>
-  <button class="btn" onclick="${ns[1]}">${ns[0]} →</button>
-  ${ns[1]==='startPractice()'?'':`<button class="btn sec" onclick="startPractice()">${T8('एक और अभ्यास','One more practice')}</button>`}
+  <button class="btn" onclick="startPractice()">🎯 ${T8('एक और अभ्यास','One more practice')} →</button>
   ${wrong?`<button class="btn sec" onclick="openNotes()">📝 ${T8('मेरे नोट्स','My notes')}</button>`:''}
   <button class="lnk" onclick="go('home')">${T8('घर वापस','Back home')}</button>`};
 const _home13=SCREEN.home;
@@ -1630,9 +1641,9 @@ function tNudge(){const d=tGet(),ks=['g','r','s','t'],tot=d.g+d.r+d.s+d.t;if(tot
   if(mx===mn||d[mn]>=d[mx]*0.6)return T8('आज का दिन अच्छा रहा। कल थोड़ा और सीखेंगे 🌸','Today went well. We will learn a little more tomorrow 🌸');
   return T8('आज आपने ‘'+TNAME[mx][0]+'’ ज़्यादा किया, ‘'+TNAME[mn][0]+'’ कम। कल ‘'+TNAME[mn][0]+'’ वाला एक छोटा क़दम करें?','Today you did more '+TNAME[mx][1]+' and less '+TNAME[mn][1]+'. Shall we take a small step in '+TNAME[mn][1]+' tomorrow?')}
 const _home14=SCREEN.home;
-SCREEN.home=function(){let h=_home14();try{const d=tGet();if(d.g+d.r+d.s+d.t>=600){const n=tNudge();if(n)h=h.replace('</h1>','</h1><p class="mut" style="margin:4px 0">'+esc(n)+'</p>')}}catch(e){}return h};
+SCREEN.home=function(){return _home14()};
 const _bye14=SCREEN.bye;
-SCREEN.bye=function(){trainFlush(true);skFlush();let h=_bye14();try{const n=tNudge();if(n)h=h.replace('<button class="btn"','<p class="mut">'+esc(n)+'</p><button class="btn"')}catch(e){}return h};
+SCREEN.bye=function(){trainFlush(true);skFlush();return _bye14()};
 const _lo14=logout;logout=function(){trainFlush(true);skFlush();_lo14()};
 
 /* ===== v15 (चरण 2): Training सेक्शन और चार हिस्से ===== */
@@ -1674,7 +1685,7 @@ const _qsum15=SCREEN.qsum;
 SCREEN.qsum=function(){let h=_qsum15();if(!(S.qp&&S.qp.pl))h=h.replace('<button class="lnk"','<button class="lnk" onclick="openTrain()">🏋 '+T8('आज का छोटा काम','Today’s small task')+'</button><button class="lnk"');return h};
 
 /* ===== v16 · बैच A: संस्करण · अनूठा कोड · गड़बड़ बताइए · टाइप करने का विकल्प ===== */
-const APP_BUILD=175,APP_VER='17.5';
+const APP_BUILD=176,APP_VER='17.6';
 function newWid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 /* हर लिखाई पर अनूठा कोड: दोबारा भेजने पर भी वही कोड, ताकि Sheet में दोहरी पंक्ति न बने */
 const _send16=send;
@@ -2037,6 +2048,20 @@ function rdFinish(){const r=S.fun.read[S.rd.i],d=rdDoneSet();d.add(r[0]);store.s
   S.rd.min=Math.max(1,Math.ceil((Date.now()-(S.rd.t0||Date.now()))/60000));send('saveProgress',{id:S.stu.id,lesson:'पढ़ना: '+r[2],score:0,minutes:S.rd.min});go('rddone')}
 SCREEN.rddone=function(){const m=S.rd&&S.rd.min||1;return `<div class="card" style="text-align:center"><svg class="ring" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="rg" cx="60" cy="60" r="52" fill="none" stroke="var(--pri)" stroke-width="10" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" transform="rotate(-90 60 60)"/><text x="60" y="70" text-anchor="middle" font-size="36" fill="var(--pri)">✓</text></svg><h1>${T8('बहुत बढ़िया पढ़ा, '+first()+' जी','Nicely read, '+first())}</h1><p class="mut">${m} ${T8('मिनट','min')}</p></div><button class="btn" onclick="openRead()">${T8('दूसरी कहानी →','Another story →')}</button><button class="btn sec" onclick="go('home')">${T8('घर वापस','Back home')}</button>`};
 
+
+/* ===== v17.6: सीधा बोलना · बाहर जाइए · अपने-आप आगे ===== */
+const _osd176=openSpeakHome;openSpeakHome=async function(){await _osd176();if(S.stage==='spkhome'&&S.spl&&S.spl.length){try{await startSpeak(spToday()[0])}catch(e){}}};
+const _h176=SCREEN.home;SCREEN.home=function(){const h=_h176.apply(this,arguments);return h+`<button class="lnk" onclick="logout()">🚪 ${T8('बाहर जाइए','Sign out')}</button>`};
+function autoClear(){if(S.auto){clearTimeout(S.auto);S.auto=null}}
+function autoStop(){autoClear();const e=document.getElementById('auto');if(e)e.remove()}
+function autoOn(){return !(S.rn&&S.rn%4===0)&&actMin()<30}
+function autoHint(h){return autoOn()?h+`<p class="mut" id="auto">${T8('अगला अपने-आप शुरू होगा…','The next one starts by itself…')} <button class="lnk" style="display:inline;width:auto;min-height:48px" onclick="autoStop()">⏸ ${T8('रुकिए','Pause')}</button></p>`:h}
+const _qs176=SCREEN.qsum;SCREEN.qsum=function(){const h=_qs176();return S.qp&&S.qp.pl?h:autoHint(h)};
+const _dd176=SCREEN.daydone;SCREEN.daydone=function(){return autoHint(_dd176())};
+const _go176=go;go=function(s){autoClear();_go176(s);
+  if(!autoOn())return;
+  if(s==='qsum'&&S.qp&&!S.qp.pl)S.auto=setTimeout(()=>{S.auto=null;if(S.stage==='qsum'&&!document.hidden)window.startPractice()},S.autoMs||5000);
+  else if(s==='daydone')S.auto=setTimeout(()=>{S.auto=null;if(S.stage!=='daydone'||document.hidden)return;let nx=null;try{nx=nextDay()}catch(e){}if(nx&&nx.day)window.startDay(nx.day.d)},S.autoMs||5000)};
 (async function init(){
   const t=store.get('fea_tok'),id=store.get('fea_id');
   if(!S.lang&&t&&id){S.lang='hi';store.set('fea_lang','hi')}
