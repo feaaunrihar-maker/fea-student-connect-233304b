@@ -1685,7 +1685,7 @@ const _qsum15=SCREEN.qsum;
 SCREEN.qsum=function(){let h=_qsum15();if(!(S.qp&&S.qp.pl))h=h.replace('<button class="lnk"','<button class="lnk" onclick="openTrain()">🏋 '+T8('आज का छोटा काम','Today’s small task')+'</button><button class="lnk"');return h};
 
 /* ===== v16 · बैच A: संस्करण · अनूठा कोड · गड़बड़ बताइए · टाइप करने का विकल्प ===== */
-const APP_BUILD=177,APP_VER='17.7';
+const APP_BUILD=179,APP_VER='17.8';
 function newWid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 /* हर लिखाई पर अनूठा कोड: दोबारा भेजने पर भी वही कोड, ताकि Sheet में दोहरी पंक्ति न बने */
 const _send16=send;
@@ -2073,6 +2073,7 @@ const _go176=go;go=function(s){autoClear();_go176(s);
 .btn.sec{background:var(--secbg);color:var(--secink);border:0;box-shadow:0 4px 0 var(--secsh)}
 :root[data-theme="pink"] .btn.sec,:root[data-theme="blue"] .btn.sec,:root[data-theme="green"] .btn.sec{border:2px solid var(--pri);box-shadow:none}
 .opt{border-bottom-width:4px;border-radius:16px}
+.tb{min-width:48px;min-height:48px;padding:6px}
 .wchip{display:inline-block;min-height:48px;min-width:48px;padding:10px 14px;margin:4px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:600;cursor:pointer}
 .wchip:disabled{opacity:.6}
 .qans{display:flex;flex-wrap:wrap;min-height:64px;padding:4px;margin-bottom:10px;border-bottom:2px solid var(--line)}
@@ -2120,11 +2121,11 @@ const _qs177=SCREEN.qsum;SCREEN.qsum=function(){let h=_qs177.apply(this,argument
   return h};
 
 /* Daily Check-in: व्यस्तता के बाद "क्या मदद करेगा?" (गिनती नहीं, दोष नहीं) */
-const SUP=[['⏰','समय बदलना','m','ठीक है, हम समय का कोई आसान रास्ता निकालेंगे।'],['🤝','साथी के साथ पढ़ना','m','अच्छा विचार। साथ पढ़ना आसान हो जाता है।'],['📘','छूटा हुआ पाठ पकड़ना','m','ज़रूर। छोटे-छोटे हिस्सों में पकड़ लेंगे।'],['💬','शिक्षक से बात करना','h','ठीक है। आपके शिक्षक आपसे आराम से बात करेंगे।']];
+const SUP=[['⏰','समय बदलना','m','ठीक है, हम समय का कोई आसान रास्ता निकालेंगे।','Change my class timing','Okay, we will find an easy way around the timing.'],['🤝','साथी के साथ पढ़ना','m','अच्छा विचार। साथ पढ़ना आसान हो जाता है।','Study with a partner','Good idea. Studying together makes it easier.'],['📘','छूटा हुआ पाठ पकड़ना','m','ज़रूर। छोटे-छोटे हिस्सों में पकड़ लेंगे।','Catch up on a lesson','Sure. We will catch up in small parts.'],['💬','शिक्षक से बात करना','h','ठीक है। आपके शिक्षक आपसे आराम से बात करेंगे।','Talk to my teacher','Okay. Your teacher will talk with you calmly.']];
 function supPick(i){S.sup=SUP[i];saveCare('support','आगे पढ़ाई में क्या मदद करेगा?',SUP[i][1],SUP[i][2]);render()}
 const _oc177=openCheckin;openCheckin=function(){S.sup=null;_oc177()};
 const _ab177=SCREEN.absr;SCREEN.absr=function(){const h=_ab177.apply(this,arguments);if(!S.picked)return h;
-  const add=S.sup?`<div class="card"><div class="reply">${esc(S.sup[3])}</div></div>`:`<div class="card"><p>${T8('आगे पढ़ाई में सबसे ज़्यादा क्या मदद करेगा?','What would help your learning most from here?')}</p><div class="stack">${SUP.map((a,i)=>`<button class="opt" onclick="supPick(${i})">${a[0]} ${esc(T8(a[1],a[1]))}</button>`).join('')}</div></div>`;
+  const add=S.sup?`<div class="card"><div class="reply">${esc(T8(S.sup[3],S.sup[5]))}</div></div>`:`<div class="card"><p>${T8('आगे पढ़ाई में सबसे ज़्यादा क्या मदद करेगा?','What would help your learning most from here?')}</p><div class="stack">${SUP.map((a,i)=>`<button class="opt" onclick="supPick(${i})">${a[0]} ${esc(T8(a[1],a[4]))}</button>`).join('')}</div></div>`;
   return h.replace('<button class="btn"',add+'<button class="btn"')};
 
 /* Etc और होम: सामान्य/मज़ेदार, Hi/Hello चालू-बंद */
@@ -2134,6 +2135,40 @@ const _se177=showEtc;showEtc=function(){_se177();const st=document.querySelector
   const th=[...st.children].find(x=>/🎨/.test(x.textContent));if(th){st.insertBefore(a,th);st.insertBefore(g,th)}else{st.appendChild(a);st.appendChild(g)}};
 const _h177=SCREEN.home;SCREEN.home=function(){const h=_h177.apply(this,arguments);return h+`<button class="lnk" onclick="setMode(funOn()?'n':'f');render()">🎮 ${funOn()?T8('सामान्य तरीका','Normal style'):T8('मज़ेदार तरीका आज़माइए','Try the fun style')}</button>`};
 
+/* ===== v17.7.1: 100-विद्यार्थी जाँच के सुधार ===== */
+rdSay=async function(k){if(!S.rd)return;rdStop();const R=S.rd,t=++R.run;rdHi(k);await rdSayP(k);if(S.rd===R&&t===R.run)rdOn(null)};
+rdAll=async function(){if(!S.rd)return;rdStop();const R=S.rd,t=++R.run,ss=rdSents();
+  for(let k=0;k<ss.length;k++){if(S.rd!==R||t!==R.run||S.stage!=='reader')return;rdHi(k);await rdSayP(k);if(S.rd!==R||t!==R.run)return;await new Promise(r=>setTimeout(r,350))}
+  if(S.rd===R&&t===R.run&&S.stage==='reader'){rdHi(-1);rdQuiz()}};
+const _spb177=spBub;spBub=function(w,h){const d=_spb177(w,h);if(d&&S.lang==='en')d.querySelectorAll('.hl').forEach(e=>{const t=e.textContent;if(!/[\u0900-\u097F]/.test(t))return;const b=document.createElement('button');b.className='lnk';b.style.cssText='min-height:48px;display:inline-block;width:auto;padding:10px 8px';b.textContent='Show in Hindi';b.onclick=()=>{const x=document.createElement('span');x.className='hl';x.textContent=t;b.replaceWith(x)};e.replaceWith(b)});return d};
+(function(){const s=document.createElement('style');s.textContent='.lnk,.how .lnk{min-height:48px!important}.bub button{min-height:48px;padding:10px 14px}';document.body.appendChild(s)})();
+Object.assign(EN,{'अपनी ID (6 या 8 अंक) लिखिए। ID न हो तो अपना मोबाइल नंबर (10 अंक) लिखिए।':'Write your ID (6 or 8 digits). If you have no ID, write your mobile number (10 digits).','6 या 8 अंकों की ID, या 10 अंकों का मोबाइल नंबर लिखिए।':'Write a 6 or 8 digit ID, or a 10 digit mobile number.','यह ID नहीं मिली। ID न हो तो अपना मोबाइल नंबर लिखिए।':'This ID was not found. If you have no ID, write your mobile number.','ID या मोबाइल नंबर':'ID or mobile number'});
+
+/* ===== v17.8: दोहराव-सीढ़ी (1→3→7→15→30 दिन) · "मेरा वादा" (My Notes में) ===== */
+const MQ_LAD=[1,3,7,15,30];
+function mqStage(v){return v?(v.length>2?v[2]:(v[0]===1?1:0)):0}
+function mqDueDay(v){return v.length>3?v[3]:v[1]+7}
+mqSet=function(q,ok){const d=mqGet(),k=mqKey(q),t=mqDay(),p=d[k];
+  if(ok){const ps=mqStage(p);if(p&&p[0]===1&&t<mqDueDay(p)){d[k]=[1,p[1],ps,mqDueDay(p)]}else{const s=Math.min(ps+1,5);d[k]=[1,t,s,t+MQ_LAD[s-1]]}}
+  else d[k]=[0,t,0,t];
+  const ks=Object.keys(d);if(ks.length>1500)ks.sort((a,b)=>d[a][1]-d[b][1]).slice(0,ks.length-1500).forEach(x=>delete d[x]);store.set(mqK(),JSON.stringify(d))};
+mqMastered=function(q,d){const v=d[mqKey(q)];return !!v&&v[0]===1&&mqDay()<mqDueDay(v)};
+function mqDue(d){if(!S.bank||!S.bank.qs)return[];const t=mqDay(),o=[];S.bank.qs.forEach(q=>{const v=d[mqKey(q)];if(v&&v[0]===1&&mqStage(v)>=1&&t>=mqDueDay(v)&&qOk(q))o.push([mqDueDay(v),q])});o.sort((a,b)=>a[0]-b[0]);return o.map(x=>x[1])}
+const _pq178=pickQ;pickQ=function(lvl,used,seen){
+  if(!used.size)S._dueN=0;
+  if(used.size%2===0&&(S._dueN||0)<4){const uk=new Set();used.forEach(id=>{const x=S.bank.qs.find(y=>y.id===id);if(x)uk.add(mqKey(x))});
+    const c=mqDue(mqGet()).filter(x=>!used.has(x.id)&&!uk.has(mqKey(x)));if(c.length){S._dueN=(S._dueN||0)+1;return c[0]}}
+  {const ex=new Set(used);mqDue(mqGet()).forEach(x=>ex.add(x.id));const r=_pq178(lvl,ex,seen);if(r)return r}
+  return _pq178(lvl,used,seen)};
+function promiseGet(){try{return JSON.parse(store.get('fea_pr_'+uidK())||'null')}catch(e){return null}}
+function promiseSave(){const v=[...document.querySelectorAll('.prm')].map(e=>String(e.value||'').trim().slice(0,200));if(!v.some(Boolean))return;
+  store.set('fea_pr_'+uidK(),JSON.stringify(v));S._prE=0;try{if(S.stu&&S.stu.id)saveCare('promise','wish|change|30days',v.join(' | '),'l')}catch(e){}go('notes')}
+function promiseEdit(){S._prE=1;go('notes')}
+function promiseCard(){const v=promiseGet(),Q=[T8('मैं क्या सीखना चाहता/चाहती हूँ?','What do I want to learn?'),T8('मैं क्या बदलना चाहता/चाहती हूँ?','What do I want to change?'),T8('अगले 30 दिनों में मैं कौन-सी एक चीज़ सुधारूँगा/सुधारूँगी?','One thing I will improve in the next 30 days?')];
+  const bs='style="min-height:48px"';
+  if(v&&!S._prE)return `<div class="card" id="prm"><h1>🌱 ${T8('मेरा वादा','My promise')}</h1>${v.map((x,i)=>x?`<p class="mut" style="margin:8px 0 0">${esc(Q[i])}</p><p style="margin:2px 0 0"><b>${esc(x)}</b></p>`:'').join('')}<button class="lnk" ${bs} onclick="promiseEdit()">✏️ ${T8('बदलिए','Edit')}</button></div>`;
+  return `<div class="card" id="prm"><h1>🌱 ${T8('मेरा वादा','My promise')}</h1><p class="mut">${T8('छोटे वाक्य लिखिए। मन न हो तो छोड़ दीजिए।','Write a few short lines. Skip if you like.')}</p>${Q.map((q,i)=>`<label class="mut" style="display:block;margin-top:10px">${esc(q)}</label><input class="prm" maxlength="200" style="width:100%;min-height:48px;font-size:16px;padding:8px 10px;box-sizing:border-box" value="${esc((v&&v[i])||'')}">`).join('')}<button class="btn" ${bs} onclick="promiseSave()">${T8('सेव कीजिए','Save')}</button></div>`}
+const _nt178=SCREEN.notes;SCREEN.notes=function(){return promiseCard()+_nt178()};
 (async function init(){
   const t=store.get('fea_tok'),id=store.get('fea_id');
   if(!S.lang&&t&&id){S.lang='hi';store.set('fea_lang','hi')}
