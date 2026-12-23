@@ -2169,6 +2169,18 @@ function promiseCard(){const v=promiseGet(),Q=[T8('मैं क्या सी
   if(v&&!S._prE)return `<div class="card" id="prm"><h1>🌱 ${T8('मेरा वादा','My promise')}</h1>${v.map((x,i)=>x?`<p class="mut" style="margin:8px 0 0">${esc(Q[i])}</p><p style="margin:2px 0 0"><b>${esc(x)}</b></p>`:'').join('')}<button class="lnk" ${bs} onclick="promiseEdit()">✏️ ${T8('बदलिए','Edit')}</button></div>`;
   return `<div class="card" id="prm"><h1>🌱 ${T8('मेरा वादा','My promise')}</h1><p class="mut">${T8('छोटे वाक्य लिखिए। मन न हो तो छोड़ दीजिए।','Write a few short lines. Skip if you like.')}</p>${Q.map((q,i)=>`<label class="mut" style="display:block;margin-top:10px">${esc(q)}</label><input class="prm" maxlength="200" style="width:100%;min-height:48px;font-size:16px;padding:8px 10px;box-sizing:border-box" value="${esc((v&&v[i])||'')}">`).join('')}<button class="btn" ${bs} onclick="promiseSave()">${T8('सेव कीजिए','Save')}</button></div>`}
 const _nt178=SCREEN.notes;SCREEN.notes=function(){return promiseCard()+_nt178()};
+/* ===== v17.8b: Daily Check-in — हल्की याद (छोड़ने योग्य), चिप सिर्फ़ अंतराल पर, सीख My Notes में ===== */
+function rfGet(){try{return JSON.parse(store.get('fea_rf_'+uidK())||'[]')||[]}catch(e){return[]}}
+function recallSave(){const e=document.getElementById('rcl'),v=String(e&&e.value||'').trim().slice(0,200);if(!v)return recallSkip();
+  const L=rfGet();L.push([todayK(),v]);store.set('fea_rf_'+uidK(),JSON.stringify(L.slice(-30)));openMood()}
+function recallSkip(){openMood()}
+SCREEN.recall=function(){const d=(S.sab&&S.sab.done)||[],last=d.length?d[d.length-1]:null;
+  return `<div class="card" id="recall"><h1>📖 ${T8('आज / पिछले दिन आपने क्या पढ़ा?','What did you learn today or last time?')}</h1>${last?`<p class="mut">${T8('पिछला पूरा हुआ','Last finished')}: Day ${Number(last)}</p>`:''}<p class="mut">${T8('एक छोटा वाक्य काफ़ी है। मन न हो तो छोड़िए।','One short line is enough. Skip if you like.')}</p><input id="rcl" class="rcl" maxlength="200" style="width:100%;min-height:48px;font-size:16px;padding:8px 10px;box-sizing:border-box"><button class="btn rcl" style="min-height:48px" onclick="recallSave()">${T8('सेव कीजिए','Save')}</button><button class="lnk rcl" style="min-height:48px" onclick="recallSkip()">${T8('छोड़िए','Skip')}</button></div>`};
+const _oc178=openCheckin;openCheckin=function(){if(tier()==='away')return _oc178();S.sup=null;S.stage='recall';go('recall')};
+const _ap178=absPick;absPick=function(i){if(S.picked)return;_ap178(i)};
+const _nt178b=SCREEN.notes;SCREEN.notes=function(){const L=rfGet().slice(-5).reverse();
+  const c=L.length?`<div class="card" id="rfn"><h1>📖 ${T8('मेरी सीख','What I learnt')}</h1>${L.map(x=>`<p style="margin:8px 0 0">${esc(x[1])}</p>`).join('')}</div>`:'';
+  return c+_nt178b()};
 (async function init(){
   const t=store.get('fea_tok'),id=store.get('fea_id');
   if(!S.lang&&t&&id){S.lang='hi';store.set('fea_lang','hi')}
