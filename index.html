@@ -1343,7 +1343,7 @@ function showMenu(){
   document.body.appendChild(o);translateDOM(o);
 }
 function showEtc(){
-  const m=store.get('fea_mus')!=='0',am=store.get('fea_am')!=='0';
+  const m=store.get('fea_mus')==='1',am=store.get('fea_am')!=='0';
   const o=document.createElement('div');o.id='ov';o.className='ov';
   const u='upi://pay?pa='+encodeURIComponent(CONFIG.UPI_ID||'')+'&pn='+encodeURIComponent(CONFIG.UPI_NAME||'BK')+'&cu=INR';
   o.innerHTML=`<div class="card"><h2>⋯ Etc</h2><div class="stack">
@@ -1685,7 +1685,7 @@ const _qsum15=SCREEN.qsum;
 SCREEN.qsum=function(){let h=_qsum15();if(!(S.qp&&S.qp.pl))h=h.replace('<button class="lnk"','<button class="lnk" onclick="openTrain()">🏋 '+T8('आज का छोटा काम','Today’s small task')+'</button><button class="lnk"');return h};
 
 /* ===== v16 · बैच A: संस्करण · अनूठा कोड · गड़बड़ बताइए · टाइप करने का विकल्प ===== */
-const APP_BUILD=179,APP_VER='17.8';
+const APP_BUILD=182,APP_VER='17.11';
 function newWid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 /* हर लिखाई पर अनूठा कोड: दोबारा भेजने पर भी वही कोड, ताकि Sheet में दोहरी पंक्ति न बने */
 const _send16=send;
@@ -2181,6 +2181,123 @@ const _ap178=absPick;absPick=function(i){if(S.picked)return;_ap178(i)};
 const _nt178b=SCREEN.notes;SCREEN.notes=function(){const L=rfGet().slice(-5).reverse();
   const c=L.length?`<div class="card" id="rfn"><h1>📖 ${T8('मेरी सीख','What I learnt')}</h1>${L.map(x=>`<p style="margin:8px 0 0">${esc(x[1])}</p>`).join('')}</div>`:'';
   return c+_nt178b()};
+/* ===== v17.8c: Check-in में एक छोटी "स्थिति" — सही/ग़लत नहीं; शिक्षक को चिंता + कार्य-योजना Sheet में ===== */
+const SITC=[
+['s1','क्लास के रास्ते में दोस्त बोला, "चलो आज घूमते हैं।"','On the way to class a friend says, "Let us hang out today."',[['क्लास चला जाऊँगा','I will go to class'],['थोड़ा घूमकर क्लास जाऊँगा','I will hang out a bit, then go to class'],['घूमने चला जाऊँगा','I will go hang out']]],
+['s2','अंग्रेज़ी बोलते समय ग़लती हुई और कुछ लोग हँस पड़े।','You made a mistake while speaking English and some people laughed.',[['फिर से कोशिश करूँगा','I will try again'],['थोड़ा चुप रहकर फिर बोलूँगा','I will stay quiet a bit, then speak'],['आगे बोलने से बचूँगा','I will avoid speaking next time']]],
+['s3','घर में काम बहुत है, पढ़ने का समय कम मिलता है।','There is a lot of work at home and little time to study.',[['रोज़ 10 मिनट निकाल लूँगा','I will make 10 minutes every day'],['जब समय मिलेगा तब पढ़ूँगा','I will study when I get time'],['शायद मुझसे नहीं हो पाएगा','Maybe I will not be able to do it']]],
+['s4','किसी ने कहा, "तुमसे अंग्रेज़ी नहीं होगी।"','Someone said, "You cannot learn English."',[['मैं करके दिखाऊँगा','I will show them I can'],['थोड़ा बुरा लगेगा, पर पढ़ता रहूँगा','It will hurt a little, but I will keep learning'],['शायद वह सही है','Maybe they are right']]],
+['s5','आज का पाठ बहुत कठिन लगा।','Today\'s lesson felt very hard.',[['दोबारा देखूँगा','I will look at it again'],['किसी से पूछूँगा','I will ask someone'],['छोड़कर कल देखूँगा','I will leave it and see tomorrow']]]];
+function SITC_ID(){return SITC[mqDay()%5][0]}
+function sitDue(){return !!(S.stu&&S.stu.id&&!S.stu.guest&&!S.guest&&store.get('fea_st_'+uidK())!==todayK())}
+function sitInit(){S.sit={i:mqDay()%5,order:shuffle([0,1,2]),done:false}}
+function sitDone(){store.set('fea_st_'+uidK(),todayK())}
+function sitPick(k){if(!S.sit||S.sit.done)return;S.sit.done=true;sitDone();const o=S.sit.order[k];
+  try{send('saveCounsel',{id:S.stu.id,theme:'situation',sit:SITC[S.sit.i][0],opt:o})}catch(e){}render()}
+function sitSkip(){sitDone();S.sit=null;go('home')}
+SCREEN.sit=function(){if(!S.sit)sitInit();const c=SITC[S.sit.i];
+  if(S.sit.done)return `<div class="card" id="sit"><h1>${T8('धन्यवाद','Thank you')}, ${first()} 😊</h1><p>${T8('बताने के लिए शुक्रिया। ऐसा सोचना बिल्कुल सामान्य है। चलिए थोड़ा सीखते हैं।','Thanks for sharing. Thinking this way is perfectly normal. Let us learn a little.')}</p></div><button class="btn" onclick="S.sit=null;startPractice()">▶ ${T8('सीखिए','Learn')}</button>`;
+  return `<div class="card" id="sit"><h1>💭 ${T8('एक छोटी बात','A small thought')}</h1><p>${esc(T8(c[1],c[2]))}</p><p class="mut">${T8('आप क्या करेंगे? कोई जवाब सही या ग़लत नहीं है।','What would you do? No answer is right or wrong.')}</p><div class="stack">${S.sit.order.map((o,k)=>`<button class="opt" style="min-height:48px" onclick="sitPick(${k})">${esc(T8(c[3][o][0],c[3][o][1]))}</button>`).join('')}</div></div><button class="lnk" style="min-height:48px" onclick="sitSkip()">${T8('छोड़िए','Skip')}</button>`};
+const _mw178=moodWhy;moodWhy=function(i){_mw178(i);if(sitDue()){S.sit=null;go('sit')}};
+/* ===== v17.9: कॉम्पैक्ट सवाल-कार्ड · EN/हिं + 🔊/🔕 कोने में · Fun Micro-Break · कोमल चाइम ===== */
+(function(){const s=document.createElement('style');s.textContent=`.how.min{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;padding:2px 8px;margin:0 0 6px;min-height:48px;cursor:pointer}.how.min .chip{flex:1;min-width:0;margin:0;padding:0;background:none;border:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.how.min .nt{display:none;flex-basis:100%;font-size:15px;padding:0 0 8px}.how.min.open{flex-wrap:wrap}.how.min.open .nt{display:block}.how.min .tq{min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--pri)}.how.min .lnk{min-height:48px!important;min-width:48px;padding:4px 8px!important;font-size:14px}#qchk{position:sticky;bottom:8px;z-index:3;width:100%}.fun .qans{min-height:52px;margin-bottom:6px}.fun .wchip{margin:3px;padding:8px 12px}.fun h2{margin:4px 0}.fun .mut{margin:2px 0}.tb.tg{font-size:14px;font-weight:700}#brk h2{font-size:22px}`;document.body.appendChild(s)})();
+const _ih179=injectHow;injectHow=function(){_ih179();const d=document.querySelector('#app .how');if(!d||d.classList.contains('min'))return;
+  d.classList.add('min');const l=d.querySelector('.lnk');if(l){l.style.minHeight='';l.textContent='🔊';l.setAttribute('aria-label',T8('निर्देश सुनिए','Hear instructions'))}
+  const q=document.createElement('span');q.className='tq';q.textContent='?';q.setAttribute('aria-label','info');d.insertBefore(q,l||null);
+  d.addEventListener('click',function(e){if(e.target.closest('.lnk'))return;d.classList.toggle('open')})};
+const _ff179=funFill;funFill=function(q){const f=_ff179(q);if(f&&q&&q.l>2){const w=f.toLowerCase().replace(/[^a-z' ]/g,'').split(/\s+/);if(new Set(w).size!==w.length)return null}return f};
+/* ---- ध्वनि: एक ही 🔊/🔕, बाहर जाइए पर रीसेट; क्लिक/प्रतीक्षा पर मौन ---- */
+function sndOn(){return store.get('fea_snd')!=='0'}
+function sndToggle(){store.set('fea_snd',sndOn()?'0':'1');if(!sndOn()){try{speechSynthesis.cancel()}catch(e){}try{Mus.stop()}catch(e){}}const b=document.getElementById('snd');if(b)b.textContent=sndOn()?'🔊':'🔕'}
+function langToggle(){setLang(S.lang==='en'?'hi':'en');render()}
+const _say179=say;say=function(t){if(!sndOn())return;_say179(t)};
+const _bs179=bkSay;bkSay=function(t,r,cb){if(!sndOn()){if(cb)setTimeout(cb,0);return}_bs179(t,r,cb)};
+const _ms179=Mus.start;Mus.start=function(){if(store.get('fea_mus')!=='1'||!sndOn())return;_ms179.apply(this,arguments)};
+let _ac179=null;
+function chime(ok){if(!ok||!sndOn())return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;_ac179=_ac179||new A();const c=_ac179;if(c.state==='suspended')c.resume();
+  [[523.25,0],[659.25,.14]].forEach(n=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=n[0];g.gain.value=0;g.gain.setValueAtTime(0,c.currentTime+n[1]);g.gain.linearRampToValueAtTime(.06,c.currentTime+n[1]+.03);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+n[1]+.4);o.connect(g);g.connect(c.destination);o.start(c.currentTime+n[1]);o.stop(c.currentTime+n[1]+.45)})}catch(e){}}
+const _qa179=qAns;qAns=function(k){const Q=S.qp,q=Q&&Q.cur,was=Q&&Q.answered;_qa179(k);
+  if(!was&&q&&Q&&!Q.pl){const f=funFill(q)||(function(){try{const t=String(P(q.q));if(!/_{2,}/.test(t))return null;const r=t.replace(/_{2,}/,String(P(q.o[q.a]))).replace(/\s+/g,' ').trim();const n=r.split(' ').length;return n>=3&&n<=12?r:null}catch(e){return null}})();
+    if(f){(Q.hist=Q.hist||[]).push(f)}if(k===q.a)chime(true)}};
+const _lo179=logout;logout=function(){try{localStorage.removeItem('fea_snd')}catch(e){}return _lo179.apply(this,arguments)};
+const _stt179=window.setTop;window.setTop=function(){_stt179();try{if(S.stu||S.guest){const e=$('#st');if(e&&!document.getElementById('lt'))e.insertAdjacentHTML('beforeend',`<button class="tb tg" id="lt" onclick="langToggle()" aria-label="language">${S.lang==='en'?'हिं':'EN'}</button><button class="tb tg" id="snd" onclick="sndToggle()" aria-label="sound">${sndOn()?'🔊':'🔕'}</button>`)}}catch(x){}};
+/* ---- Fun Micro-Break: हर 3–4 सवाल के बाद, हमेशा Skip/Continue, कोई अंक नहीं ---- */
+const BRK_FB=['I like to learn English.','She goes to school every day.','We drink tea in the morning.','My mother cooks good food.'];
+function brkSent(){const Q=S.qp,h=(Q&&Q.hist)||[];const c=h.filter(x=>{const w=x.toLowerCase().replace(/[^a-z' ]/g,'').split(/\s+/);return w.length>=3&&new Set(w).size===w.length});
+  return (c.length?c[Math.floor(Math.random()*c.length)]:BRK_FB[Math.floor(Math.random()*BRK_FB.length)])}
+function brkDue(){const Q=S.qp;if(!Q||Q.pl||!Q.list)return false;const done=Q.i+1;if(Q.brkAt==null)Q.brkAt=3+Math.floor(Math.random()*2);return done>=Q.brkAt&&done<Q.n}
+function brkShow(ty){const Q=S.qp||{},sent=brkSent();ty=ty||['read','word','order'][(Q.brkN=(Q.brkN||0)+1)%3];
+  const w=sent.split(' ').filter(Boolean);let words=w;
+  if(ty==='order'){words=w.slice(0,5);const lw=words.map(x=>x.toLowerCase());if(new Set(lw).size!==lw.length||words.length<3){words=BRK_FB[1].split(' ').slice(0,5)}}
+  S.brk={ty:ty,sent:sent,words:words,done:false};go('brk')}
+function brkContinue(){const Q=S.qp;S.brk=null;if(Q){Q.brkAt=(Q.i+1)+3+Math.floor(Math.random()*2)}qNext.__raw()}
+function brkSkip(){brkContinue()}
+function brkChip(b){const A=document.getElementById('bans'),C=document.getElementById('bchips');if(!A||!C||!S.brk||S.brk.done)return;(b.parentNode===C?A:C).appendChild(b);
+  if(C.querySelectorAll('.wchip').length)return;const got=[...A.querySelectorAll('.wchip')].map(x=>x.textContent).join(' ');
+  if(got===S.brk.words.join(' ')){S.brk.done=true;playTune('brk');const f=document.getElementById('bfb');if(f)f.textContent=T8('बहुत बढ़िया! 🎉','Well done! 🎉');A.querySelectorAll('.wchip').forEach(x=>x.disabled=true)}
+  else setTimeout(()=>{[...A.querySelectorAll('.wchip')].forEach(x=>C.appendChild(x))},500)}
+SCREEN.brk=function(){const B=S.brk||{ty:'read',sent:BRK_FB[0],words:[]};let body='';
+  if(B.ty==='read')body=`<p class="mut">${T8('इसे पढ़िए और सुनिए','Read it and listen')}</p><h2>${esc(B.sent)}</h2><button class="lnk" style="min-height:48px" onclick="say(S.brk.sent)">🔊 ${T8('सुनिए','Listen')}</button>`;
+  else if(B.ty==='word'){const ws=[...new Set(B.sent.replace(/[^A-Za-z' ]/g,'').split(/\s+/).filter(x=>x.length>2))].slice(0,4);body=`<p class="mut">${T8('शब्द दबाइए और सुनिए','Tap a word to hear it')}</p><div>${ws.map(x=>`<button class="wchip" onclick="say('${esc(x)}')">🔊 ${esc(x)}</button>`).join('')}</div>`}
+  else{let sh=B.words.slice(),k=0;do{sh=shuffle(B.words.slice());k++}while(sh.join(' ')===B.words.join(' ')&&k<8);body=`<p class="mut">${T8('शब्दों को सही क्रम में लगाइए','Put the words in the right order')}</p><div id="bans" class="qans"></div><div id="bchips">${sh.map(x=>`<button class="wchip" onclick="brkChip(this)">${esc(x)}</button>`).join('')}</div><p id="bfb" class="mut"></p>`}
+  return `<div class="card fun" id="brk"><h1>🎈 ${T8('एक छोटा ब्रेक','A little break')}</h1>${body}<button class="btn" style="min-height:48px" onclick="brkContinue()">${T8('आगे →','Continue →')}</button><button class="lnk" style="min-height:48px" onclick="brkSkip()">${T8('छोड़िए','Skip')}</button></div>`};
+{const _raw=qNext;const w=function(){if(brkDue()){brkShow();return}_raw()};w.__raw=_raw;qNext=w}
+/* ===== v17.10: CSS अवतार · 8 कोमल धुनें (Web Audio, बिना MP3) · बिना अंक की पोशाकें ===== */
+(function(){const s=document.createElement('style');s.textContent=`.avw{text-align:center;margin:2px 0 6px}svg.av{display:inline-block;vertical-align:middle;overflow:visible}svg.av.joy{animation:avjoy .6s ease 1}.avE{transform-box:fill-box;transform-origin:center;animation:avblink 4.6s infinite}.avH{transform-box:fill-box;transform-origin:20% 100%;animation:avwave 2.6s ease-in-out infinite}#qf svg.av{margin-right:6px}@keyframes avblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes avwave{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-16deg)}80%{transform:rotate(12deg)}90%{transform:rotate(-12deg)}}@keyframes avjoy{0%{transform:translateY(0)}40%{transform:translateY(-9px) scale(1.06)}100%{transform:translateY(0)}}@media (prefers-reduced-motion:reduce){svg.av,.avE,.avH{animation:none!important}}.ao{min-height:48px}.ao[aria-pressed=true]{border-color:var(--pri);border-width:2px}`;document.body.appendChild(s)})();
+const OUTF=[{t:0,n:['सादी','Simple'],c:'#4aa3df',a:''},{t:1,n:['हरी','Green'],c:'#58a55c',a:''},{t:2,n:['टोपी','Cap'],c:'#4aa3df',a:'cap'},{t:4,n:['चश्मा','Glasses'],c:'#9b6bd1',a:'gl'},{t:6,n:['स्कार्फ़','Scarf'],c:'#4aa3df',a:'sc'},{t:9,n:['पीली जैकेट','Yellow jacket'],c:'#f0b429',a:''},{t:13,n:['फूल','Flower'],c:'#e07aa0',a:'fl'},{t:18,n:['सुनहरी','Golden'],c:'#d9a21b',a:'cap'}];
+function avUnits(){return S.stu?((S.sab&&S.sab.done||[]).length+rdDoneSet().size):0}
+function avUnlocked(){const u=avUnits();return OUTF.filter(o=>o.t<=u).length||1}
+function avSel(){const n=Number(store.get('fea_ao_'+uidK()));return n>=0&&n<avUnlocked()?n:0}
+function avHTML(sz,joy){const o=OUTF[avSel()],an=S.av==='🦁'?'#e9b44c':S.av==='🐯'?'#f08a24':'',skin=an||'#f1c27d',f=S.stu&&S.stu.gender==='f',hair=an?'':(f?'#3b2a20':'#2b2118');
+  let x=`<svg class="av${joy?' joy':''}" viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true">`;
+  x+=`<path d="M16 100 Q50 60 84 100Z" fill="${o.c}"/><g class="avH"><circle cx="85" cy="72" r="6.5" fill="${skin}"/></g>`;
+  if(an)x+=`<circle cx="29" cy="28" r="8" fill="${an}"/><circle cx="71" cy="28" r="8" fill="${an}"/>`;else if(f)x+=`<ellipse cx="50" cy="52" rx="29" ry="31" fill="${hair}"/>`;
+  x+=`<circle cx="50" cy="50" r="24" fill="${skin}"/>`;
+  if(!an)x+=`<path d="M26 48 Q28 22 50 22 Q72 22 74 48 Q62 34 50 34 Q38 34 26 48Z" fill="${hair}"/>`;
+  x+=`<g class="avE"><ellipse cx="41" cy="52" rx="3" ry="4" fill="#222"/><ellipse cx="59" cy="52" rx="3" ry="4" fill="#222"/></g><path d="M42 62 Q50 69 58 62" stroke="#7a2e2e" fill="none" stroke-width="2.5" stroke-linecap="round"/>`;
+  if(o.a==='cap')x+=`<path d="M25 40 Q50 12 75 40Z" fill="${o.t>=18?'#d9a21b':'#e0583d'}"/><rect x="22" y="38" width="56" height="5" rx="2.5" fill="${o.t>=18?'#b8860b':'#c0412d'}"/>`;
+  if(o.a==='gl')x+=`<circle cx="41" cy="52" r="8" fill="none" stroke="#333" stroke-width="2"/><circle cx="59" cy="52" r="8" fill="none" stroke="#333" stroke-width="2"/><path d="M49 52h2" stroke="#333" stroke-width="2"/>`;
+  if(o.a==='sc')x+=`<rect x="30" y="72" width="40" height="9" rx="4.5" fill="#e0583d"/>`;
+  if(o.a==='fl')x+=`<circle cx="68" cy="30" r="6" fill="#ff8fb1"/><circle cx="68" cy="30" r="2.5" fill="#ffd166"/>`;
+  return x+'</svg>'}
+function avSwap(h){return typeof h==='string'?h.replace(/<div style="font-size:56px">[^<]*<\/div>/,'<div class="avw">'+avHTML(88)+'</div>'):h}
+function avCard(h){return typeof h==='string'?h.replace(/(<div class="card[^"]*"[^>]*>)/,'$1<div class="avw">'+avHTML(72,true)+'</div>'):h}
+['greet','bye'].forEach(k=>{const f=SCREEN[k];if(f)SCREEN[k]=function(){return avSwap(f.apply(this,arguments))}});
+{const f=SCREEN.daydone;SCREEN.daydone=function(){return avCard(f.apply(this,arguments))}}
+{const f=SCREEN.qsum;SCREEN.qsum=function(){const h=f.apply(this,arguments);return S.qp&&S.qp.pl?h:avCard(h)}}
+{const f=SCREEN.rddone;if(f)SCREEN.rddone=function(){return avCard(f.apply(this,arguments))}}
+const _qa1710=qAns;qAns=function(k){const Q=S.qp,q=Q&&Q.cur,was=Q&&Q.answered;_qa1710(k);if(!was&&q&&Q&&!Q.pl&&k===q.a){const f=document.getElementById('qf');if(f&&!f.querySelector('.av'))f.insertAdjacentHTML('afterbegin',avHTML(34,true))}};
+function avPick(i){store.set('fea_ao_'+uidK(),String(i));render()}
+SCREEN.avy=function(){const n=avUnlocked(),sel=avSel();
+  return `<div class="card" id="avy" style="text-align:center"><h1>🙂 ${T8('मेरा अवतार','My avatar')}</h1><div class="avw">${avHTML(120)}</div><div class="stack">${OUTF.slice(0,n).map((o,i)=>`<button class="opt ao" aria-pressed="${i===sel}" onclick="avPick(${i})">${esc(T8(o.n[0],o.n[1]))}${i===sel?' ✓':''}</button>`).join('')}</div></div><button class="lnk" onclick="go('home')">${T8('← वापस','← Back')}</button>`};
+const _se1710=showEtc;showEtc=function(){_se1710();const st=document.querySelector('#ov .stack');if(!st)return;const a=document.createElement('button');a.className='opt';a.textContent='🙂 '+T8('मेरा अवतार','My avatar');a.onclick=()=>{closeOv();go('avy')};
+  const th=[...st.children].find(x=>/🎨/.test(x.textContent));if(th)st.insertBefore(a,th);else st.appendChild(a)};
+function avCheckUnlock(){if(!S.stu)return;const k='fea_au_'+uidK(),n=avUnlocked(),v=store.get(k);
+  if(v===null||v===''||v===undefined){store.set(k,String(n));return}
+  if(n>Number(v)){store.set(k,String(n));qpToast(T8('नई पोशाक खुली 🎽','A new outfit is unlocked 🎽'));playTune('unlock')}}
+/* ---- 8 कोमल धुनें: [आवृत्ति, शुरुआत(से), अवधि(से)] ---- */
+const TUNES={joy:[[523.25,0,.4],[659.25,.14,.4]],brk:[[523.25,0,.3],[659.25,.15,.3],[783.99,.3,.5]],hello:[[392,0,.3],[523.25,.18,.5]],done:[[523.25,0,.35],[659.25,.2,.35],[783.99,.4,.35],[1046.5,.6,.8]],sum:[[440,0,.35],[523.25,.2,.35],[659.25,.4,.35],[880,.6,.7]],story:[[392,0,.4],[523.25,.25,.4],[587.33,.5,.4],[783.99,.75,.8]],unlock:[[659.25,0,.3],[783.99,.15,.3],[1046.5,.3,.7]],calm:[[329.63,0,.7],[392,.45,.7],[329.63,.9,1]]};
+let _tnC=null,_tnO=[];
+function stopTunes(){_tnO.forEach(o=>{try{o.stop()}catch(e){}});_tnO=[]}
+function playTune(n){if(!sndOn()||!TUNES[n])return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;_tnC=_tnC||new A();const c=_tnC;if(c.state==='suspended')c.resume();stopTunes();
+  TUNES[n].forEach(t=>{const o=c.createOscillator(),g=c.createGain(),t0=c.currentTime+t[1];o.type='sine';o.frequency.value=t[0];g.gain.value=0;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.06,t0+.04);g.gain.exponentialRampToValueAtTime(.0001,t0+t[2]);o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+t[2]+.05);_tnO.push(o)})}catch(e){}}
+chime=function(ok){if(ok)playTune('joy')};
+{const _sg=sndToggle;sndToggle=function(){_sg();if(!sndOn())stopTunes()}}
+{const _gp=greetPick;greetPick=function(w){playTune('hello');return _gp(w)}}
+{const _g=window.go;window.go=function(s){_g(s);if(['home','daydone','rddone','qsum'].includes(s))setTimeout(avCheckUnlock,450)}}
+{const _r=window.render;window.render=function(){_r();const st=S.stage;if(st!==S._tl){S._tl=st;
+  if(st==='daydone')playTune('done');else if(st==='rddone')playTune('story');
+  else if(st==='qsum'&&!(S.qp&&S.qp.pl))playTune(/आराम|Rest/.test((document.getElementById('app')||{innerText:''}).innerText)?'calm':'sum')}}}
+/* ===== v17.11: "जहाँ छोड़ा था वहीं से" — होम का मुख्य बटन (सिर्फ़ फ़ोन में, सर्वर को कुछ नहीं) ===== */
+function rsGet(){try{const r=JSON.parse(store.get('fea_rs2_'+uidK())||'null');if(!r||!r.d||Date.now()-(r.t||0)>14*864e5)return null;if((S.sab&&S.sab.done||[]).includes(r.d))return null;if(!(S.sab&&S.sab.days||[]).some(x=>x.d===r.d))return null;return r}catch(e){return null}}
+function rsSave(){if(S.day&&(S.stage==='day'||S.stage==='dayintro'))store.set('fea_rs2_'+uidK(),JSON.stringify({d:S.day.d,i:S.di||0,t:Date.now()}))}
+function rsClear(){try{localStorage.removeItem('fea_rs2_'+uidK())}catch(e){}}
+function resumeDay(){const r=rsGet();if(!r){rsClear();return startPractice()}S._rs=1;try{startDay(r.d)}finally{S._rs=0}S.di=Math.max(0,Math.min(r.i||0,S.ds.length-1));S.answers=[];S.stage='day';rsSave();render()}
+{const f=startDay;startDay=function(n){f(n);if(!S._rs)rsSave()}}
+{const f=dnext;dnext=function(){f.apply(this,arguments);if(S.stage==='day')rsSave()}}
+{const f=finishDay;finishDay=function(){rsClear();return f.apply(this,arguments)}}
+{const f=SCREEN.home;SCREEN.home=function(){const h=f.apply(this,arguments),r=rsGet();if(!r||typeof h!=='string')return h;
+  return h.replace(/(<button class="btn"[^>]*?)onclick="startPractice\(\)">▶ [^<]*<\/button>/,'$1onclick="resumeDay()">▶ '+T8('अधूरा Day '+r.d+' — वहीं से →','Unfinished Day '+r.d+' — continue →')+'</button>')}}
 (async function init(){
   const t=store.get('fea_tok'),id=store.get('fea_id');
   if(!S.lang&&t&&id){S.lang='hi';store.set('fea_lang','hi')}
