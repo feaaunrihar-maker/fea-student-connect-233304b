@@ -214,7 +214,6 @@ async function flush(){
 </script>
 <script>
 /* ===== सामग्री ===== */
-const LEVEL_NAME={1:'शुरुआती 🌱',2:'मध्यम 🌿',3:'आगे बढ़ने वाले 🌳'};
 const TEST=[
  {t:'basics',q:'"I am a student." का मतलब क्या है?',o:['मैं एक छात्र हूँ।','मैं एक शिक्षक हूँ।','वह छात्र है।'],a:0},
  {t:'grammar',q:'सही वाक्य चुनिए: She ___ a book every day.',o:['read','reads','reading'],a:1},
@@ -584,7 +583,6 @@ function pickGreet(i){
   S.picked=o[2];render();
 }
 function afterGreet(){
-  send('checkin',{id:S.stu.id}).then(r=>{if(r&&r.streak!=null){S.stu.streak=r.streak;S.stu.points=r.points;setTop()}});
   S.q=0;S.ans=[];S.start=Date.now();
   if(S.stu.needsTest)go('test');else openHome();
 }
@@ -978,7 +976,7 @@ window.afterGreet=async function(){
   if(S.stu.needsTest&&!S.stu.bankLevel){
     S.stage='loading';render();
     const b=await ensureBank();
-    if(b){send('checkin',{id:S.stu.id}).then(r=>{if(r&&r.streak!=null){S.stu.streak=r.streak;S.stu.points=r.points;setTop()}});return startPractice(true)}
+    if(b){return startPractice(true)}
   }
   return _ag5();
 };
@@ -1117,7 +1115,6 @@ const _go=go;window.go=function(s){if(S.stage==='room'&&s!=='room')Room.stop();_
 const _rd=window.render;window.render=function(){_rd();if(S.stage==='room')Room.init()};
 const _di=SCREEN.dayintro;SCREEN.dayintro=function(){return _di().replace('<button class="btn" onclick="beginDay()">चलिए शुरू करें →</button>','<button class="btn" onclick="Room.open(S.day.d)">🏫 क्लास में जाइए (टीचर पढ़ाएँगे)</button><button class="btn sec" onclick="beginDay()">सीधे अभ्यास करें →</button>')};
 /* विज्ञापन: CONFIG.ADSENSE_CLIENT खाली हो तो कुछ नहीं दिखेगा। सिर्फ़ Day पूरा होने/विदाई की स्क्रीन पर */
-function donHTML(){if(!CONFIG.UPI_ID)return '';const u='upi://pay?pa='+encodeURIComponent(CONFIG.UPI_ID)+'&pn='+encodeURIComponent(CONFIG.UPI_NAME||'BK')+'&cu=INR&tn='+encodeURIComponent('BK Student Connect');return '<div class="card" style="margin-top:12px"><p>💛 यह ऐप मुफ़्त है। अगर आपको पसंद आया, तो चाहें तो थोड़ा सहयोग कर सकते हैं। यह पूरी तरह वैकल्पिक है।</p><a class="btn sec" href="'+u+'">UPI से सहयोग करें</a></div>'}
 function adHTML(){return ''}
 function loadAd(){}
 ['daydone','bye','spsum'].forEach(k=>{const f=SCREEN[k];SCREEN[k]=function(){return f()+adHTML()}});
@@ -1309,7 +1306,6 @@ function fixBlank(pre,v){const p=pre.trim().toLowerCase(),w=v.trim().split(/\s+/
 enter=function(){if(!S.stu.gender)return go('gender');afterGreet()};
 setGender=async function(g){S.stu.gender=g;send('setGender',{g:g});afterGreet()};
 afterGreet=function(){
-  send('checkin',{id:S.stu.id}).then(r=>{if(r&&r.streak!=null){S.stu.streak=r.streak;S.stu.points=r.points}});
   S.q=0;S.ans=[];S.start=Date.now();
   if(S.stu.needsTest)startPractice(true);else openHome();
 };
@@ -1636,10 +1632,6 @@ async function loadPrompts(){try{let c=null;try{c=JSON.parse(store.get('fea_pl')
   return c?c.l:[]}catch(e){return[]}}
 function promptFor(sec,lvl,list){const L=(list||[]).filter(x=>x[0]===sec&&x[1]===lvl);return L.length?L[Math.floor(Math.random()*L.length)]:null}
 /* दिन के अंत का नरम सुझाव */
-function tNudge(){const d=tGet(),ks=['g','r','s','t'],tot=d.g+d.r+d.s+d.t;if(tot<300)return '';
-  const mx=ks.reduce((a,b)=>d[b]>d[a]?b:a),mn=ks.reduce((a,b)=>d[b]<d[a]?b:a);
-  if(mx===mn||d[mn]>=d[mx]*0.6)return T8('आज का दिन अच्छा रहा। कल थोड़ा और सीखेंगे 🌸','Today went well. We will learn a little more tomorrow 🌸');
-  return T8('आज आपने ‘'+TNAME[mx][0]+'’ ज़्यादा किया, ‘'+TNAME[mn][0]+'’ कम। कल ‘'+TNAME[mn][0]+'’ वाला एक छोटा क़दम करें?','Today you did more '+TNAME[mx][1]+' and less '+TNAME[mn][1]+'. Shall we take a small step in '+TNAME[mn][1]+' tomorrow?')}
 const _home14=SCREEN.home;
 SCREEN.home=function(){return _home14()};
 const _bye14=SCREEN.bye;
@@ -1685,7 +1677,7 @@ const _qsum15=SCREEN.qsum;
 SCREEN.qsum=function(){let h=_qsum15();if(!(S.qp&&S.qp.pl))h=h.replace('<button class="lnk"','<button class="lnk" onclick="openTrain()">🏋 '+T8('आज का छोटा काम','Today’s small task')+'</button><button class="lnk"');return h};
 
 /* ===== v16 · बैच A: संस्करण · अनूठा कोड · गड़बड़ बताइए · टाइप करने का विकल्प ===== */
-const APP_BUILD=186,APP_VER='17.15';
+const APP_BUILD=187,APP_VER='17.16';
 function newWid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
 /* हर लिखाई पर अनूठा कोड: दोबारा भेजने पर भी वही कोड, ताकि Sheet में दोहरी पंक्ति न बने */
 const _send16=send;
@@ -2218,7 +2210,7 @@ function chime(ok){if(!ok||!sndOn())return;try{const A=window.AudioContext||wind
   [[523.25,0],[659.25,.14]].forEach(n=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=n[0];g.gain.value=0;g.gain.setValueAtTime(0,c.currentTime+n[1]);g.gain.linearRampToValueAtTime(.06,c.currentTime+n[1]+.03);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+n[1]+.4);o.connect(g);g.connect(c.destination);o.start(c.currentTime+n[1]);o.stop(c.currentTime+n[1]+.45)})}catch(e){}}
 const _qa179=qAns;qAns=function(k){const Q=S.qp,q=Q&&Q.cur,was=Q&&Q.answered;_qa179(k);
   if(!was&&q&&Q&&!Q.pl){const f=funFill(q)||(function(){try{const t=String(P(q.q));if(!/_{2,}/.test(t))return null;const r=t.replace(/_{2,}/,String(P(q.o[q.a]))).replace(/\s+/g,' ').trim();const n=r.split(' ').length;return n>=3&&n<=12?r:null}catch(e){return null}})();
-    if(f){(Q.hist=Q.hist||[]).push(f)}if(k===q.a){chime(true);praise()}}};
+    if(f){(Q.hist=Q.hist||[]).push(f)}if(k===q.a){chime(true);cele()||praise('q')}}};
 const _lo179=logout;logout=function(){try{localStorage.removeItem('fea_snd')}catch(e){}return _lo179.apply(this,arguments)};
 const _stt179=window.setTop;window.setTop=function(){_stt179();try{if(S.stu||S.guest){const e=$('#st');if(e&&!document.getElementById('lt'))e.insertAdjacentHTML('beforeend',`<button class="tb tg" id="lt" onclick="langToggle()" aria-label="language">${S.lang==='en'?'हिं':'EN'}</button><button class="tb tg" id="snd" onclick="sndToggle()" aria-label="sound">${sndOn()?'🔊':'🔕'}</button>`)}}catch(x){}};
 /* ---- Fun Micro-Break: हर 3–4 सवाल के बाद, हमेशा Skip/Continue, कोई अंक नहीं ---- */
@@ -2237,10 +2229,10 @@ function brkShow(ty){const Q=S.qp||{};let sent=brkSent();if(!ty){const k=Q.brkN|
   S.brk={ty:ty,sent:sent,words:words,target:tg,x:x,cf:!!mp&&mp!==td,ms:fs?BRK_M[new Date().getDate()%4]:0,done:false};go('brk')}
 function msConf(){store.set('fea_mp_'+uidK(),'');const e=document.getElementById('msc');if(e)e.remove()}
 function brkContinue(){const Q=S.qp;S.brk=null;if(Q){Q.brkAt=(Q.i+1)+2}qNext.__raw()}
-function brkSkip(){brkContinue()}
+function brkSkip(){if(S.brk)S.brk.sk=1;brkContinue()}
 function brkChip(b){const A=document.getElementById('bans'),C=document.getElementById('bchips');if(!A||!C||!S.brk||S.brk.done)return;(b.parentNode===C?A:C).appendChild(b);
   if(C.querySelectorAll('.wchip').length)return;const got=[...A.querySelectorAll('.wchip')].map(x=>x.textContent).join(' ');
-  if(got===S.brk.words.join(' ')){S.brk.done=true;playTune('brk');const f=document.getElementById('bfb');if(f)f.innerHTML=avHTML(48,true)+' '+T8('बहुत बढ़िया! 🎉','Well done! 🎉');A.querySelectorAll('.wchip').forEach(x=>x.disabled=true)}
+  if(got===S.brk.words.join(' ')){S.brk.done=true;playTune('brk');praise(S.brk.ty=='spell'?'s':'b');const f=document.getElementById('bfb');if(f)f.innerHTML=avHTML(48,true)+' '+T8('बहुत बढ़िया! 🎉','Well done! 🎉');A.querySelectorAll('.wchip').forEach(x=>x.disabled=true)}
   else setTimeout(()=>{[...A.querySelectorAll('.wchip')].forEach(x=>C.appendChild(x))},500)}
 SCREEN.brk=function(){const B=S.brk||{ty:'read',sent:BRK_FB[0],words:[]};let body='';
   if(B.ty==='read'||B.ty==='twist')body=`<p class="mut">${T8(B.ty=='read'?'इसे पढ़िए और सुनिए':'तेज़ी से, ज़ोर से पढ़िए','Read it and listen')}</p><h2>${esc(B.sent)}</h2><button class="lnk" style="min-height:48px" onclick="say(S.brk.sent)">🔊 ${T8('सुनिए','Listen')}</button>`;
@@ -2317,11 +2309,14 @@ async function pbRec(){if(S._pbr&&S._pbr.state==='recording')return pbStop();
 {const f=SCREEN.speak;SCREEN.speak=function(){const h=f.apply(this,arguments);return pbOK()&&!S._pbx&&typeof h==='string'?h.replace(/(<button class="lnk" onclick="spExit\(\)">)/,`<div class="card" id="pbk"><button class="btn sec" id="pbb" style="min-height:48px" onclick="pbRec()">🎙 ${T8('रिकॉर्ड करके सुनिए','Record and listen')}</button><div id="pbl"></div></div>$1`):h}}
 {const f=spMic;spMic=function(){pbStop();return f.apply(this,arguments)}}
 {const f=spExit;spExit=function(){pbClr();return f.apply(this,arguments)}}
-{const f=logout;logout=function(){pbClr();S.qp=null;S.brk=null;try{localStorage.removeItem('fea_trk')}catch(e){}try{speechSynthesis.cancel()}catch(e){}return f.apply(this,arguments)}}
+{const f=logout;logout=function(){pbClr();S.qp=null;S.brk=null;try{localStorage.removeItem('fea_trk');localStorage.removeItem('fea_int')}catch(e){}S._cc=0;S._ci=0;S._pl='';try{speechSynthesis.cancel()}catch(e){}return f.apply(this,arguments)}}
 window.addEventListener('pagehide',pbClr);
 /* ---- शांत प्रशंसा: सिर्फ़ सही जवाब पर; 🔕/आवाज़ न होने पर चुप ---- */
-function praise(){try{if(!sndOn()||!window.speechSynthesis)return;const hi=S.lang!=='en',v=hi?speechSynthesis.getVoices().find(x=>/^hi/i.test(x.lang)):1;if(!v)return;
-  setTimeout(()=>{try{if(!sndOn()||speechSynthesis.speaking)return;const u=new SpeechSynthesisUtterance(hi?'शाबाश!':'Well done!');u.lang=hi?'hi-IN':'en-IN';u.rate=.9;if(hi)try{u.voice=v}catch(e){}speechSynthesis.speak(u)}catch(e){}},600)}catch(e){}}
+/* ---- शांत, बदलती प्रशंसा (कार्ड-प्रकार के अनुसार); भाषा धीरे-धीरे अंग्रेज़ी की ओर; सिर्फ़ सफल पूरे होने पर ---- */
+const PR={q:[['शाबाश!','बहुत अच्छे!','सही पकड़ा!'],['Well done!','Nice one!','Spot on!']],b:[['शब्द बन गया!','बढ़िया जोड़ा!'],['Nice word!','Well built!']],s:[['सही वर्तनी!','कान तेज़ हैं!'],['Good spelling!','Sharp ears!']],r:[['अच्छा पढ़ा!','मज़ा आया!'],['Nicely read!','Lovely reading!']]};
+function praise(t){try{if(!sndOn()||!window.speechSynthesis)return;const V=speechSynthesis.getVoices(),hv=V.find(x=>/^hi/i.test(x.lang)),ev=V.find(x=>/^en/i.test(x.lang)),en=S.lang==='en'||(S._cc||0)>=6||!hv,v=en?ev:hv;if(!v)return;
+  const L=PR[t||'q'][en?1:0].filter(x=>x!==S._pl),x=L[Math.floor(Math.random()*L.length)];S._pl=x;
+  setTimeout(()=>{try{if(!sndOn()||speechSynthesis.speaking)return;const u=new SpeechSynthesisUtterance(x);u.lang=en?'en-IN':'hi-IN';u.rate=.9;try{u.voice=v}catch(e){}speechSynthesis.speak(u)}catch(e){}},600)}catch(e){}}
 /* ---- ट्रैक (सिर्फ़ फ़ोन में): General / Class 10–12 / प्रतियोगी; Day X पर कोई असर नहीं ---- */
 const BRK_X={c:[['exam','परीक्षा','a test at school'],['topic','विषय','what a lesson is about'],['essay','निबंध','a long piece of writing'],['paper','पर्चा','we write on it'],['study','पढ़ाई','to learn'],['poem','कविता','lines with rhyme']],x:[['noun','संज्ञा','name of a thing'],['verb','क्रिया','an action word'],['tense','काल','shows time'],['idiom','मुहावरा','a fixed phrase'],['prose','गद्य','normal writing'],['gist','सार','the main idea']]};
 function trackOf(){const t=store.get('fea_trk');return t==='c'||t==='x'?t:'g'}
@@ -2330,6 +2325,25 @@ function trkCycle(){store.set('fea_trk',({g:'c',c:'x',x:'g'})[trackOf()]);S.bank
   const nm={g:T8('सामान्य','General'),c:'Class 10–12',x:T8('प्रतियोगी परीक्षा','Competitive exams')}[trackOf()],b=document.createElement('button');
   b.className='opt';b.setAttribute('onclick','trkCycle()');b.textContent='🎯 '+T8('मेरा फ़ोकस','My focus')+': '+nm;
   const r=[...st.children].find(x=>/showBug/.test(x.getAttribute('onclick')||'')||/🛠/.test(x.textContent));st.insertBefore(b,r||st.lastElementChild)}}
+/* ---- लगातार धारा + हल्की रुचि-खोज + उत्सव-धुन; हाज़िरी/विज़िट सिर्फ़ असली गतिविधि पर ---- */
+const INT_C=['riddle','gk','code','life','spell','phone'];
+function intGet(){const t=store.get('fea_int');return INT_C.includes(t)?t:''}
+function intPick(){const q=S.qp&&S.qp.cur;if(q&&q.cat)store.set('fea_int',q.cat);const b=document.getElementById('qint');if(b)b.remove()}
+function cele(){S._cc=(S._cc||0)+1;const Q=S.qp;if(!Q)return 0;Q.cs=(Q.cs||0)+1;if(Q.cs>=5){Q.cs=0;setTimeout(()=>playTune('sum'),500);return 1}return 0}
+function funPick(Q,n){const fp=(S.fun&&S.fun.fun)||[],ic=intGet(),a=[];for(let k=0;k<n;k++){const cat=ic&&Math.random()<.7?ic:INT_C[(Q.fi=(Q.fi||0)+1)%6],c=fp.filter(y=>y.cat===cat&&!Q.used.has(y.id));if(c.length){const x=shuffle(c)[0];Q.used.add(x.id);a.push(x)}}return a}
+async function streamMore(){const Q=S.qp,r=Q.res.splice(0),ok=r.filter(x=>x.ok).length,acc=r.length?ok/r.length:.6;S.rn=(S.rn||0)+1;
+  if(r.length)send('qDone',{res:r,placement:false,level:Q.lvl}).then(x=>{if(x&&x.ok){S.stu.points=x.points;S.stu.level=x.level;S.stu.bankLevel=x.bankLevel;if(S.bank){S.bank.level=x.bankLevel;S.bank.seen=(S.bank.seen||[]).concat(r.map(y=>y.id))}}});
+  Q.lvl=Math.max(1,Math.min(6,Q.lvl+(acc>=.8?1:acc<.4?-1:0)));try{await ensureFun()}catch(e){}
+  const f=funPick(Q,2),L=[];for(let k=0;k<8;k++){if(k%3===2&&f.length){L.push(f.shift());continue}
+    let x=pickQ(Q.lvl,Q.used,Q.seen);if(!x){Q.used=new Set([...Q.used].slice(-4));x=pickQ(Q.lvl,Q.used,Q.seen)||shuffle(S.bank.qs.filter(y=>!Q.used.has(y.id)))[0]}if(!x)break;L.push(x);Q.used.add(x.id)}
+  if(!L.length)return false;Q.list=Q.list.concat(L);Q.n=Q.list.length;return true}
+{const f=nextQ;nextQ=async function(){const Q=S.qp;if(Q&&!Q.pl&&!Q.fun){
+  if(!Q._m){Q._m=1;if(intGet()){try{await ensureFun()}catch(e){}const a=funPick(Q,2);if(a.length&&Q.list.length>3){Q.list.splice(2,0,a[0]);if(a[1]&&Q.list.length>6)Q.list.splice(5,0,a[1]);Q.n=Q.list.length}}}
+  if(Q.i>=Q.n&&await streamMore())return f()}return f.apply(this,arguments)}}
+{const f=qAns;qAns=function(k){const Q=S.qp,q=Q&&Q.cur,was=Q&&Q.answered;f(k);if(was||!q)return;if(k!==q.a)Q.cs=0;
+  else if(q.cat&&intGet()!==q.cat&&!Q.pl){const x=document.getElementById('qx');if(x&&!document.getElementById('qint'))x.insertAdjacentHTML('beforebegin','<button id="qint" class="lnk" style="min-height:48px" onclick="intPick()">👍 '+T8('ऐसे और','More like this')+'</button>')}}}
+{const f=brkContinue;brkContinue=function(){const B=S.brk;if(B&&!B.sk&&(B.ty==='read'||B.ty==='twist'))praise('r');return f.apply(this,arguments)}}
+{const f=send;send=function(a){const r=f.apply(this,arguments);if(!S._ci&&S.stu&&(a==='qDone'||a==='dayDone'||a==='saveProgress')){S._ci=1;f('checkin',{id:S.stu.id}).then(x=>{if(x&&x.streak!=null){S.stu.streak=x.streak;S.stu.points=x.points}})}return r}}
 (async function init(){
   const t=store.get('fea_tok'),id=store.get('fea_id');
   if(!S.lang&&t&&id){S.lang='hi';store.set('fea_lang','hi')}
